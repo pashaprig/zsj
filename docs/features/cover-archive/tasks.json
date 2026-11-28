@@ -32,7 +32,7 @@
       "dod": "Unit tests against an in-memory fake pass for AC-02, AC-03 (NotFoundError), AC-04 (empty), the AC-09 hint branches and the AC-11 counterpart flag.",
       "files_hint": ["src/modules/issues/application/archive-year.ts", "src/modules/issues/application/archive-year.test.ts"],
       "file": "docs/features/cover-archive/tasks/archive-year-use-cases.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T4",

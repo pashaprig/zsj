@@ -10,7 +10,7 @@
 |---|---|---|---|---|---|---|---|
 | T1 | Add issue-key and year parsing, label formatting and the sort key to issues/domain | domain | Pavlo | S | — | done | COMMIT |
 | T2 | Map the language switch from Issue, article and year addresses to the other archive with a year hint | ui | Pavlo | S | T1 | done | COMMIT |
-| T3 | Add listArchiveYear and resolveArchiveYear use cases over an ArchiveYearReader port | app | Pavlo | S | T1 | todo | — |
+| T3 | Add listArchiveYear and resolveArchiveYear use cases over an ArchiveYearReader port | app | Pavlo | S | T1 | done | COMMIT |
 | T4 | Add getIssuePage and getPublicCover use cases over IssuePageReader and CoverFiles ports | app | Pavlo | M | T1 | todo | — |
 | T5 | Implement publishedIn(language) and the Drizzle archive read repository with seed helpers | infra | Pavlo | M | T3, T4 | blocked | external — needs issue/issue_variant (issue-create) and article + published_at (article-search) tables |
 | T6 | Implement the CoverFiles reader over COVERS_DIR with a file-derived version tag | infra | Pavlo | S | T4 | blocked | external — needs issue-create's Cover layout + owning module |
