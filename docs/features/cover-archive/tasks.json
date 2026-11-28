@@ -87,7 +87,7 @@
       "dod": "Render tests pass: the tile is one link with alt = label and lazy/eager loading, the switcher marks the current year, SubscribeCall links to /subscription; uk/ru key parity holds.",
       "files_hint": ["src/components/issue-tile.tsx", "src/components/year-switcher.tsx", "src/components/subscribe-call.tsx", "messages/uk.json", "messages/ru.json"],
       "file": "docs/features/cover-archive/tasks/archive-shared-components.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T9",

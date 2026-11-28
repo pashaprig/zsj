@@ -15,7 +15,7 @@
 | T5 | Implement publishedIn(language) and the Drizzle archive read repository with seed helpers | infra | Pavlo | M | T3, T4 | blocked | external — needs issue/issue_variant (issue-create) and article + published_at (article-search) tables |
 | T6 | Implement the CoverFiles reader over COVERS_DIR with a file-derived version tag | infra | Pavlo | S | T4 | blocked | external — needs issue-create's Cover layout + owning module |
 | T7 | Wire the four archive use cases into the issues public API and add SITE_URL to env | wiring | Pavlo | S | T5, T6 | todo | — |
-| T8 | Build the IssueTile, YearSwitcher and SubscribeCall components | ui | Pavlo | S | T1 | todo | — |
+| T8 | Build the IssueTile, YearSwitcher and SubscribeCall components | ui | Pavlo | S | T1 | done | COMMIT |
 | T9 | Build the minimal localized «page not found» page with the archive link | ui | Pavlo | S | — | done | COMMIT |
 | T10 | Build the archive root and archive year pages (SCR-01) with the year-hint redirect and alternates | ui | Pavlo | M | T7, T8, T9 | todo | — |
 | T11 | Build the Issue page (SCR-02) with previous/next, Subscribe call and preview metadata | ui | Pavlo | M | T10 | todo | — |

@@ -7,7 +7,7 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
-    include: ['src/**/*.test.ts', 'tests/**/*.test.ts'],
+    include: ['src/**/*.test.{ts,tsx}', 'tests/**/*.test.{ts,tsx}'],
     testTimeout: 30_000,
     // next-intl's ESM imports `next/navigation` without an extension; let Vite resolve it (render tests).
     server: { deps: { inline: ['next-intl'] } },
