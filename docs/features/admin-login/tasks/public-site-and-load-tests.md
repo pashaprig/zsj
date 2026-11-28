@@ -9,8 +9,8 @@ files_hint: ["tests/public-no-admin.test.ts", "tests/load/sign-in-flood.ts", "pa
 owner: "Pavlo"
 estimate: "M"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 <!-- To the executing agent: work from what is inlined here. If a slice is insufficient, ambiguous,

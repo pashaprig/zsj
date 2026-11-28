@@ -164,7 +164,7 @@
       "dod": "tests/public-no-admin.test.ts passes in npm test, and npm run test:load reports public p95 against a local standalone build, failing above 1 s.",
       "files_hint": ["tests/public-no-admin.test.ts", "tests/load/sign-in-flood.ts", "package.json"],
       "file": "docs/features/admin-login/tasks/public-site-and-load-tests.md",
-      "status": "todo"
+      "status": "done"
     }
   ]
 }
