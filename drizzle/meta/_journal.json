@@ -8,6 +8,13 @@
       "when": 1795627355930,
       "tag": "0000_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795883295561,
+      "tag": "0001_create_admin_session",
+      "breakpoints": true
     }
   ]
 }

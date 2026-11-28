@@ -43,7 +43,7 @@
       "dod": "The staged migration is promoted to drizzle/, applies on createTestDb() and reverts cleanly with npm run db:down; a duplicate token_hmac insert fails on the unique index.",
       "files_hint": ["docs/features/admin-login/migrations/01_create_admin_session.up.sql", "docs/features/admin-login/migrations/01_create_admin_session.down.sql", "src/modules/auth/infra/schema.ts", "src/shared/db/schema.ts", "drizzle/"],
       "file": "docs/features/admin-login/tasks/admin-session-migration.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T5",

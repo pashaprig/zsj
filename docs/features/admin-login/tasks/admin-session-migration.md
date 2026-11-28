@@ -9,8 +9,8 @@ files_hint: ["docs/features/admin-login/migrations/01_create_admin_session.up.sq
 owner: "Pavlo"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 <!-- To the executing agent: work from what is inlined here. If a slice is insufficient, ambiguous,

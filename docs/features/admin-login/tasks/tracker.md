@@ -11,7 +11,7 @@
 | T1 | Add the password policy and the stored password value format to auth/domain | domain | Pavlo | S | — | done | COMMIT |
 | T2 | Add the address key and the rolling-window pause rules to auth/domain | domain | Pavlo | S | — | done | COMMIT |
 | T3 | Add session validity, the cookie value format and the return-target rule to auth/domain | domain | Pavlo | S | — | done | COMMIT |
-| T4 | Declare the admin_session table and promote its staged migration pair | migration | Pavlo | S | — | todo | — |
+| T4 | Declare the admin_session table and promote its staged migration pair | migration | Pavlo | S | — | done | COMMIT |
 | T5 | Add the auth ports and the signIn and produceStoredPasswordValue use cases | app | Pavlo | M | T1, T2, T3 | todo | — |
 | T6 | Add the checkSession and signOut use cases | app | Pavlo | S | T3, T5 | todo | — |
 | T7 | Make auth env optional and add the config reader, keyring, scrypt hasher and in-memory attempt store | infra | Pavlo | M | T1, T5 | todo | — |
