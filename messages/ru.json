@@ -27,5 +27,10 @@
     "serviceUrls": {
       "ukrposhta": "https://example.com/subscribe-placeholder"
     }
+  },
+  "NotFound": {
+    "title": "Страница не найдена",
+    "body": "Такой страницы на сайте нет. Номера газеты можно посмотреть в архиве.",
+    "toArchive": "В архив"
   }
 }

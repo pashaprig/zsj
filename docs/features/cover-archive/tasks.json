@@ -98,7 +98,7 @@
       "dod": "Render test passes for uk and ru: localized heading and text, a link to the archive, nothing from the address shown; uk/ru key parity holds.",
       "files_hint": ["src/app/[locale]/not-found.tsx", "messages/uk.json", "messages/ru.json"],
       "file": "docs/features/cover-archive/tasks/not-found-page.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T10",
