@@ -9,8 +9,8 @@ files_hint: ["src/modules/auth/domain/address-key.ts", "src/modules/auth/domain/
 owner: "Pavlo"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 <!-- To the executing agent: work from what is inlined here. If a slice is insufficient, ambiguous,

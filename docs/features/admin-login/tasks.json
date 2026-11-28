@@ -21,7 +21,7 @@
       "dod": "Unit tests for every AC-07 counting rule and for IPv4 / IPv6 /64 / IPv4-mapped / unknown address keys pass with time passed as a parameter.",
       "files_hint": ["src/modules/auth/domain/address-key.ts", "src/modules/auth/domain/pause.ts"],
       "file": "docs/features/admin-login/tasks/sign-in-pause-domain.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T3",

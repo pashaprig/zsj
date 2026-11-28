@@ -9,7 +9,7 @@
 | # | Task | Layer | Owner | Estimate | Blocked by | Status | Step |
 |---|---|---|---|---|---|---|---|
 | T1 | Add the password policy and the stored password value format to auth/domain | domain | Pavlo | S | — | done | COMMIT |
-| T2 | Add the address key and the rolling-window pause rules to auth/domain | domain | Pavlo | S | — | todo | — |
+| T2 | Add the address key and the rolling-window pause rules to auth/domain | domain | Pavlo | S | — | done | COMMIT |
 | T3 | Add session validity, the cookie value format and the return-target rule to auth/domain | domain | Pavlo | S | — | todo | — |
 | T4 | Declare the admin_session table and promote its staged migration pair | migration | Pavlo | S | — | todo | — |
 | T5 | Add the auth ports and the signIn and produceStoredPasswordValue use cases | app | Pavlo | M | T1, T2, T3 | todo | — |
