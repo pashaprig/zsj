@@ -32,7 +32,7 @@
       "dod": "Unit tests for the absolute 7-day validity, fingerprint mismatch, cookie value round-trip and every unsafe return target falling back to /admin pass.",
       "files_hint": ["src/modules/auth/domain/session.ts", "src/modules/auth/domain/return-target.ts"],
       "file": "docs/features/admin-login/tasks/session-rules-domain.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T4",
