@@ -9,8 +9,8 @@ files_hint: ["src/app/admin/_lib/guard.ts", "src/app/admin/_lib/guard.test.ts", 
 owner: "Pavlo"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 <!-- To the executing agent: work from what is inlined here. If a slice is insufficient, ambiguous,

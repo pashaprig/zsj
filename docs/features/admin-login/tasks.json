@@ -120,7 +120,7 @@
       "dod": "Guard unit tests pass for every refusal reason and the cross-origin case; the structural test passes on the tree and fails on a fixture page without the guard; /admin responses carry no-store, DENY, frame-ancestors 'none' and noindex.",
       "files_hint": ["src/app/admin/_lib/guard.ts", "src/app/admin/_lib/guard.test.ts", "src/app/admin/page.tsx", "next.config.ts", "tests/admin-guard.test.ts"],
       "file": "docs/features/admin-login/tasks/admin-guard.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T12",

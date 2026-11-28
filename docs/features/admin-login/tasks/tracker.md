@@ -18,7 +18,7 @@
 | T8 | Add the Drizzle session repository with its in-process cache and startup warm-up | infra | Pavlo | M | T4, T5 | done | COMMIT |
 | T9 | Add the admin:password command that prints the stored password value | ports | Pavlo | S | T10 | done | COMMIT |
 | T10 | Wire the auth use cases into the module's public API and warm the session cache at startup | wiring | Pavlo | M | T6, T7, T8 | done | COMMIT |
-| T11 | Add the Admin guard, the /admin response headers and the structural guard test | ports | Pavlo | M | T10 | todo | — |
+| T11 | Add the Admin guard, the /admin response headers and the structural guard test | ports | Pavlo | M | T10 | done | COMMIT |
 | T12 | Build the sign-in page SCR-01 with the signIn action and the Admin strings | ui | Pavlo | M | T11 | todo | — |
 | T13 | Build the Admin shell: AdminSessionBar with «Вийти», start page SCR-02 and Admin not-found SCR-04 | ui | Pavlo | M | T11, T12 | todo | — |
 | T14 | Build AdminForm: keep an expired form's fields in the tab and refill them after sign-in | ui | Pavlo | M | T11, T12 | todo | — |
