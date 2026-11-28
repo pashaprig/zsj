@@ -87,7 +87,7 @@
       "dod": "Integration tests on createTestDb() pass for insert/find, sign-out delete, fingerprint-filtered warm-up and expired clean-up, and findByTokenHmac issues no query.",
       "files_hint": ["src/modules/auth/infra/session-repository.ts", "src/modules/auth/infra/session-cache.ts", "tests/helpers/auth-session.ts"],
       "file": "docs/features/admin-login/tasks/session-repository-and-cache.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T9",

@@ -9,8 +9,8 @@ files_hint: ["src/modules/auth/infra/session-repository.ts", "src/modules/auth/i
 owner: "Pavlo"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 <!-- To the executing agent: work from what is inlined here. If a slice is insufficient, ambiguous,
