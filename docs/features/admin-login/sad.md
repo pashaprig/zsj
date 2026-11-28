@@ -243,7 +243,261 @@ sequenceDiagram
     end
 ```
 
-The `sequences` stage adds the remaining flows: «Вийти» from every copy (AC-10), restart with a new stored value (AC-11), the pause timeline (AC-07), unknown Admin addresses (AC-04) and the password command (AC-12).
+Flows 3–8 below (added by `sequences`) use generic participants: **user** — the Admin, a Visitor or a Reader; **ui** — the Admin area pages and actions (the public pages in flow 8); **service** — the `auth` module; **data-store** — the Main DB; **external-system** — the VPS host (server configuration + restart); **client** — the password command.
+
+### Critical flow 3: open an Admin area page
+
+The page-side twin of flow 2: the guard every Admin page calls first (AC-03, AC-04, AC-08, AC-09). The session check reads only the in-process cache, which flow 5 fills at startup — no data-store call per request.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as user
+    participant UI as ui
+    participant S as service
+    Note over U,UI: Precondition - any Admin area address, existing or not, opened in a browser
+    U->>UI: opens an Admin area address
+    UI->>S: require Admin page (cookie, requested path)
+    S->>S: reads the auth configuration status
+    alt auth configuration unavailable
+        S-->>UI: refused, unavailable - no session is accepted
+        UI-->>U: sign-in page says sign-in is temporarily unavailable
+    else no cookie, unknown token, signed out, or a session from an older stored password value
+        S->>S: token HMAC not in the cache, or its password fingerprint differs
+        S-->>UI: refused, no session
+        UI-->>U: the same sign-in page for every address, requested path remembered, none of the page content
+    else signed in more than 7 days ago, however recently used
+        S-->>UI: refused, expired
+        UI-->>U: sign-in page with the session-expired note, requested path remembered
+    else valid session
+        S->>S: finds the token HMAC in the cache, checks 7 days from sign-in and the password fingerprint
+        S-->>UI: session
+        alt the address is an existing Admin area page
+            UI-->>U: the page rendered fresh, without asking for the password, signed-in mark with Вийти
+        else the address does not exist
+            UI-->>U: Admin area page not found, link to the start page
+        end
+    end
+    Note over U,S: Postcondition - no Admin area content and no page-not-found reaches anyone without a valid session
+```
+
+### Critical flow 4: sign out
+
+«Вийти» ends this session and every copy of it, and only from the site's own page (AC-10, spec §6.1 cross-site forgery).
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as user
+    participant UI as ui
+    participant S as service
+    participant D as data-store
+    Note over U,UI: Precondition - the Admin is signed in, the cookie holds the session token
+    U->>UI: chooses Вийти on any Admin area page
+    UI->>S: sign out (cookie, request origin)
+    alt request sent from another site's page
+        S-->>UI: refused by the same-origin check
+        UI-->>U: nothing changes, the Admin stays signed in
+    else request from the site's own page
+        S->>D: deletes the session record by token HMAC
+        Note over S,D: deletes admin session by token HMAC (lookup key)
+        D-->>S: deleted
+        S->>S: removes the record from the in-process cache
+        S-->>UI: signed out
+        UI-->>U: clears the cookie, shows the sign-in page
+    end
+    Note over U,S: Later - a copy of that token taken earlier is sent from any browser
+    U->>UI: opens an Admin area page or sends an action with the copied token
+    UI->>S: require Admin page or action
+    S->>S: token HMAC not in the cache
+    S-->>UI: refused
+    UI-->>U: sign-in page, or the fixed session_ended answer for an action
+    Note over U,S: Postcondition - that session opens nothing anywhere, sessions in other browsers keep working
+```
+
+### Critical flow 5: restart with a new stored password value
+
+Startup reads the configuration and warms the session cache — the only place the session check touches the data-store (AC-03, AC-11).
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor A as user
+    participant H as external-system
+    participant S as service
+    participant D as data-store
+    participant UI as ui
+    Note over A,H: Precondition - Admin sessions exist, opened under the previous stored password value
+    A->>H: puts a new stored password value into the server configuration
+    Note over H,S: until the restart the previous value stays in force
+    A->>H: restarts the site through the hosting account
+    H->>S: starts the process with the configuration
+    S->>S: validates the stored password value and the session secret
+    alt a value is missing or unreadable, or the secret is shorter than 32 characters
+        S->>S: marks auth unavailable, logs auth.config.unavailable, substitutes no default
+        Note over S,UI: the public site starts and works as usual, every sign-in and session below is refused as unavailable
+    else both values valid
+        S->>S: computes the password fingerprint of the new stored value
+        S->>D: loads the live session records (expiry later than now)
+        Note over S,D: reads live admin sessions by expiry (startup cache warm-up)
+        D-->>S: records
+        S->>S: caches only the records whose password fingerprint matches the new value
+    end
+    A->>UI: opens an Admin area page with a session opened before the restart
+    UI->>S: require Admin page (flow 3)
+    S-->>UI: refused, fingerprint differs - treated as signed out
+    UI-->>A: sign-in page
+    A->>UI: submits the old password
+    UI->>S: sign in (flow 1)
+    S-->>UI: wrong
+    UI-->>A: Неправильний пароль
+    A->>UI: submits the new password
+    UI->>S: sign in (flow 1)
+    S-->>UI: session
+    UI-->>A: the Admin area, signed in
+    Note over A,S: Postcondition - every session opened before the restart is dead, the new password is the only way in
+```
+
+### Critical flow 6: pause timeline for one address
+
+How the rolling window, the pause and its exceptions play out over time (AC-02, AC-07). Counters live in process memory only — nothing is persisted.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor V as user
+    participant UI as ui
+    participant S as service
+    Note over V,S: Precondition - address key K (one IPv4 address, or one IPv6 /64) has no wrong attempts in the last 15 minutes
+    loop wrong attempts 1 to 4 from K within 15 minutes
+        V->>UI: submits a wrong password
+        UI->>S: sign in (password, K)
+        S->>S: K not paused, password check fails, records the attempt time for K
+        S-->>UI: wrong
+        UI-->>V: Неправильний пароль
+    end
+    V->>UI: submits a 5th wrong password from K
+    UI->>S: sign in (password, K)
+    S->>S: check fails, 5 wrong attempts in the rolling 15 minutes, pauses K for 15 minutes from now
+    Note over S: logs auth.sign_in.refused and auth.pause.started (K, until)
+    S-->>UI: wrong, paused for 15 minutes
+    UI-->>V: Неправильний пароль, sign-in from this address is paused for 15 minutes
+    V->>UI: submits the correct password from K during the pause
+    UI->>S: sign in (password, K)
+    S->>S: K paused - password not checked, attempt not counted, pause not extended
+    S-->>UI: paused, minutes left
+    UI-->>V: how many minutes to wait
+    alt empty submission from K, paused or not
+        V->>UI: submits an empty field
+        UI-->>V: Введіть пароль - not an attempt, not counted
+    else attempt from another address key K2
+        V->>UI: submits a password from K2
+        UI->>S: sign in (password, K2)
+        S-->>UI: checked as usual against the count of K2 only
+        UI-->>V: signed in, or Неправильний пароль
+    else the Admin uses a valid session from K
+        V->>UI: opens an Admin area page from K
+        UI->>S: require Admin page (flow 3)
+        S-->>UI: session - pauses never affect session checks
+        UI-->>V: the page
+    else 15 minutes after the pause started
+        V->>UI: submits the correct password from K
+        UI->>S: sign in (password, K)
+        S->>S: pause over, K has 5 fresh attempts, password correct, clears the count for K
+        S-->>UI: session (flow 1)
+        UI-->>V: the Admin area
+    end
+    Note over V,S: Postcondition - at most 5 wrong attempts per address key per 15 minutes reach the password check
+```
+
+### Critical flow 7: produce a stored password value (password command)
+
+The `cli` surface: the Admin runs the site's own command on their own computer (AC-12). No data-store, no network — the command calls the same `auth` password rules the site uses.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor A as user
+    participant C as client
+    participant S as service
+    Note over A,C: Precondition - run from the repository on the Admin's own computer
+    A->>C: runs the password command
+    C-->>A: asks for the new password twice, without echo
+    A->>C: types the password twice
+    alt the two entries differ
+        C-->>A: refuses - the entries do not match, prints nothing
+    else the two entries match
+        C->>S: produce stored password value (password)
+        S->>S: normalizes to NFC, counts characters as typed - a Cyrillic letter counts as a Latin one
+        alt shorter than 12 characters
+            S-->>C: refused, too short
+            C-->>A: the password must be at least 12 characters long, nothing printed
+        else longer than 128 characters
+            S-->>C: refused, too long
+            C-->>A: the password must be at most 128 characters long, nothing printed
+        else 12 to 128 characters
+            S->>S: random salt, scrypt with its cost parameters, nothing of the password dropped
+            S-->>C: stored password value carrying its salt and parameters
+            C-->>A: prints ADMIN_PASSWORD_HASH=value for the server configuration
+        end
+    end
+    Note over A,S: Postcondition - the new value takes effect only after the Admin restarts the site (flow 5)
+```
+
+### Critical flow 8: a Reader on the public site
+
+US-07 at runtime (AC-06). That no public page *links* to the Admin area is a content property checked by a test over the public pages, not a request path — this flow shows only what a request can show.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor R as user
+    participant UI as ui
+    participant S as service
+    Note over R,UI: Precondition - a Reader on the public site, Ukrainian at the root or Russian under /ru
+    R->>UI: opens archive, Issue, article, search or info pages
+    UI-->>R: public pages - no link to the Admin area, no password field, no session check
+    alt Admin area address placed under a language version, e.g. /ru/admin
+        R->>UI: types /ru/admin
+        UI-->>R: the public page not found, in that language
+    else Admin area address typed by hand
+        R->>UI: types /admin
+        UI->>S: require Admin page (flow 3)
+        S-->>UI: refused, no session
+        UI-->>R: sign-in page - the Reader is now a Visitor
+    end
+    Note over R,UI: Postcondition - no public page leads to the Admin area or asks for a password
+```
+
+**Coverage — user stories and acceptance criteria → flows:**
+
+| Item | Shown by |
+|---|---|
+| US-01 Sign in | Flow 1 |
+| US-02 Stay signed in for a week | Flow 3 (valid / expired page), flow 2 (expired form, refilled) |
+| US-03 Sign out | Flow 4 |
+| US-04 Keep Visitors out | Flow 3 (pages), flow 2 (actions), flow 1 (return target) |
+| US-05 Slow down guessing | Flow 6, flow 1 (paused branch) |
+| US-06 End all sessions by changing the password | Flow 7 (produce the value), flow 5 (restart) |
+| US-07 Public site without a password | Flow 8 |
+| AC-01 | Flow 1, branch «correct password» (safe return target) |
+| AC-02 | Flow 1, branches «empty» and «wrong», flow 6 (empty not counted) |
+| AC-03 | Flow 1, branch «configuration unavailable» (sign-in), flow 3 same branch (existing session), flow 5 (startup, no default) |
+| AC-04 | Flow 3, branches «no session» (same form for every address) and «address does not exist» (only when signed in) |
+| AC-05 | Flow 2, branch «another site, no cookie, signed out, new stored value» |
+| AC-06 | Flow 8 (no password, `/ru/admin` is a public not-found, `/admin` leads to sign-in). *Non-runtime part:* «no public page links to the Admin area» is a content property — checked by a test over the public pages, not a request flow |
+| AC-07 | Flow 6 (full timeline), flow 1 branch «address paused» |
+| AC-08 | Flow 3, branch «valid session» |
+| AC-09 | Flow 3, branch «signed in more than 7 days ago» (page), flow 2 same branch (form kept in the tab) |
+| AC-10 | Flow 4 (incl. copied token, cross-site sign-out refused), flow 2 branch «signed out» |
+| AC-11 | Flow 5, flow 2 branch «new stored password value» |
+| AC-12 | Flow 7 |
+
+**Flags from the runtime view (not decided here):**
+- *For data-model:* `admin_sessions` is read by token HMAC (sign-out delete, flows 1/4) and by expiry at startup (flow 5 warm-up); session checks never query it per request (flow 3). Rows that expired or carry an old password fingerprint are never read again — whether they are deleted (at startup, on sign-in, or never) is data-model's call.
+- *For data-model:* the pause counters (flow 6) stay in process memory — no attempts table (§4 choice 4).
+- *For screens/tasks:* flow 7 shows a «the two entries do not match» refusal that follows from §5 («reads the password twice») but no AC names — covered by the command's unit test.
+- No new participant beyond §5; no ADR-worthy decision surfaced.
 
 ## 7. Deployment view
 
