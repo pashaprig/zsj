@@ -44,6 +44,7 @@ next-intl: Ukrainian without a prefix, Russian under `/ru` ([ADR-0006](docs/adr/
   fresh PGlite + pgvector + all migrations). Use `createFakeEmbedder()` — tests never hit the network.
 - **i18n:** UI strings only in `messages/uk.json` + `messages/ru.json` (same keys — the smoke test checks). Use `Link` from
   `@/i18n/navigation` for public links — never hand-prefix a locale. Content language (`uk` | `ru`) on issues/articles is data, separate from the UI locale.
+  Exception: the Admin area is Ukrainian-only and outside next-intl — its strings live in `src/app/admin/_lib/strings.ts`.
 - **UI:** compose `src/components/ui/*` and Tailwind classes; add primitives via `npx shadcn add <name>`; tokens live in
   `src/app/globals.css`. No second styling approach.
 - **Storage:** keep article text + one cover image per issue; never store full PDFs.
