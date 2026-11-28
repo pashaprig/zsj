@@ -1,4 +1,4 @@
-import { createElement, type ReactElement } from 'react';
+import type { ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { NextIntlClientProvider } from 'next-intl';
 import uk from '../../messages/uk.json';
@@ -9,6 +9,8 @@ const MESSAGES = { uk, ru } as const;
 /** Renders a component to static HTML inside the next-intl provider with the real message files. */
 export function renderWithIntl(locale: 'uk' | 'ru', element: ReactElement): string {
   return renderToStaticMarkup(
-    createElement(NextIntlClientProvider, { locale, messages: MESSAGES[locale], children: element }),
+    <NextIntlClientProvider locale={locale} messages={MESSAGES[locale]}>
+      {element}
+    </NextIntlClientProvider>,
   );
 }
