@@ -17,7 +17,7 @@
 | T7 | Make auth env optional and add the config reader, keyring, scrypt hasher and in-memory attempt store | infra | Pavlo | M | T1, T5 | done | COMMIT |
 | T8 | Add the Drizzle session repository with its in-process cache and startup warm-up | infra | Pavlo | M | T4, T5 | done | COMMIT |
 | T9 | Add the admin:password command that prints the stored password value | ports | Pavlo | S | T10 | todo | — |
-| T10 | Wire the auth use cases into the module's public API and warm the session cache at startup | wiring | Pavlo | M | T6, T7, T8 | todo | — |
+| T10 | Wire the auth use cases into the module's public API and warm the session cache at startup | wiring | Pavlo | M | T6, T7, T8 | done | COMMIT |
 | T11 | Add the Admin guard, the /admin response headers and the structural guard test | ports | Pavlo | M | T10 | todo | — |
 | T12 | Build the sign-in page SCR-01 with the signIn action and the Admin strings | ui | Pavlo | M | T11 | todo | — |
 | T13 | Build the Admin shell: AdminSessionBar with «Вийти», start page SCR-02 and Admin not-found SCR-04 | ui | Pavlo | M | T11, T12 | todo | — |

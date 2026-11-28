@@ -109,7 +109,7 @@
       "dod": "An integration test on createTestDb() passes for sign-in → sign-out → copied cookie refused, restart with a new stored value refusing old sessions and the old password, unavailable config, and checkSession p95 ≤ 20 ms; npm run build succeeds without auth env vars.",
       "files_hint": ["src/modules/auth/index.ts", "src/modules/auth/infra/compose.ts", "src/instrumentation.ts", "src/modules/auth/auth.int.test.ts"],
       "file": "docs/features/admin-login/tasks/wire-auth-public-api.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T11",
