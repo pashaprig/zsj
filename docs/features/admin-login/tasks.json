@@ -76,7 +76,7 @@
       "dod": "Unit tests for each unavailable reason, keyring output lengths, scrypt hash/verify across cost parameters and the one-at-a-time limiter pass; getEnv() parses with both auth vars absent.",
       "files_hint": ["src/shared/env/index.ts", ".env.example", "src/modules/auth/infra/auth-config.ts", "src/modules/auth/infra/scrypt-hasher.ts", "src/modules/auth/infra/memory-attempt-store.ts", "tests/helpers/auth-config.ts"],
       "file": "docs/features/admin-login/tasks/auth-config-and-hasher.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T8",

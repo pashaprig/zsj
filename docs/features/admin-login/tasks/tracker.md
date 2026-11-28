@@ -14,7 +14,7 @@
 | T4 | Declare the admin_session table and promote its staged migration pair | migration | Pavlo | S | — | done | COMMIT |
 | T5 | Add the auth ports and the signIn and produceStoredPasswordValue use cases | app | Pavlo | M | T1, T2, T3 | done | COMMIT |
 | T6 | Add the checkSession and signOut use cases | app | Pavlo | S | T3, T5 | done | COMMIT |
-| T7 | Make auth env optional and add the config reader, keyring, scrypt hasher and in-memory attempt store | infra | Pavlo | M | T1, T5 | todo | — |
+| T7 | Make auth env optional and add the config reader, keyring, scrypt hasher and in-memory attempt store | infra | Pavlo | M | T1, T5 | done | COMMIT |
 | T8 | Add the Drizzle session repository with its in-process cache and startup warm-up | infra | Pavlo | M | T4, T5 | todo | — |
 | T9 | Add the admin:password command that prints the stored password value | ports | Pavlo | S | T10 | todo | — |
 | T10 | Wire the auth use cases into the module's public API and warm the session cache at startup | wiring | Pavlo | M | T6, T7, T8 | todo | — |
