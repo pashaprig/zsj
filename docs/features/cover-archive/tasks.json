@@ -1,0 +1,159 @@
+{
+  "slug": "cover-archive",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Add issue-key and year parsing, label formatting and the sort key to issues/domain",
+      "layer": "domain",
+      "deps": [],
+      "acs": ["AC-01", "AC-03", "AC-06", "AC-11"],
+      "dod": "Unit tests for strict issue-key/year parsing, «№7–8, 2026» formatting and the AC-01 sort order pass; issues/domain imports no next/*, Drizzle or fs.",
+      "files_hint": ["src/modules/issues/domain/", "src/modules/issues/index.ts"],
+      "file": "docs/features/cover-archive/tasks/issue-key-domain.md",
+      "status": "todo"
+    },
+    {
+      "id": "T2",
+      "title": "Map the language switch from Issue, article and year addresses to the other archive with a year hint",
+      "layer": "ui",
+      "deps": ["T1"],
+      "acs": ["AC-09"],
+      "dod": "Unit tests for switchTarget pass for Issue, article, year, archive-root, malformed and non-archive paths; the switch link never carries the current issue key.",
+      "files_hint": ["src/components/language-switcher.tsx", "src/components/language-switch-target.ts"],
+      "file": "docs/features/cover-archive/tasks/language-switch-year-hint.md",
+      "status": "todo"
+    },
+    {
+      "id": "T3",
+      "title": "Add listArchiveYear and resolveArchiveYear use cases over an ArchiveYearReader port",
+      "layer": "app",
+      "deps": ["T1"],
+      "acs": ["AC-02", "AC-03", "AC-04", "AC-09", "AC-11"],
+      "dod": "Unit tests against an in-memory fake pass for AC-02, AC-03 (NotFoundError), AC-04 (empty), the AC-09 hint branches and the AC-11 counterpart flag.",
+      "files_hint": ["src/modules/issues/application/archive-year.ts", "src/modules/issues/application/archive-year.test.ts"],
+      "file": "docs/features/cover-archive/tasks/archive-year-use-cases.md",
+      "status": "todo"
+    },
+    {
+      "id": "T4",
+      "title": "Add getIssuePage and getPublicCover use cases over IssuePageReader and CoverFiles ports",
+      "layer": "app",
+      "deps": ["T1"],
+      "acs": ["AC-05", "AC-06", "AC-07"],
+      "dod": "Unit tests against fakes pass for AC-05 (order, count, neighbours), AC-06 (every malformed key) and AC-07 (identical NotFoundError for page and Cover), plus 304 on a matching ETag.",
+      "files_hint": ["src/modules/issues/application/issue-page.ts", "src/modules/issues/application/public-cover.ts", "src/modules/issues/application/issue-page.test.ts", "src/modules/issues/application/public-cover.test.ts"],
+      "file": "docs/features/cover-archive/tasks/issue-page-and-cover-use-cases.md",
+      "status": "todo"
+    },
+    {
+      "id": "T5",
+      "title": "Implement publishedIn(language) and the Drizzle archive read repository with seed helpers",
+      "layer": "infra",
+      "deps": ["T3", "T4"],
+      "acs": ["AC-01", "AC-07", "AC-08"],
+      "dod": "QG-1 integration test on createTestDb() passes: tiles, years and previous/next show only Published variants of the language; published_at is referenced only in published-in.ts.",
+      "files_hint": ["src/modules/issues/infra/published-in.ts", "src/modules/issues/infra/archive-repository.ts", "src/modules/issues/infra/archive-repository.int.test.ts", "tests/helpers/seed-issues.ts"],
+      "file": "docs/features/cover-archive/tasks/archive-read-repository.md",
+      "status": "blocked"
+    },
+    {
+      "id": "T6",
+      "title": "Implement the CoverFiles reader over COVERS_DIR with a file-derived version tag",
+      "layer": "infra",
+      "deps": ["T4"],
+      "acs": ["AC-10"],
+      "dod": "Integration test passes: overwriting a Cover file in place yields a new version tag, a missing file yields null, paths outside COVERS_DIR are refused.",
+      "files_hint": ["src/modules/issues/infra/cover-files.ts", "src/modules/issues/infra/cover-files.int.test.ts"],
+      "file": "docs/features/cover-archive/tasks/cover-file-reader.md",
+      "status": "blocked"
+    },
+    {
+      "id": "T7",
+      "title": "Wire the four archive use cases into the issues public API and add SITE_URL to env",
+      "layer": "wiring",
+      "deps": ["T5", "T6"],
+      "acs": ["AC-11"],
+      "dod": "Smoke test passes with SITE_URL in the env schema and .env.example, a missing SITE_URL is rejected, and importing @/modules/issues reads no env or DB.",
+      "files_hint": ["src/modules/issues/index.ts", "src/shared/env/index.ts", ".env.example", "tests/smoke.test.ts"],
+      "file": "docs/features/cover-archive/tasks/wire-issues-public-api.md",
+      "status": "todo"
+    },
+    {
+      "id": "T8",
+      "title": "Build the IssueTile, YearSwitcher and SubscribeCall components",
+      "layer": "ui",
+      "deps": ["T1"],
+      "acs": ["AC-01"],
+      "dod": "Render tests pass: the tile is one link with alt = label and lazy/eager loading, the switcher marks the current year, SubscribeCall links to /subscription; uk/ru key parity holds.",
+      "files_hint": ["src/components/issue-tile.tsx", "src/components/year-switcher.tsx", "src/components/subscribe-call.tsx", "messages/uk.json", "messages/ru.json"],
+      "file": "docs/features/cover-archive/tasks/archive-shared-components.md",
+      "status": "todo"
+    },
+    {
+      "id": "T9",
+      "title": "Build the minimal localized «page not found» page with the archive link",
+      "layer": "ui",
+      "deps": [],
+      "acs": ["AC-03", "AC-06"],
+      "dod": "Render test passes for uk and ru: localized heading and text, a link to the archive, nothing from the address shown; uk/ru key parity holds.",
+      "files_hint": ["src/app/[locale]/not-found.tsx", "messages/uk.json", "messages/ru.json"],
+      "file": "docs/features/cover-archive/tasks/not-found-page.md",
+      "status": "todo"
+    },
+    {
+      "id": "T10",
+      "title": "Build the archive root and archive year pages (SCR-01) with the year-hint redirect and alternates",
+      "layer": "ui",
+      "deps": ["T7", "T8", "T9"],
+      "acs": ["AC-01", "AC-02", "AC-03", "AC-04", "AC-09", "AC-11"],
+      "dod": "Tests for AC-01, AC-02, AC-03 (404), AC-04 (empty), the AC-09 307 redirect branches and the AC-11 counterpart hint pass, and next build marks both archive routes dynamic.",
+      "files_hint": ["src/app/[locale]/archive/page.tsx", "src/app/[locale]/archive/[key]/page.tsx", "src/components/archive-year-view.tsx", "messages/uk.json", "messages/ru.json"],
+      "file": "docs/features/cover-archive/tasks/archive-year-pages.md",
+      "status": "todo"
+    },
+    {
+      "id": "T11",
+      "title": "Build the Issue page (SCR-02) with previous/next, Subscribe call and preview metadata",
+      "layer": "ui",
+      "deps": ["T10"],
+      "acs": ["AC-05", "AC-06", "AC-07", "AC-08", "AC-11"],
+      "dod": "Tests for AC-05, AC-06, AC-07 (unpublished 404 identical to never-created), AC-08 and the AC-11 metadata (absolute OG Cover, no alternates) pass, and the route builds as dynamic.",
+      "files_hint": ["src/app/[locale]/archive/[key]/page.tsx", "src/components/issue-page-view.tsx", "messages/uk.json", "messages/ru.json"],
+      "file": "docs/features/cover-archive/tasks/issue-page.md",
+      "status": "todo"
+    },
+    {
+      "id": "T12",
+      "title": "Serve public Covers through /covers/[lang]/[key]/[size] with a 60 s cache and ETag",
+      "layer": "ports",
+      "deps": ["T7"],
+      "acs": ["AC-07", "AC-10", "AC-11"],
+      "dod": "Integration test passes: Published → 200 with max-age=60 and ETag, unpublished and missing → identical 404, overwrite → new ETag, matching If-None-Match → 304; /covers is excluded from locale routing.",
+      "files_hint": ["src/app/covers/[lang]/[key]/[size]/route.ts", "src/app/covers/[lang]/[key]/[size]/route.int.test.ts", "src/proxy.ts"],
+      "file": "docs/features/cover-archive/tasks/cover-route.md",
+      "status": "todo"
+    },
+    {
+      "id": "T13",
+      "title": "Add the render-publish-render freshness test and the 600-issue latency test",
+      "layer": "tests",
+      "deps": ["T11", "T12"],
+      "acs": ["AC-10"],
+      "dod": "Integration tests pass: a variant published between two reads appears on the second read, a replaced article set shows only the new titles, and p95 of year-page and Issue-page reads with 600 seeded Issues is ≤ 500 ms.",
+      "files_hint": ["tests/archive.int.test.ts", "tests/helpers/seed-issues.ts"],
+      "file": "docs/features/cover-archive/tasks/freshness-and-latency-tests.md",
+      "status": "todo"
+    },
+    {
+      "id": "T14",
+      "title": "Add Playwright and the 360 px e2e check for the archive year page and the Issue page",
+      "layer": "tests",
+      "deps": ["T11"],
+      "acs": ["AC-01", "AC-05"],
+      "dod": "npm run e2e passes at a 360 px viewport: no sideways scroll, at least 2 tiles per row, tile order and the Issue page content as in AC-01 and AC-05; npm test still excludes e2e/.",
+      "files_hint": ["playwright.config.ts", "e2e/archive.spec.ts", "package.json"],
+      "file": "docs/features/cover-archive/tasks/phone-width-e2e.md",
+      "status": "todo"
+    }
+  ]
+}
