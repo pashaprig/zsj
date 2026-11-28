@@ -223,7 +223,212 @@ sequenceDiagram
     end
 ```
 
-The archive year page, the year switcher, the Cover route and the empty archive are drawn by the `sequences` stage.
+### Flow 3: open the archive (US-01 — AC-01, AC-04, AC-08)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as user (Reader)
+    participant UI as ui
+    participant S as service
+    participant D as data-store
+    Note over U,S: Precondition: the Reader is on the Russian version of the site and opens the archive address with no year hint (SCR-01)
+    U->>UI: opens the archive address
+    UI->>S: resolve archive year (ru, no hint)
+    S->>D: reads the years that have a Published ru variant
+    Note over S,D: read hint for data-model: variants by language and publication state, grouped by year
+    D-->>S: years, newest first
+    alt ru has Published variants
+        S->>D: reads the Published ru variants of the newest year, sorted by year and higher number
+        D-->>S: variants with their number(s) and Cover thumbnail address
+        S-->>UI: archive year view (newest year, tiles, year list)
+        UI-->>U: tiles newest first («№10, 2026», «№9, 2026», «№7–8, 2026»), year switcher, Subscribe call
+    else nothing Published in ru
+        S-->>UI: empty archive
+        UI-->>U: «issues will appear here soon» and the Subscribe call, no year switcher, no tiles
+    end
+    Note over U,S: Postcondition: only Published variants of the page's language are shown, nothing is written
+```
+
+### Flow 4: open an archive year page or switch year (US-02 — AC-02, AC-03, AC-07, AC-08, AC-11)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as user (Reader)
+    participant UI as ui
+    participant S as service
+    participant D as data-store
+    Note over U,S: Precondition: the Reader is on the Russian archive (SCR-01), or opens a year address from a bookmark, a shared link or a search engine
+    U->>UI: picks 2025 in the year switcher, or opens the year address «2025»
+    UI->>S: list archive year (ru, key 2025)
+    S->>S: parses the key strictly as a year
+    alt not a year (a word, markup, a malformed number)
+        S-->>UI: not found
+        UI-->>U: «page not found» in the site's language with the archive link (SCR-03)
+    else well-formed year
+        S->>D: reads the years that have a Published ru variant
+        D-->>S: years
+        alt no Published ru variant in that year (an empty year, 1990, 3000, a year only unpublished variants would fill)
+            S-->>UI: not found
+            UI-->>U: «page not found» with the archive link, never an empty year
+        else the year has Published ru variants
+            S->>D: reads the Published ru variants of 2025 sorted by higher number, and whether uk has a Published variant in 2025
+            Note over S,D: read hint for data-model: variants by language, publication state and year, ordered by higher number
+            D-->>S: variants and the counterpart flag
+            S-->>UI: archive year view (tiles, year list, counterpart year or none)
+            UI-->>U: tiles of 2025 newest first, switcher listing only years with Published ru variants with 2025 marked, Subscribe call
+            Note over UI: page metadata names the uk year page 2025 for search engines only when uk has a Published variant in 2025
+        end
+    end
+    Note over U,S: Postcondition: the year page has its own address, the switcher never lists a year that only unpublished or other-language variants would fill
+```
+
+The search link on «page not found» (AC-03) is added by article-search at roadmap step 5 (§1 override); step 4 offers the archive link only.
+
+### Flow 5: load a Cover picture (US-01, US-05, US-07 — AC-07, AC-10, AC-11)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as user (Reader or link-preview bot)
+    participant UI as ui
+    participant S as service
+    participant D as data-store (records)
+    participant F as data-store (cover files)
+    Note over U,S: Precondition: a tile, an Issue page or a link preview carries a Cover address made of language, issue key and size (full or thumb)
+    U->>UI: loads the Cover picture «ru, 2026-11, thumb»
+    UI->>S: get public Cover (ru, 2026-11, thumb)
+    S->>S: parses the issue key and size strictly
+    alt malformed key or unknown size
+        S-->>UI: not found
+        UI-->>U: not-found answer, same as for a missing Issue
+    else well-formed
+        S->>D: checks that the ru variant of 2026-11 is Published and reads its Cover reference
+        Note over S,D: read hint for data-model: variant lookup by language and issue key, with publication state
+        D-->>S: Cover reference, or nothing
+        alt not Published, or no such variant
+            S-->>UI: not found
+            UI-->>U: not-found answer, identical to an Issue that never existed
+        else Published
+            S->>F: reads the version of the Cover file (changes when the Admin replaces it)
+            F-->>S: version
+            alt the browser already holds this version
+                S-->>UI: unchanged
+                UI-->>U: not-modified answer, the cached picture is kept for another 60 s
+            else new or changed
+                S->>F: reads the Cover file
+                F-->>S: picture bytes
+                S-->>UI: picture with its version tag
+                UI-->>U: picture, publicly cacheable for at most 60 s
+            end
+        end
+    end
+    Note over U,S: Postcondition: a replaced Cover reaches every Reader within one minute, an unpublished Cover never leaves the server
+```
+
+### Flow 6: link preview and search engines (US-05 — AC-11)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant X as external-system (messenger or search engine)
+    participant UI as ui
+    participant S as service
+    participant D as data-store
+    Note over X,UI: Precondition: a Reader shared the Russian Issue address «2026-11», or a search engine crawls the archive
+    X->>UI: requests the Issue page address
+    UI->>S: get Issue page and its metadata (ru, 2026-11)
+    S->>D: reads the Published ru variant, its article titles and neighbours (the same read as Flow 1)
+    D-->>S: rows
+    alt not a Published ru variant
+        S-->>UI: not found
+        UI-->>X: «page not found», nothing to preview or index
+    else Published
+        S-->>UI: Issue page view
+        UI-->>X: indexable page, title with the paper's name and «№11, 2026» in Russian, preview image set to the absolute full Cover address, no other-language counterpart
+        X->>UI: fetches the full Cover for the preview (Flow 5)
+        UI-->>X: picture
+    end
+    Note over X,UI: Postcondition: exactly one address per Issue page, built from the year and two-digit number(s), never an internal id
+```
+
+### Flow 7: a publication reaches the archive (US-07 — AC-10, checked at roadmap step 5)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor A as user (Admin)
+    participant AS as service (Admin area, other features)
+    actor U as user (Reader)
+    participant UI as ui
+    participant S as service
+    participant D as data-store (records)
+    participant F as data-store (cover files)
+    Note over A,D: Precondition: the uk variant of №12, 2026 exists with its Cover, its articles are not published
+    A->>AS: previews the articles of uk №12, 2026
+    Note over AS,D: the preview changes nothing Readers can see, the variant is still not Published
+    A->>AS: publishes the articles
+    AS->>D: makes the articles readable and marks the variant Published in one transaction
+    Note over AS,D: persists the publication marker and the articles (written by article-search)
+    U->>UI: opens the uk archive at 2026 or the Issue page 2026-12
+    UI->>S: asks for the view, rendered per request with no page cache (ADR-0001)
+    S->>D: reads Published uk variants
+    D-->>S: rows that now include №12, 2026
+    S-->>UI: view with the new tile or the Issue page
+    UI-->>U: the tile and the Issue page appear at the same moment the articles became readable
+    opt the Admin replaces the Cover
+        A->>AS: replaces the Cover of uk №12, 2026
+        AS->>F: overwrites the full and thumb Cover files in place
+        Note over AS,F: persists the Cover files (written by issue-create)
+        U->>UI: loads the Cover again once the browser's 60 s cache expires
+        UI-->>U: the new Cover through Flow 5, within one minute
+    end
+    opt the Admin replaces the articles with a corrected set
+        A->>AS: replaces the articles
+        AS->>D: swaps the article set in one transaction
+        Note over AS,D: persists the new articles and their paper order (written by article-search)
+        U->>UI: opens the Issue page again
+        UI->>S: get Issue page (uk, 2026-12)
+        S->>D: reads the article titles in paper order
+        D-->>S: only the new set
+        S-->>UI: Issue page view
+        UI-->>U: only the new articles, in the paper's order
+    end
+    Note over A,U: Postcondition: no extra step between publishing or replacing and what Readers see
+```
+
+**Coverage.**
+
+| User story | Flow(s) |
+|---|---|
+| US-01 Browse the covers of my language | Flow 3, Flow 5 |
+| US-02 Move between years | Flow 4 |
+| US-03 Open an issue and see its articles | Flow 1 |
+| US-04 Keep going through the paper | Flow 1 (previous and next, back to the archive, Subscribe call) |
+| US-05 Share an issue and find it from outside | Flow 6, Flow 5, Flow 4 (counterpart year hint) |
+| US-06 Switch language without losing my way | Flow 2 |
+| US-07 See a published issue appear in the archive | Flow 7, Flow 5 |
+
+| AC | Shown in |
+|---|---|
+| AC-01 | Flow 3 «ru has Published variants» |
+| AC-02 | Flow 4 «the year has Published ru variants» |
+| AC-03 | Flow 4 «not a year» and «no Published ru variant in that year» branches |
+| AC-04 | Flow 3 «nothing Published in ru», Flow 2 «nothing Published in uk» |
+| AC-05 | Flow 1 «Published» |
+| AC-06 | Flow 1 «key malformed…» and «no Published ru variant for this key» |
+| AC-07 | Flow 1 (Issue address, «next» skips unpublished — previous and next read Published only), Flow 4 (year switcher), Flow 5 «not Published, or no such variant» |
+| AC-08 | Flow 3, Flow 4, Flow 1 — every read is filtered by the page's language |
+| AC-09 | Flow 2 — the same path starts from an archive year page and, at step 5, an article page, since the switcher maps each of them to the year hint |
+| AC-10 | Flow 7 (publish, replace Cover, replace articles), Flow 5 (60 s freshness) |
+| AC-11 | Flow 6 (one address, preview, indexable), Flow 4 (counterpart year page hint), Flow 5 (preview image) |
+
+**Flagged (not decided here):**
+- Flow 1 and Flow 2 were drawn by `design` with concrete participant names (issues module, Main DB); left untouched — flows 3–7 use the generic vocabulary.
+- Flow 7 relies on the read contract of §5: the publication marker is written in the same transaction as the articles, and Covers are overwritten in place. These are inputs to the issue-create and article-search designs, not decisions of this feature.
+- Flow 5 takes the Cover version from the file itself (no stored version column); revisit if the Cover owner (§11) moves Covers off the VPS disk.
+- No async flows: every path is a request and a response, nothing is queued or scheduled.
 
 ## 7. Deployment view
 
