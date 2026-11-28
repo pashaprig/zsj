@@ -1,0 +1,141 @@
+'use client';
+
+import { useActionState, useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { Alert } from '@/components/ui/alert';
+import { ADMIN_STRINGS } from '../_lib/strings';
+import { SESSION_ENDED, type SessionEnded } from '../_lib/session-ended';
+
+/**
+ * AdminForm (sad.md §4 choice 3, screens.md SCR-03): every Admin form that writes is built on it.
+ * When its action answers SESSION_ENDED, the typed fields — never a file or a password — go to the
+ * tab's sessionStorage and the Admin goes to sign-in; after signing in, the same form is refilled
+ * once and says so. Nothing is resent automatically, and nothing is kept on the server.
+ */
+
+/** [name, value] pairs in form order; repeated names (checkboxes) appear once per value. */
+export type Draft = [string, string][];
+
+export type DraftStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
+
+type DraftField = {
+  name: string;
+  type: string;
+  value: string;
+  checked?: boolean;
+  options?: ArrayLike<{ value: string; selected: boolean }>;
+};
+export type DraftForm = { elements: ArrayLike<unknown> & Iterable<unknown> };
+
+const fieldsOf = (form: DraftForm): DraftField[] =>
+  Array.from(form.elements as Iterable<DraftField>).filter((f) => typeof f?.name === 'string' && f.name !== '');
+
+export const draftKey = (formKey: string) => `admin-form-draft:${formKey}`;
+
+export const signInAddressFor = (formKey: string) => `/admin/sign-in?next=${encodeURIComponent(formKey)}&expired=1`;
+
+export const hasFileField = (form: DraftForm) => fieldsOf(form).some((f) => f.type === 'file');
+
+/** On SESSION_ENDED: keep the draft (best effort) and go to sign-in. Returns whether it handled the result. */
+export function handleActionResult(
+  result: unknown,
+  ctx: { formData: FormData; form: DraftForm; formKey: string; storage: DraftStorage | undefined; navigate: (url: string) => void },
+): boolean {
+  if (result !== SESSION_ENDED) return false;
+  const secret = new Set(fieldsOf(ctx.form).filter((f) => f.type === 'password').map((f) => f.name));
+  const draft: Draft = [];
+  for (const [name, value] of ctx.formData.entries()) {
+    if (typeof value === 'string' && !secret.has(name)) draft.push([name, value]);
+  }
+  try {
+    ctx.storage?.setItem(draftKey(ctx.formKey), JSON.stringify(draft));
+  } catch {
+    // Storage unavailable (private mode, quota): the Admin retypes — never block the sign-in.
+  }
+  ctx.navigate(signInAddressFor(ctx.formKey));
+  return true;
+}
+
+/** Read and delete this form's draft — it is shown once. */
+export function takeDraft(storage: DraftStorage | undefined, formKey: string): Draft | null {
+  try {
+    const raw = storage?.getItem(draftKey(formKey));
+    if (raw == null) return null;
+    storage?.removeItem(draftKey(formKey));
+    const parsed: unknown = JSON.parse(raw);
+    const valid = Array.isArray(parsed) && parsed.every((p) => Array.isArray(p) && p.length === 2 && p.every((x) => typeof x === 'string'));
+    return valid ? (parsed as Draft) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Refill every field from the draft; file and password fields stay empty. */
+export function applyDraft(form: DraftForm, draft: Draft): void {
+  const remaining = new Map<string, string[]>();
+  for (const [name, value] of draft) remaining.set(name, [...(remaining.get(name) ?? []), value]);
+  for (const field of fieldsOf(form)) {
+    const values = remaining.get(field.name) ?? [];
+    if (field.type === 'file' || field.type === 'password') continue;
+    if (field.type === 'checkbox' || field.type === 'radio') {
+      field.checked = values.includes(field.value);
+    } else if (field.options && field.type.startsWith('select')) {
+      for (const option of Array.from(field.options)) option.selected = values.includes(option.value);
+    } else if (values.length > 0) {
+      field.value = values.shift()!;
+    }
+  }
+}
+
+export function AdminFormNotice({ restored, hasFile }: { restored: boolean; hasFile: boolean }) {
+  if (!restored) return null;
+  const S = ADMIN_STRINGS.form;
+  return <Alert>{hasFile ? `${S.restored} ${S.chooseFileAgain}` : S.restored}</Alert>;
+}
+
+function sessionStorageOrUndefined(): DraftStorage | undefined {
+  try {
+    return window.sessionStorage;
+  } catch {
+    return undefined;
+  }
+}
+
+type AdminFormProps<T> = {
+  action: (previous: T | undefined, formData: FormData) => Promise<T | SessionEnded>;
+  /** The form's address — the draft key and the sign-in return target. */
+  formKey: string;
+  children: React.ReactNode | ((state: T | undefined) => React.ReactNode);
+  className?: string;
+};
+
+export function AdminForm<T>({ action, formKey, children, className }: AdminFormProps<T>) {
+  const router = useRouter();
+  const formRef = useRef<HTMLFormElement>(null);
+  const [notice, setNotice] = useState({ restored: false, hasFile: false });
+
+  const [state, formAction] = useActionState(async (previous: T | undefined, formData: FormData) => {
+    const result = await action(previous, formData);
+    const form = formRef.current;
+    if (form && handleActionResult(result, { formData, form, formKey, storage: sessionStorageOrUndefined(), navigate: router.push })) {
+      return previous;
+    }
+    return result === SESSION_ENDED ? previous : result;
+  }, undefined);
+
+  useEffect(() => {
+    const form = formRef.current;
+    const draft = takeDraft(sessionStorageOrUndefined(), formKey);
+    if (!form || !draft) return;
+    applyDraft(form, draft);
+    // Restoring a browser-tab draft is a one-time sync from an external store into the form.
+    setNotice({ restored: true, hasFile: hasFileField(form) });
+  }, [formKey]);
+
+  return (
+    <form ref={formRef} action={formAction} className={className}>
+      <AdminFormNotice {...notice} />
+      {typeof children === 'function' ? children(state) : children}
+    </form>
+  );
+}

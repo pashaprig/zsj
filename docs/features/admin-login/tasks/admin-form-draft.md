@@ -9,8 +9,8 @@ files_hint: ["src/app/admin/_components/admin-form.tsx", "src/app/admin/_compone
 owner: "Pavlo"
 estimate: "M"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 <!-- To the executing agent: work from what is inlined here. If a slice is insufficient, ambiguous,

@@ -153,7 +153,7 @@
       "dod": "Component tests pass: session_ended saves a draft without file or password values and navigates to sign-in with next and expired=1; the remount refills fields, leaves files empty, shows the exact alert and deletes the draft; a storage failure does not break the form.",
       "files_hint": ["src/app/admin/_components/admin-form.tsx", "src/app/admin/_components/admin-form.test.tsx"],
       "file": "docs/features/admin-login/tasks/admin-form-draft.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T15",

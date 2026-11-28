@@ -9,9 +9,9 @@ import { UnauthorizedError, toErrorResponse } from '@/shared/errors';
  * fails the build when one forgets.
  */
 
-/** The one answer a refused Admin server action gives — the same for every action and reason (AC-05). */
-export const SESSION_ENDED = 'session_ended';
-export type SessionEnded = typeof SESSION_ENDED;
+import { SESSION_ENDED, type SessionEnded } from './session-ended';
+
+export { SESSION_ENDED, type SessionEnded };
 
 export type AdminSession = { signedInAt: Date; expiresAt: Date };
 
