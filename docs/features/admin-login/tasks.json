@@ -10,7 +10,7 @@
       "dod": "Unit tests for the 12–128 code-point policy (Cyrillic, NFC, astral chars, spaces) and for the stored-value round-trip and every malformed form pass; auth/domain has no I/O.",
       "files_hint": ["src/modules/auth/domain/password.ts", "src/modules/auth/domain/stored-password-value.ts"],
       "file": "docs/features/admin-login/tasks/password-domain.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T2",
