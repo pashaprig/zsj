@@ -43,7 +43,7 @@
       "dod": "Unit tests against fakes pass for AC-05 (order, count, neighbours), AC-06 (every malformed key) and AC-07 (identical NotFoundError for page and Cover), plus 304 on a matching ETag.",
       "files_hint": ["src/modules/issues/application/issue-page.ts", "src/modules/issues/application/public-cover.ts", "src/modules/issues/application/issue-page.test.ts", "src/modules/issues/application/public-cover.test.ts"],
       "file": "docs/features/cover-archive/tasks/issue-page-and-cover-use-cases.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T5",
