@@ -131,7 +131,7 @@
       "dod": "Component and action tests pass for every SCR-01 state with the exact spec strings, the cookie attributes and safe redirect (AC-01), the disabled form when unavailable (AC-03) and the paused minutes with Ukrainian plurals (AC-07).",
       "files_hint": ["src/app/admin/sign-in/", "src/app/admin/_lib/strings.ts", "src/components/ui/input.tsx", "src/components/ui/label.tsx", "src/components/ui/alert.tsx", "src/app/globals.css"],
       "file": "docs/features/admin-login/tasks/sign-in-page.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T13",
