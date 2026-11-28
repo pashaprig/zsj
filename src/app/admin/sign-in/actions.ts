@@ -2,7 +2,7 @@
 
 import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { SESSION_COOKIE_NAME, signIn } from '@/modules/auth';
+import { SESSION_COOKIE_NAME, signIn, signOut } from '@/modules/auth';
 import { getEnv } from '@/shared/env';
 import { requireSameOrigin } from '../_lib/guard';
 import { INITIAL_SIGN_IN_STATE, type SignInFormState } from './form-state';
@@ -38,4 +38,16 @@ export async function signInAction(_previous: SignInFormState, formData: FormDat
     default:
       return { kind: result.kind };
   }
+}
+
+/**
+ * «Вийти» (sad.md §6 flow 4): ends this session in every browser, clears the cookie and shows the
+ * sign-in form. A sign-out posted from another site changes nothing.
+ */
+export async function signOutAction(): Promise<void> {
+  if (!(await requireSameOrigin())) return;
+  const jar = await cookies();
+  await signOut(jar.get(SESSION_COOKIE_NAME)?.value);
+  jar.delete({ name: SESSION_COOKIE_NAME, path: '/admin' });
+  redirect('/admin/sign-in');
 }

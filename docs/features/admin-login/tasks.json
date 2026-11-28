@@ -142,7 +142,7 @@
       "dod": "Tests pass: an unknown Admin address redirects a Visitor but shows the 404 page to a valid session, a valid session opens SCR-02, and signOutAction clears the cookie and kills the same and a copied cookie while another session stays valid.",
       "files_hint": ["src/app/admin/layout.tsx", "src/app/admin/page.tsx", "src/app/admin/[...missing]/page.tsx", "src/app/admin/not-found.tsx", "src/app/admin/_components/admin-session-bar.tsx", "src/app/admin/sign-in/actions.ts"],
       "file": "docs/features/admin-login/tasks/admin-shell-and-sign-out.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T14",

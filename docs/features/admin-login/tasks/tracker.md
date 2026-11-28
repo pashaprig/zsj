@@ -20,7 +20,7 @@
 | T10 | Wire the auth use cases into the module's public API and warm the session cache at startup | wiring | Pavlo | M | T6, T7, T8 | done | COMMIT |
 | T11 | Add the Admin guard, the /admin response headers and the structural guard test | ports | Pavlo | M | T10 | done | COMMIT |
 | T12 | Build the sign-in page SCR-01 with the signIn action and the Admin strings | ui | Pavlo | M | T11 | done | COMMIT |
-| T13 | Build the Admin shell: AdminSessionBar with «Вийти», start page SCR-02 and Admin not-found SCR-04 | ui | Pavlo | M | T11, T12 | todo | — |
+| T13 | Build the Admin shell: AdminSessionBar with «Вийти», start page SCR-02 and Admin not-found SCR-04 | ui | Pavlo | M | T11, T12 | done | COMMIT |
 | T14 | Build AdminForm: keep an expired form's fields in the tab and refill them after sign-in | ui | Pavlo | M | T11, T12 | todo | — |
 | T15 | Test that the public site never leads to the Admin area and survives a sign-in flood | tests | Pavlo | M | T12 | todo | — |
 
