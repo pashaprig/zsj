@@ -98,7 +98,7 @@
       "dod": "Unit tests for CLI outcomes O-1…O-6 pass, asserting stream, exit code and an empty stdout on every refusal; a manual run prints one ADMIN_PASSWORD_HASH line that readAuthConfig accepts.",
       "files_hint": ["scripts/admin-password.ts", "scripts/admin-password.test.ts", "package.json"],
       "file": "docs/features/admin-login/tasks/admin-password-command.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T10",
