@@ -54,7 +54,7 @@
       "dod": "Unit tests on in-memory fakes cover every sign-in flow branch (unavailable, empty, paused, wrong, 5th wrong, ok) and both AC-12 refusals, asserting the password is never verified when unavailable, empty or paused.",
       "files_hint": ["src/modules/auth/application/ports.ts", "src/modules/auth/application/sign-in.ts", "src/modules/auth/application/produce-stored-password-value.ts", "src/modules/auth/application/fakes.test-helpers.ts"],
       "file": "docs/features/admin-login/tasks/sign-in-use-case.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T6",
