@@ -13,7 +13,7 @@
 | T3 | Add session validity, the cookie value format and the return-target rule to auth/domain | domain | Pavlo | S | — | done | COMMIT |
 | T4 | Declare the admin_session table and promote its staged migration pair | migration | Pavlo | S | — | done | COMMIT |
 | T5 | Add the auth ports and the signIn and produceStoredPasswordValue use cases | app | Pavlo | M | T1, T2, T3 | done | COMMIT |
-| T6 | Add the checkSession and signOut use cases | app | Pavlo | S | T3, T5 | todo | — |
+| T6 | Add the checkSession and signOut use cases | app | Pavlo | S | T3, T5 | done | COMMIT |
 | T7 | Make auth env optional and add the config reader, keyring, scrypt hasher and in-memory attempt store | infra | Pavlo | M | T1, T5 | todo | — |
 | T8 | Add the Drizzle session repository with its in-process cache and startup warm-up | infra | Pavlo | M | T4, T5 | todo | — |
 | T9 | Add the admin:password command that prints the stored password value | ports | Pavlo | S | T10 | todo | — |

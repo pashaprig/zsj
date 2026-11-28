@@ -65,7 +65,7 @@
       "dod": "Unit tests pass for valid, expired, signed-out, copied-after-sign-out, old-fingerprint and unavailable cases, and checkSession reads only the cache-backed findByTokenHmac.",
       "files_hint": ["src/modules/auth/application/check-session.ts", "src/modules/auth/application/sign-out.ts"],
       "file": "docs/features/admin-login/tasks/session-check-and-sign-out.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T7",
