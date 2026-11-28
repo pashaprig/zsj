@@ -21,7 +21,7 @@
       "dod": "Unit tests for switchTarget pass for Issue, article, year, archive-root, malformed and non-archive paths; the switch link never carries the current issue key.",
       "files_hint": ["src/components/language-switcher.tsx", "src/components/language-switch-target.ts"],
       "file": "docs/features/cover-archive/tasks/language-switch-year-hint.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T3",
