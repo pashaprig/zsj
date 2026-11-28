@@ -10,7 +10,7 @@
       "dod": "Unit tests for strict issue-key/year parsing, «№7–8, 2026» formatting and the AC-01 sort order pass; issues/domain imports no next/*, Drizzle or fs.",
       "files_hint": ["src/modules/issues/domain/", "src/modules/issues/index.ts"],
       "file": "docs/features/cover-archive/tasks/issue-key-domain.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T2",

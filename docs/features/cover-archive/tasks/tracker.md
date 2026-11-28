@@ -8,7 +8,7 @@
 
 | # | Task | Layer | Owner | Estimate | Blocked by | Status | Step |
 |---|---|---|---|---|---|---|---|
-| T1 | Add issue-key and year parsing, label formatting and the sort key to issues/domain | domain | Pavlo | S | — | todo | — |
+| T1 | Add issue-key and year parsing, label formatting and the sort key to issues/domain | domain | Pavlo | S | — | done | COMMIT |
 | T2 | Map the language switch from Issue, article and year addresses to the other archive with a year hint | ui | Pavlo | S | T1 | todo | — |
 | T3 | Add listArchiveYear and resolveArchiveYear use cases over an ArchiveYearReader port | app | Pavlo | S | T1 | todo | — |
 | T4 | Add getIssuePage and getPublicCover use cases over IssuePageReader and CoverFiles ports | app | Pavlo | M | T1 | todo | — |
