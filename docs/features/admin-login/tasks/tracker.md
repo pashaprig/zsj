@@ -23,5 +23,13 @@
 | T13 | Build the Admin shell: AdminSessionBar with «Вийти», start page SCR-02 and Admin not-found SCR-04 | ui | Pavlo | M | T11, T12 | done | COMMIT |
 | T14 | Build AdminForm: keep an expired form's fields in the tab and refill them after sign-in | ui | Pavlo | M | T11, T12 | done | COMMIT |
 | T15 | Test that the public site never leads to the Admin area and survives a sign-in flood | tests | Pavlo | M | T12 | done | COMMIT |
+| T16 | Keep the 5-per-15-min pause under concurrent wrong attempts | app | Pavlo | S | — | todo | — |
+| T17 | Refuse a stored password value with unusable or weak scrypt parameters | domain | Pavlo | S | — | todo | — |
+| T18 | Let the session cookie outlive the session so the expired note can appear | ui | Pavlo | S | — | todo | — |
+| T19 | Retry a failed session warm-up and never let it hold up startup | infra | Pavlo | S | — | todo | — |
+| T20 | Keep a sign-in whose cleanup fails and show unavailable when the session cannot be stored | app | Pavlo | S | T16 | todo | — |
+| T21 | Reword AC-01: an unknown Admin address leads to the Admin not-found page | docs | Pavlo | S | — | todo | — |
+| T22 | Render the localized public not-found page for /ru/admin and any unknown public address | ui | Pavlo | S | — | todo | — |
+| T23 | Prove sign-out through the public API ends the same cookie at once for every module instance | tests | Pavlo | S | T19 | todo | — |
 
-**Total:** 15 tasks, ~8–9 person-days (S ≈ 0.25–0.5 d, M ≈ 0.5–1 d).
+**Total:** 23 tasks (T16–T23: follow-ups from review 2026-11-28; F2 and F3 were closed by issue-create T24 and T31), ~10–11 person-days (S ≈ 0.25–0.5 d, M ≈ 0.5–1 d).
