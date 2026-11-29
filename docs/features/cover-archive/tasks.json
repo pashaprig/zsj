@@ -58,11 +58,11 @@
     },
     {
       "id": "T6",
-      "title": "Implement the CoverFiles reader over COVERS_DIR with a file-derived version tag",
+      "title": "Implement the CoverFiles adapter: resolve (language, issue key) to the variant id and cover_version, read through the disk Cover store",
       "layer": "infra",
       "deps": ["T4"],
       "acs": ["AC-10"],
-      "dod": "Integration test passes: overwriting a Cover file in place yields a new version tag, a missing file yields null, paths outside COVERS_DIR are refused.",
+      "dod": "Integration test on createTestDb() and a temporary COVERS_DIR passes: a replaced Cover yields a new version tag (cover_version), an unpublished or missing variant and a missing file yield null.",
       "files_hint": ["src/modules/issues/infra/cover-files.ts", "src/modules/issues/infra/cover-files.int.test.ts"],
       "file": "docs/features/cover-archive/tasks/cover-file-reader.md",
       "status": "blocked"

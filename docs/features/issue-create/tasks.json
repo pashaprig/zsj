@@ -104,7 +104,7 @@
         "docs/features/cover-archive/tasks.json"
       ],
       "file": "docs/features/issue-create/tasks/t5-disk-cover-store.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T6",

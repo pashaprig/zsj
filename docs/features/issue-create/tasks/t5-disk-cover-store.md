@@ -9,8 +9,8 @@ files_hint: ["src/modules/issues/infra/disk-cover-store.ts", "src/modules/issues
 owner: "Pavlo"
 estimate: "M"
 context_budget: "S"     # measured: 38 inlined lines
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 <!-- Self-contained task: work from what is inlined here. Every quote carries its source; the source wins.
