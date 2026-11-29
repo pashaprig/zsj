@@ -538,7 +538,7 @@
         "src/app/admin/api/upload-routes.int.test.ts"
       ],
       "file": "docs/features/issue-create/tasks/t25-malformed-multipart-400.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T26",

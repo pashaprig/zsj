@@ -142,6 +142,37 @@ describe('upload routes refuse before reading the body (AC-12, AC-13, ADR-0005)'
     expect(probe.read).toBe(false);
   });
 
+  it.each([
+    ['a wrong boundary', 'multipart/form-data; boundary=x', true],
+    ['a non-multipart content type', 'text/plain', true],
+    ['a cut-off body sent in chunks', 'multipart/form-data; boundary=x', false],
+  ])('%s → 400 malformed, nothing processed or logged as a failure', async (_n, type, withLength) => {
+    const text = '--y\r\nContent-Disposition: form-data; name="year"\r\n\r\n2026';
+    const bytes = new TextEncoder().encode(text);
+    const headers: Record<string, string> = { 'content-type': type };
+    if (withLength) headers['content-length'] = String(bytes.byteLength);
+    const body = withLength
+      ? bytes
+      : new ReadableStream<Uint8Array>({
+          start(c) {
+            c.enqueue(bytes);
+            c.close();
+          },
+        });
+    const req = new Request(`${ORIGIN}/admin/api/issues`, { method: 'POST', headers, body, duplex: 'half' } as RequestInit);
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    try {
+      expect(await json(await createRoute(req))).toEqual({
+        status: 400,
+        body: { error: { code: 'validation_error', message: 'Malformed body', details: { body: 'malformed' } } },
+      });
+      expect(errors).not.toHaveBeenCalled();
+    } finally {
+      errors.mockRestore();
+    }
+    expect(state.createIssue).not.toHaveBeenCalled();
+  });
+
   it('refuses a chunked body over 21 MB while counting', async () => {
     let sent = 0;
     const body = new ReadableStream<Uint8Array>({

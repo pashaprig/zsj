@@ -376,8 +376,10 @@ components:
                       items: { $ref: "#/components/schemas/CoverError" }
                     body:
                       type: string
-                      const: body_too_large
-                      description: The declared body length is over 21 MB; nothing else was read
+                      enum: [body_too_large, malformed]
+                      description: |
+                        body_too_large — the declared body length is over 21 MB; nothing else was read.
+                        malformed — the body is not a readable multipart form (wrong boundary or content type, cut off); nothing was stored.
     FieldError:
       type: object
       required: [field, rule]

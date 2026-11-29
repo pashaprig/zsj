@@ -7,8 +7,8 @@ acs: ["AC-02"]
 files_hint: ["src/app/admin/api/_lib/upload.ts", "src/app/admin/api/upload-routes.int.test.ts"]
 owner: "Pavlo"
 estimate: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 <!-- Follow-up task from review 2026-11-29. The finding text in the review record is the brief; the source wins. -->

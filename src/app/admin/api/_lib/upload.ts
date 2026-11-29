@@ -12,6 +12,15 @@ export const UPLOAD_MAX_BYTES = 21 * 1024 * 1024;
 
 const tooLarge = () => new ValidationError('Body too large', { body: 'body_too_large' });
 
+/** A body that is not a readable multipart form is the sender's mistake: 400, not a server failure. */
+async function parseForm(read: () => Promise<FormData>): Promise<FormData> {
+  try {
+    return await read();
+  } catch {
+    throw new ValidationError('Malformed body', { body: 'malformed' });
+  }
+}
+
 /** Reads a body of unknown length, giving up once it passes the cap. */
 async function readCapped(body: ReadableStream<Uint8Array>): Promise<Uint8Array<ArrayBuffer> | null> {
   const reader = body.getReader();
@@ -36,19 +45,19 @@ async function readCapped(body: ReadableStream<Uint8Array>): Promise<Uint8Array<
   return out;
 }
 
-/** The multipart form, or a ValidationError body_too_large without reading a declared oversize body. */
+/** The multipart form; a ValidationError body_too_large without reading a declared oversize body, or malformed. */
 export async function readUpload(req: Request): Promise<FormData> {
   const declared = req.headers.get('content-length');
   if (declared !== null) {
     if (Number(declared) > UPLOAD_MAX_BYTES) throw tooLarge();
-    return req.formData();
+    return parseForm(() => req.formData());
   }
   if (!req.body) return new FormData();
   const bytes = await readCapped(req.body);
   if (!bytes) throw tooLarge();
-  return new Response(bytes, {
-    headers: { 'content-type': req.headers.get('content-type') ?? '' },
-  }).formData();
+  return parseForm(() =>
+    new Response(bytes, { headers: { 'content-type': req.headers.get('content-type') ?? '' } }).formData(),
+  );
 }
 
 /** A form file as bytes; absent or empty → undefined (the use case answers cover_required). */
