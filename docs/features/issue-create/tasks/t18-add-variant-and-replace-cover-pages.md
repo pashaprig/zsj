@@ -9,8 +9,8 @@ files_hint: ["src/app/admin/issues/[key]/[lang]/add/page.tsx", "src/app/admin/is
 owner: "Pavlo"
 estimate: "M"
 context_budget: "M"     # measured: 68 inlined lines
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 <!-- Self-contained task: work from what is inlined here. Every quote carries its source; the source wins.

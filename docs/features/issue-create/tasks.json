@@ -403,7 +403,7 @@
         "src/app/admin/_lib/strings.ts"
       ],
       "file": "docs/features/issue-create/tasks/t18-add-variant-and-replace-cover-pages.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T19",

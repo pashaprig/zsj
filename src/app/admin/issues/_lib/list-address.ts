@@ -22,7 +22,7 @@ export function listAddress(notice: ListNotice & { year?: number } = {}): string
   const year = notice.year ?? key?.year;
   if (year !== undefined) q.set('year', String(year));
   if (notice.done) q.set('done', notice.done);
-  if (key && notice.at) q.set('at', notice.at);
+  if (key && notice.at && notice.done) q.set('at', notice.at);
   if (notice.lang) q.set('lang', notice.lang);
   if (notice.error) q.set('error', notice.error);
   const query = q.toString();
