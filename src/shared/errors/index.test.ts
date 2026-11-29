@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { ConflictError, NotFoundError, UnauthorizedError, ValidationError, toErrorResponse } from './index';
 
 describe('toErrorResponse', () => {
@@ -52,5 +52,44 @@ describe('toErrorResponse', () => {
       status: 500,
       body: { error: { code: 'internal_error', message: 'Internal error' } },
     });
+  });
+});
+
+/**
+ * The production build loads this module more than once: the startup hook builds the process-wide
+ * IssuesAdmin from its own bundle, and the route handlers that reuse it map errors with their copy
+ * (fix 2026-11-29-cross-bundle-errors). An error from one copy must be recognised by the other.
+ */
+describe('errors thrown by another loaded copy of this module', () => {
+  async function otherCopy() {
+    vi.resetModules();
+    const copy = await import('./index');
+    expect(copy.ConflictError).not.toBe(ConflictError);
+    return copy;
+  }
+
+  it('maps them to their own status and code, not 500', async () => {
+    const copy = await otherCopy();
+    const err = new copy.ConflictError('This Issue already exists', { reason: 'issue_exists' });
+    expect(toErrorResponse(err)).toEqual({
+      status: 409,
+      body: {
+        error: {
+          code: 'conflict',
+          message: 'This Issue already exists',
+          details: { reason: 'issue_exists' },
+        },
+      },
+    });
+    expect(toErrorResponse(new copy.ValidationError()).status).toBe(400);
+  });
+
+  it('keeps instanceof working per class across copies', async () => {
+    const copy = await otherCopy();
+    expect(new copy.ConflictError()).toBeInstanceOf(ConflictError);
+    expect(new copy.NotFoundError()).toBeInstanceOf(NotFoundError);
+    expect(new copy.NotFoundError()).not.toBeInstanceOf(ConflictError);
+    expect(new copy.ValidationError()).not.toBeInstanceOf(UnauthorizedError);
+    expect(new Error('plain')).not.toBeInstanceOf(ConflictError);
   });
 });
