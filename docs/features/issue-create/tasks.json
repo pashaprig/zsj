@@ -234,7 +234,7 @@
         "src/modules/issues/application/list-issues.test.ts"
       ],
       "file": "docs/features/issue-create/tasks/t11-list-issues-use-case.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T12",
