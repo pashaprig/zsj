@@ -7,8 +7,8 @@ acs: ["AC-09"]
 files_hint: ["src/app/admin/sign-in/actions.ts","src/app/admin/sign-in/actions.test.ts"]
 owner: "Pavlo"
 estimate: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 <!-- Follow-up task from review 2026-11-28. The finding text in the review record is the brief; the source wins. -->

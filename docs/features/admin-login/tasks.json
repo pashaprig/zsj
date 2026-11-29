@@ -204,7 +204,7 @@
       "dod": "The sign-in action sets the cookie expiry later than result.expiresAt (the 7-day limit stays server-side); actions.test asserts it.",
       "files_hint": ["src/app/admin/sign-in/actions.ts", "src/app/admin/sign-in/actions.test.ts"],
       "file": "docs/features/admin-login/tasks/t18-cookie-outlives-session.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T19",

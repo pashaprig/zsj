@@ -2,7 +2,7 @@
 
 import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { SESSION_COOKIE_NAME, signIn, signOut } from '@/modules/auth';
+import { SESSION_COOKIE_GRACE_MS, SESSION_COOKIE_NAME, signIn, signOut } from '@/modules/auth';
 import { getEnv } from '@/shared/env';
 import { requireSameOrigin } from '../_lib/guard';
 import { INITIAL_SIGN_IN_STATE, type SignInFormState } from './form-state';
@@ -28,7 +28,7 @@ export async function signInAction(_previous: SignInFormState, formData: FormDat
         secure: getEnv().NODE_ENV === 'production',
         sameSite: 'lax',
         path: '/admin',
-        expires: result.expiresAt,
+        expires: new Date(result.expiresAt.getTime() + SESSION_COOKIE_GRACE_MS),
       });
       redirect(result.returnTo);
     case 'wrong':

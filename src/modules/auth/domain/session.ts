@@ -5,6 +5,11 @@
  */
 export const SESSION_COOKIE_NAME = 'zsj_admin';
 export const SESSION_TTL_MS = 7 * 24 * 60 * 60_000;
+/**
+ * How long the browser keeps the cookie after the session itself expires. The 7-day limit stays
+ * server-side; a cookie that outlives it lets the next Admin page tell «expired» from «none» (AC-09).
+ */
+export const SESSION_COOKIE_GRACE_MS = 30 * 24 * 60 * 60_000;
 
 /** One server-side session record (a row of admin_session, minus its id). */
 export type SessionRecord = {
@@ -45,7 +50,9 @@ export function formatSessionCookieValue(token: string, signedInAt: Date): strin
   return `${token}.${signedInAt.getTime()}`;
 }
 
-export function parseSessionCookieValue(value: string | undefined): { token: string; signedInAt: Date } | null {
+export function parseSessionCookieValue(
+  value: string | undefined,
+): { token: string; signedInAt: Date } | null {
   const match = value ? COOKIE_VALUE.exec(value) : null;
   if (!match) return null;
   return { token: match[1]!, signedInAt: new Date(Number(match[2])) };
