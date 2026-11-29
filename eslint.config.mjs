@@ -13,8 +13,14 @@ export default defineConfig([
         {
           patterns: [
             {
-              group: ['@/modules/*/*', '**/modules/*/domain/**', '**/modules/*/application/**', '**/modules/*/infra/**'],
-              message: "Import a module only through its public barrel: '@/modules/<module>'.",
+              group: [
+                '@/modules/*/*',
+                '!@/modules/*/server',
+                '**/modules/*/domain/**',
+                '**/modules/*/application/**',
+                '**/modules/*/infra/**',
+              ],
+              message: "Import a module only through '@/modules/<module>' (isomorphic) or '@/modules/<module>/server'.",
             },
           ],
         },

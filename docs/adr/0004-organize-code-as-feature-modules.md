@@ -2,7 +2,7 @@
 status: Accepted
 owner: "Pavlo"
 reviewers: []
-updated_at: "2026-11-25"
+updated_at: "2026-11-29"
 feature_size: "n/a (foundation)"
 ticket: ""
 ---
@@ -50,6 +50,15 @@ In Next.js, `src/app/` defines routes, but where business logic lives is up to t
 
 **Neutral**
 - Modules communicate by direct calls. Events or queues are unnecessary at 12–24 issues/year, and adding them later would need a new ADR.
+
+## Amendment 2026-11-29 — a server-only entry beside the isomorphic barrel
+
+Found while building issue-create T12: client components (the language switcher) import pure domain helpers from `@/modules/issues`. Once that barrel also exported use cases wired to PostgreSQL, the disk and `sharp`, the client bundle pulled in `pg` / `fs` and `next build` failed — a lazy `import()` does not help, the bundler still traces it.
+
+- `src/modules/<module>/index.ts` stays **isomorphic**: domain helpers, types and constants only — safe for client components.
+- `src/modules/<module>/server.ts` is the **server-only** public entry: use cases wired to infra. Import it only from route handlers, server components, server actions and `instrumentation.ts`.
+- The ESLint `no-restricted-imports` rule allows exactly these two entries from outside a module (`@/modules/<module>` and `@/modules/<module>/server`); every other deep import is still refused.
+- A module with no client consumer (e.g. `auth`) may keep a single `index.ts`; split it the first time a client component needs one of its helpers.
 
 ## Links
 

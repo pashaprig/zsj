@@ -4,7 +4,8 @@
  * cover_version decides which pair is live, and the startup sweep removes everything else.
  */
 import { mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
-import path from 'node:path';
+// 'path', not 'node:path': Turbopack (Next 16.4) panics on 'node:path' in the instrumentation graph.
+import path from 'path';
 import type { CoverRef, CoverStore } from '../application/admin-ports';
 import type { CoverSize } from '../domain/language';
 

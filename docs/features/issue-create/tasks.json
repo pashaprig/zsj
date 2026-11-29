@@ -262,7 +262,7 @@
         "src/modules/issues/issues-admin.int.test.ts"
       ],
       "file": "docs/features/issue-create/tasks/t12-wire-admin-issues-api.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T13",
