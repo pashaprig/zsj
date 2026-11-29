@@ -38,7 +38,11 @@ describe('admin_session migration', () => {
   });
 
   it('reverts with its down pair, then re-applies empty', async () => {
-    expect(await rollbackLast(t.client)).toMatch(/^\d{4}_create_admin_session$/);
+    // Later migrations are reverted first (newest first) until this one is.
+    let tag: string | null;
+    do tag = await rollbackLast(t.client);
+    while (tag !== null && !tag.endsWith('_create_admin_session'));
+    expect(tag).toMatch(/^\d{4}_create_admin_session$/);
     expect(await relations()).toEqual([]);
     await t.migrate();
     expect(await relations()).toHaveLength(3);

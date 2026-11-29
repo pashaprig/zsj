@@ -15,6 +15,13 @@
       "when": 1795883295561,
       "tag": "0001_create_admin_session",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795942744775,
+      "tag": "0002_create_issue",
+      "breakpoints": true
     }
   ]
 }

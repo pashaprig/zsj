@@ -21,7 +21,7 @@
         "src/modules/issues/infra/schema.int.test.ts"
       ],
       "file": "docs/features/issue-create/tasks/t1-issue-tables-migration.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T2",
