@@ -7,7 +7,7 @@ import { AdminForm, uploadAction, type UploadOutcome } from '../../../../_compon
 import { SESSION_ENDED } from '../../../../_lib/session-ended';
 import { ADMIN_STRINGS } from '../../../../_lib/strings';
 import { CoverPicker } from '../../../_components/cover-picker';
-import { BackToList, FailureAlert, FormActions, PendingFieldset } from '../../../_components/form-bits';
+import { BackToList, FailureAlert, FocusOnAnswer, FormActions, PendingFieldset } from '../../../_components/form-bits';
 import { listAddress } from '../../../_lib/list-address';
 import { singleCoverView } from '../single-cover-view';
 
@@ -81,13 +81,16 @@ export function ReplaceCoverForm({
           const view = singleCoverView(state ?? outcome);
           return (
             <>
-              <FailureAlert text={view.failure} />
+              <FocusOnAnswer answer={state}>
+                <FailureAlert text={view.failure} />
+              </FocusOnAnswer>
               <PendingFieldset className="flex flex-col gap-4">
                 <CoverPicker
                   id="cover"
                   label={S.newCover}
                   file={file}
                   error={view.cover}
+                  answer={state}
                   onChange={setFile}
                 />
                 <p className="text-sm text-muted-foreground">{ADMIN_STRINGS.form.coverRules}</p>

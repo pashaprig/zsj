@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { ADMIN_STRINGS } from '../../_lib/strings';
-import { CoverPicker, coverReasonText, precheckCover, sniffType } from './cover-picker';
+import { CoverPicker, coverReasonText, precheckCover, shownReason, sniffType } from './cover-picker';
 
 const bytes = (...b: number[]) => new Uint8Array([...b, ...new Array<number>(16).fill(0)]);
 const JPEG = bytes(0xff, 0xd8, 0xff, 0xe0);
@@ -95,5 +95,37 @@ describe('CoverPicker', () => {
     for (const r of reasons) expect(coverReasonText(r)).toMatch(/\S/);
     expect(coverReasonText('unsupported_type')).toBe('Не JPEG, PNG чи WebP');
     expect(coverReasonText('cover_required')).toBe('Оберіть обкладинку');
+  });
+});
+
+describe('shownReason — a new choice replaces the previous send\'s reason (AC-03, review F3)', () => {
+  it.each([
+    ['the browser reason wins', { local: 'file_too_large', error: 'side_too_short', dismissed: false }, 'file_too_large'],
+    ['the server reason shows until a new choice', { local: null, error: 'side_too_short', dismissed: false }, 'side_too_short'],
+    ['a new choice or «Прибрати» hides it', { local: null, error: 'side_too_short', dismissed: true }, null],
+    ['nothing to show', { local: null, error: null, dismissed: false }, null],
+  ] as const)('%s', (_n, input, expected) => {
+    expect(shownReason(input)).toBe(expected);
+  });
+});
+
+describe('CoverPicker accessibility (review F16, F17)', () => {
+  const S = ADMIN_STRINGS.covers;
+  const html = (error: 'side_too_short' | null) =>
+    renderToStaticMarkup(
+      <CoverPicker id="cover-uk" label="Обкладинка (українська)" file={null} error={error} onChange={() => undefined} />,
+    );
+
+  it('keeps the hidden file field out of the tab order and names the visible button by its picker', () => {
+    const out = html(null);
+    expect(out).toMatch(/<input[^>]*type="file"[^>]*tabindex="-1"|<input[^>]*tabindex="-1"[^>]*type="file"/);
+    expect(out).toContain(`aria-label="${S.choose}: Обкладинка (українська)"`);
+  });
+
+  it('ties the reason to the visible button and does not announce it as a second alert', () => {
+    const out = html('side_too_short');
+    expect(out).toMatch(/<button[^>]*aria-describedby="cover-uk-error"/);
+    expect(out).not.toMatch(/<p[^>]*role="alert"/);
+    expect(out).toContain(coverReasonText('side_too_short'));
   });
 });

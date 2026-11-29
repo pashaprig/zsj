@@ -578,7 +578,7 @@
         "src/app/admin/issues/[key]/[lang]/cover/replace-cover-form.tsx"
       ],
       "file": "docs/features/issue-create/tasks/t27-cover-picker-reason-focus-a11y.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T28",

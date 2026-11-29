@@ -19,7 +19,13 @@ import { AdminForm, uploadAction, type UploadOutcome } from '../../_components/a
 import { SESSION_ENDED } from '../../_lib/session-ended';
 import { ADMIN_STRINGS } from '../../_lib/strings';
 import { CoverPicker, coverReasonText } from '../_components/cover-picker';
-import { BackToList, FailureAlert, FormActions, PendingFieldset } from '../_components/form-bits';
+import {
+  BackToList,
+  FailureAlert,
+  FocusOnAnswer,
+  FormActions,
+  PendingFieldset,
+} from '../_components/form-bits';
 import { listAddress } from '../_lib/list-address';
 
 const S = ADMIN_STRINGS.createIssue;
@@ -108,27 +114,29 @@ export function CreateIssueForm({ currentYear, outcome }: { currentYear: number;
             ) : null;
           return (
             <>
-              {view.summary.length > 0 && (
-                <Alert variant="destructive">
-                  <p>{ADMIN_STRINGS.form.checkForm}</p>
-                  <ul className="list-disc pl-5">
-                    {view.summary.map((line) => (
-                      <li key={line}>{line}</li>
-                    ))}
-                  </ul>
-                </Alert>
-              )}
-              {view.conflict && (
-                <Alert variant="destructive">
-                  <p>
-                    {S.exists(view.conflict.label)}{' '}
-                    <Button asChild variant="link" className="h-auto p-0">
-                      <Link href={view.conflict.href}>{S.openIt}</Link>
-                    </Button>
-                  </p>
-                </Alert>
-              )}
-              <FailureAlert text={view.failure} />
+              <FocusOnAnswer answer={state}>
+                {view.summary.length > 0 && (
+                  <Alert variant="destructive">
+                    <p>{ADMIN_STRINGS.form.checkForm}</p>
+                    <ul className="list-disc pl-5">
+                      {view.summary.map((line) => (
+                        <li key={line}>{line}</li>
+                      ))}
+                    </ul>
+                  </Alert>
+                )}
+                {view.conflict && (
+                  <Alert variant="destructive">
+                    <p>
+                      {S.exists(view.conflict.label)}{' '}
+                      <Button asChild variant="link" className="h-auto p-0">
+                        <Link href={view.conflict.href}>{S.openIt}</Link>
+                      </Button>
+                    </p>
+                  </Alert>
+                )}
+                <FailureAlert text={view.failure} />
+              </FocusOnAnswer>
 
               <PendingFieldset className="flex flex-col gap-4">
                 <div className="flex flex-col gap-2">
@@ -163,6 +171,7 @@ export function CreateIssueForm({ currentYear, outcome }: { currentYear: number;
                           label={S.cover[language]}
                           file={files[language] ?? null}
                           error={view.covers[language] ?? null}
+                          answer={state}
                           onChange={(file) => setFiles((f) => ({ ...f, [language]: file }))}
                         />
                       </div>

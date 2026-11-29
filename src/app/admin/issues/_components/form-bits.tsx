@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useEffect, useRef } from 'react';
 import { useFormStatus } from 'react-dom';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -39,6 +40,26 @@ export function FormActions({
       <Button asChild variant="ghost">
         <Link href={cancelHref}>{ADMIN_STRINGS.form.cancel}</Link>
       </Button>
+    </div>
+  );
+}
+
+/** A refusal or a failure — the answers whose notices take the focus. */
+export const shouldFocus = (answer: unknown): boolean =>
+  typeof answer === 'object' && answer !== null && 'kind' in answer && answer.kind !== 'ok';
+
+/**
+ * Holds a form's notices; when a new answer is a refusal or a failure, focus moves here so a keyboard or
+ * screen-reader user lands on what to fix (screens.md SCR-02 validation: «focus moves here»).
+ */
+export function FocusOnAnswer({ answer, children }: { answer: unknown; children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (shouldFocus(answer)) ref.current?.focus();
+  }, [answer]);
+  return (
+    <div ref={ref} tabIndex={-1} className="flex flex-col gap-4 outline-none empty:hidden">
+      {children}
     </div>
   );
 }

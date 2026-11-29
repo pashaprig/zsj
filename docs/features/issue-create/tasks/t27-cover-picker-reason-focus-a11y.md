@@ -7,8 +7,8 @@ acs: ["AC-02", "AC-03"]
 files_hint: ["src/app/admin/issues/_components/cover-picker.tsx", "src/app/admin/issues/_components/cover-picker.test.tsx", "src/app/admin/issues/_components/form-bits.tsx", "src/app/admin/issues/new/create-issue-form.tsx", "src/app/admin/issues/[key]/[lang]/add/add-variant-form.tsx", "src/app/admin/issues/[key]/[lang]/cover/replace-cover-form.tsx"]
 owner: "Pavlo"
 estimate: "M"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 <!-- Follow-up task from review 2026-11-29. The finding text in the review record is the brief; the source wins. -->

@@ -52,6 +52,18 @@ export async function precheckCover(file: File, readDimensions: ReadDimensions =
   return null;
 }
 
+/**
+ * The reason shown under a picker: the browser's own check first; the server's reason from the last send only
+ * until the Admin chooses or removes a picture — it was about the old one (AC-03).
+ */
+export function shownReason(r: {
+  local: CoverReason | null;
+  error: CoverReason | null | undefined;
+  dismissed: boolean;
+}): CoverReason | null {
+  return r.local ?? (r.dismissed ? null : (r.error ?? null));
+}
+
 const MB = 1024 * 1024;
 const formatSize = (bytes: number) =>
   bytes >= MB
@@ -66,15 +78,24 @@ type CoverPickerProps = {
   onChange: (file: File | null) => void;
   /** The server's reason for this picture (a 400 from the upload route). */
   error?: CoverReason | null;
+  /** The form's last answer; a new one shows its server reason again. */
+  answer?: unknown;
   readDimensions?: ReadDimensions;
 };
 
-export function CoverPicker({ id, label, file, onChange, error, readDimensions }: CoverPickerProps) {
+export function CoverPicker({ id, label, file, onChange, error, answer, readDimensions }: CoverPickerProps) {
   const fallbackId = useId();
   const inputId = id ?? fallbackId;
   const errorId = `${inputId}-error`;
   const inputRef = useRef<HTMLInputElement>(null);
   const [local, setLocal] = useState<CoverReason | null>(null);
+  const [dismissed, setDismissed] = useState(false);
+  const [seenAnswer, setSeenAnswer] = useState(answer);
+  if (answer !== seenAnswer) {
+    // A new answer from the server: its reason (if any) is about the picture just sent.
+    setSeenAnswer(answer);
+    setDismissed(false);
+  }
   const [preview, setPreview] = useState<{ url: string; width: number; height: number } | null>(null);
 
   useEffect(() => {
@@ -94,12 +115,14 @@ export function CoverPicker({ id, label, file, onChange, error, readDimensions }
   async function choose(chosen: File | undefined) {
     if (inputRef.current) inputRef.current.value = '';
     if (!chosen) return;
+    setDismissed(true);
     const reason = await precheckCover(chosen, readDimensions);
     setLocal(reason);
     onChange(reason ? null : chosen);
   }
 
-  const reason = local ?? error ?? null;
+  const reason = shownReason({ local, error, dismissed });
+  const described = reason ? errorId : undefined;
 
   return (
     <div className="flex flex-col gap-2">
@@ -110,8 +133,9 @@ export function CoverPicker({ id, label, file, onChange, error, readDimensions }
         type="file"
         accept="image/jpeg,image/png,image/webp"
         className="sr-only"
+        tabIndex={-1}
         aria-invalid={reason ? true : undefined}
-        aria-describedby={reason ? errorId : undefined}
+        aria-describedby={described}
         onChange={(e) => void choose(e.target.files?.[0])}
       />
       {file ? (
@@ -127,15 +151,24 @@ export function CoverPicker({ id, label, file, onChange, error, readDimensions }
               {preview && preview.width > 0 ? ` · ${S.pixels(preview.width, preview.height)}` : ''}
             </span>
             <div className="flex gap-2">
-              <Button type="button" variant="outline" size="sm" onClick={() => inputRef.current?.click()}>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                aria-label={`${S.change}: ${label}`}
+                aria-describedby={described}
+                onClick={() => inputRef.current?.click()}
+              >
                 {S.change}
               </Button>
               <Button
                 type="button"
                 variant="ghost"
                 size="sm"
+                aria-label={`${S.remove}: ${label}`}
                 onClick={() => {
                   setLocal(null);
+                  setDismissed(true);
                   onChange(null);
                 }}
               >
@@ -149,13 +182,16 @@ export function CoverPicker({ id, label, file, onChange, error, readDimensions }
           type="button"
           variant="outline"
           className="self-start"
+          aria-label={`${S.choose}: ${label}`}
+          aria-invalid={reason ? true : undefined}
+          aria-describedby={described}
           onClick={() => inputRef.current?.click()}
         >
           {S.choose}
         </Button>
       )}
       {reason && (
-        <p id={errorId} role="alert" className="text-sm text-destructive">
+        <p id={errorId} className="text-sm text-destructive">
           {coverReasonText(reason)}
         </p>
       )}

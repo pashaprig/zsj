@@ -10,7 +10,7 @@ import { AdminForm, uploadAction, type UploadOutcome } from '../../../../_compon
 import { SESSION_ENDED } from '../../../../_lib/session-ended';
 import { ADMIN_STRINGS } from '../../../../_lib/strings';
 import { CoverPicker } from '../../../_components/cover-picker';
-import { BackToList, FailureAlert, FormActions, PendingFieldset } from '../../../_components/form-bits';
+import { BackToList, FailureAlert, FocusOnAnswer, FormActions, PendingFieldset } from '../../../_components/form-bits';
 import { listAddress } from '../../../_lib/list-address';
 import { singleCoverView } from '../single-cover-view';
 
@@ -73,10 +73,19 @@ export function AddVariantForm({
           const view = singleCoverView(state ?? outcome);
           return (
             <>
-              {view.takenVariantId && <LanguageTaken issueKey={issueKey} language={language} />}
-              <FailureAlert text={view.failure} />
+              <FocusOnAnswer answer={state}>
+                {view.takenVariantId && <LanguageTaken issueKey={issueKey} language={language} />}
+                <FailureAlert text={view.failure} />
+              </FocusOnAnswer>
               <PendingFieldset className="flex flex-col gap-4">
-                <CoverPicker id="cover" label={S.cover} file={file} error={view.cover} onChange={setFile} />
+                <CoverPicker
+                  id="cover"
+                  label={S.cover}
+                  file={file}
+                  error={view.cover}
+                  answer={state}
+                  onChange={setFile}
+                />
                 <p className="text-sm text-muted-foreground">{ADMIN_STRINGS.form.coverRules}</p>
                 <FormActions label={S.add} pendingLabel={S.adding} cancelHref={back} />
               </PendingFieldset>
