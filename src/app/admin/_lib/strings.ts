@@ -33,10 +33,32 @@ export const ADMIN_STRINGS = {
   form: {
     restored: 'Сесія завершилася, нічого не збережено. Перевірте дані й надішліть ще раз.',
     chooseFileAgain: 'Файл (наприклад, обкладинку) оберіть знову.',
+    networkError:
+      'Не вдалося надіслати. Перевірте з’єднання й надішліть ще раз — дані й обкладинки на місці.',
+    serverError: 'Щось пішло не так, нічого не збережено. Спробуйте ще раз.',
+    tooLarge: 'Разом обкладинки більші за 21 МБ. Оберіть менші файли.',
+  },
+  covers: {
+    choose: 'Обрати файл',
+    change: 'Змінити',
+    remove: 'Прибрати',
+    pixels: (width: number, height: number) => `${width} × ${height} px`,
+    reasons: {
+      cover_required: 'Оберіть обкладинку',
+      unsupported_type: 'Не JPEG, PNG чи WebP',
+      unreadable: 'Файл не читається',
+      file_too_large: 'Більше 10 МБ',
+      side_too_short: 'Довша сторона менше 600 px',
+      side_too_long: 'Довша сторона більше 6 000 px',
+    },
   },
 } as const;
 
-const MINUTE_FORMS: Partial<Record<Intl.LDMLPluralRule, string>> = { one: 'хвилину', few: 'хвилини', many: 'хвилин' };
+const MINUTE_FORMS: Partial<Record<Intl.LDMLPluralRule, string>> = {
+  one: 'хвилину',
+  few: 'хвилини',
+  many: 'хвилин',
+};
 const ukPlural = new Intl.PluralRules('uk');
 
 /** «N хвилину / хвилини / хвилин» — the accusative after «через». */

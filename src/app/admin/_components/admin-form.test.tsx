@@ -9,6 +9,7 @@ import {
   hasFileField,
   signInAddressFor,
   takeDraft,
+  uploadAction,
   type DraftForm,
   type DraftStorage,
 } from './admin-form';
@@ -57,7 +58,15 @@ function issueForm() {
     { name: 'number', type: 'number', value: '' },
     { name: 'lang', type: 'checkbox', value: 'uk', checked: false },
     { name: 'lang', type: 'checkbox', value: 'ru', checked: false },
-    { name: 'kind', type: 'select-one', value: '', options: [{ value: 'single', selected: true }, { value: 'double', selected: false }] },
+    {
+      name: 'kind',
+      type: 'select-one',
+      value: '',
+      options: [
+        { value: 'single', selected: true },
+        { value: 'double', selected: false },
+      ],
+    },
     { name: 'note', type: 'textarea', value: '' },
     { name: 'cover', type: 'file', value: '' },
     { name: 'confirm', type: 'password', value: '' },
@@ -81,7 +90,13 @@ describe('AdminForm — session_ended (AC-09)', () => {
   it('saves the typed fields without the file or password and goes to sign-in with next + expired=1', () => {
     const storage = fakeStorage();
     const navigate = vi.fn();
-    const handled = handleActionResult(SESSION_ENDED, { formData: submitted(), form: issueForm(), formKey: FORM_KEY, storage, navigate });
+    const handled = handleActionResult(SESSION_ENDED, {
+      formData: submitted(),
+      form: issueForm(),
+      formKey: FORM_KEY,
+      storage,
+      navigate,
+    });
     expect(handled).toBe(true);
     expect(navigate).toHaveBeenCalledWith('/admin/sign-in?next=%2Fadmin%2Fissues%2Fnew&expired=1');
     const saved = storage.data.get(draftKey(FORM_KEY))!;
@@ -100,7 +115,12 @@ describe('AdminForm — session_ended (AC-09)', () => {
   it('leaves a normal result alone: no draft, no navigation', () => {
     const storage = fakeStorage();
     const navigate = vi.fn();
-    expect(handleActionResult({ ok: true }, { formData: submitted(), form: issueForm(), formKey: FORM_KEY, storage, navigate })).toBe(false);
+    expect(
+      handleActionResult(
+        { ok: true },
+        { formData: submitted(), form: issueForm(), formKey: FORM_KEY, storage, navigate },
+      ),
+    ).toBe(false);
     expect(storage.data.size).toBe(0);
     expect(navigate).not.toHaveBeenCalled();
   });
@@ -108,7 +128,13 @@ describe('AdminForm — session_ended (AC-09)', () => {
   it('still goes to sign-in when storage fails', () => {
     const navigate = vi.fn();
     expect(() =>
-      handleActionResult(SESSION_ENDED, { formData: submitted(), form: issueForm(), formKey: FORM_KEY, storage: brokenStorage, navigate }),
+      handleActionResult(SESSION_ENDED, {
+        formData: submitted(),
+        form: issueForm(),
+        formKey: FORM_KEY,
+        storage: brokenStorage,
+        navigate,
+      }),
     ).not.toThrow();
     expect(navigate).toHaveBeenCalledWith(signInAddressFor(FORM_KEY));
   });
@@ -117,7 +143,13 @@ describe('AdminForm — session_ended (AC-09)', () => {
 describe('AdminForm — restore after sign-in (AC-09)', () => {
   it('refills text, number, checkboxes, select and textarea, leaves the file empty and deletes the draft', () => {
     const storage = fakeStorage();
-    handleActionResult(SESSION_ENDED, { formData: submitted(), form: issueForm(), formKey: FORM_KEY, storage, navigate: () => {} });
+    handleActionResult(SESSION_ENDED, {
+      formData: submitted(),
+      form: issueForm(),
+      formKey: FORM_KEY,
+      storage,
+      navigate: () => {},
+    });
 
     const fresh = issueForm();
     const draft = takeDraft(storage, FORM_KEY);
@@ -139,7 +171,13 @@ describe('AdminForm — restore after sign-in (AC-09)', () => {
     const fd = new FormData();
     fd.append('lang', 'ru');
     const storage = fakeStorage();
-    handleActionResult(SESSION_ENDED, { formData: fd, form: issueForm(), formKey: FORM_KEY, storage, navigate: () => {} });
+    handleActionResult(SESSION_ENDED, {
+      formData: fd,
+      form: issueForm(),
+      formKey: FORM_KEY,
+      storage,
+      navigate: () => {},
+    });
     const fresh = issueForm();
     fresh.fields[2]!.checked = true;
     applyDraft(fresh, takeDraft(storage, FORM_KEY)!);
@@ -148,7 +186,13 @@ describe('AdminForm — restore after sign-in (AC-09)', () => {
 
   it('ignores a draft saved for another form address', () => {
     const storage = fakeStorage();
-    handleActionResult(SESSION_ENDED, { formData: submitted(), form: issueForm(), formKey: '/admin/other', storage, navigate: () => {} });
+    handleActionResult(SESSION_ENDED, {
+      formData: submitted(),
+      form: issueForm(),
+      formKey: '/admin/other',
+      storage,
+      navigate: () => {},
+    });
     expect(takeDraft(storage, FORM_KEY)).toBeNull();
   });
 
@@ -175,5 +219,104 @@ describe('AdminFormNotice (SCR-03 form restored)', () => {
     expect(noFile).toContain('Сесія завершилася, нічого не збережено.');
     expect(noFile).not.toContain('Файл');
     expect(renderToStaticMarkup(<AdminFormNotice restored={false} hasFile />)).toBe('');
+  });
+});
+
+describe('uploadAction — AdminForm sending to an upload route (ADR-0005, AC-02, AC-03, AC-13)', () => {
+  const picture = () => new File([new Uint8Array([1, 2, 3])], 'cover.jpg');
+  const respond = (status: number, body: unknown) => async () =>
+    new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+
+  it('sends the typed fields plus the pictures held by the page', async () => {
+    const fetcher = vi.fn(respond(201, { issue: { key: '2026-11' } }));
+    const ru = picture();
+    const action = uploadAction<{ issue: { key: string } }>({
+      url: '/admin/api/issues',
+      files: () => ({ cover_ru: ru, cover_uk: null }),
+      fetcher,
+    });
+    const fd = new FormData();
+    fd.set('year', '2026');
+    fd.set('cover_ru', new File([], ''));
+    expect(await action(undefined, fd)).toEqual({ kind: 'ok', body: { issue: { key: '2026-11' } } });
+    const [url, init] = fetcher.mock.calls[0]! as unknown as [string, RequestInit];
+    expect(url).toBe('/admin/api/issues');
+    expect(init.method).toBe('POST');
+    const sent = init.body as FormData;
+    expect(sent.get('year')).toBe('2026');
+    expect((sent.get('cover_ru') as File).size).toBe(3);
+    expect(sent.has('cover_uk')).toBe(false);
+  });
+
+  it('counts a 401 as session_ended', async () => {
+    const action = uploadAction({ url: '/x', method: 'PUT', files: () => ({}), fetcher: respond(401, {}) });
+    expect(await action(undefined, new FormData())).toBe(SESSION_ENDED);
+  });
+
+  it('maps a 400 onto fields and pictures, and a declared oversize body', async () => {
+    const details = {
+      fields: [{ field: 'year', rule: 'year_range' }],
+      covers: [{ language: 'ru', reason: 'unreadable' }],
+    };
+    const invalid = uploadAction({
+      url: '/x',
+      files: () => ({}),
+      fetcher: respond(400, { error: { code: 'validation_error', message: 'x', details } }),
+    });
+    expect(await invalid(undefined, new FormData())).toEqual({
+      kind: 'invalid',
+      ...details,
+      tooLarge: false,
+    });
+    const big = uploadAction({
+      url: '/x',
+      files: () => ({}),
+      fetcher: respond(400, {
+        error: { code: 'validation_error', message: 'x', details: { body: 'body_too_large' } },
+      }),
+    });
+    expect(await big(undefined, new FormData())).toEqual({
+      kind: 'invalid',
+      fields: [],
+      covers: [],
+      tooLarge: true,
+    });
+  });
+
+  it('maps 409 and 404, and reports a network failure or a 500 as an error', async () => {
+    const details = { reason: 'issue_exists', holder_key: '2026-08' };
+    const conflict = uploadAction({
+      url: '/x',
+      files: () => ({}),
+      fetcher: respond(409, { error: { code: 'conflict', message: 'x', details } }),
+    });
+    expect(await conflict(undefined, new FormData())).toEqual({ kind: 'conflict', details });
+    const gone = uploadAction({ url: '/x', files: () => ({}), fetcher: respond(404, {}) });
+    expect(await gone(undefined, new FormData())).toEqual({ kind: 'not_found' });
+    const down = uploadAction({
+      url: '/x',
+      files: () => ({}),
+      fetcher: async () => {
+        throw new TypeError('Failed to fetch');
+      },
+    });
+    expect(await down(undefined, new FormData())).toEqual({ kind: 'error' });
+    const crash = uploadAction({ url: '/x', files: () => ({}), fetcher: respond(500, {}) });
+    expect(await crash(undefined, new FormData())).toEqual({ kind: 'error' });
+  });
+
+  it('never puts a picture into the draft kept for sign-in', () => {
+    const storage = fakeStorage();
+    const fd = new FormData();
+    fd.set('year', '2026');
+    fd.set('cover_ru', new File([new Uint8Array([1])], 'cover.jpg'));
+    handleActionResult(SESSION_ENDED, {
+      formData: fd,
+      form: fakeForm([{ name: 'year', type: 'text', value: '2026' }]),
+      formKey: '/admin/issues/new',
+      storage,
+      navigate: () => {},
+    });
+    expect(JSON.parse(storage.data.get(draftKey('/admin/issues/new'))!)).toEqual([['year', '2026']]);
   });
 });

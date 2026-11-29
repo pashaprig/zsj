@@ -327,7 +327,7 @@
         "src/app/admin/_lib/strings.ts"
       ],
       "file": "docs/features/issue-create/tasks/t15-admin-form-upload-and-cover-picker.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T16",

@@ -13,7 +13,9 @@ export function AdminSessionBar() {
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-2">
         <span className="text-sm font-medium text-muted-foreground">{ADMIN_STRINGS.brand}</span>
         <form action={signOutAction} className="flex items-center gap-3">
-          <span className="sr-only text-sm text-muted-foreground sm:not-sr-only">{ADMIN_STRINGS.session.signedIn}</span>
+          <span className="sr-only text-sm text-muted-foreground sm:not-sr-only">
+            {ADMIN_STRINGS.session.signedIn}
+          </span>
           <Button type="submit" variant="outline" size="sm">
             {ADMIN_STRINGS.session.signOut}
           </Button>

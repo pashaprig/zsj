@@ -9,8 +9,8 @@ files_hint: ["src/app/admin/_components/admin-form.tsx", "src/app/admin/_compone
 owner: "Pavlo"
 estimate: "M"
 context_budget: "M"     # measured: 58 inlined lines
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 <!-- Self-contained task: work from what is inlined here. Every quote carries its source; the source wins.

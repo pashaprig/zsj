@@ -28,21 +28,34 @@ type DraftField = {
 export type DraftForm = { elements: ArrayLike<unknown> & Iterable<unknown> };
 
 const fieldsOf = (form: DraftForm): DraftField[] =>
-  Array.from(form.elements as Iterable<DraftField>).filter((f) => typeof f?.name === 'string' && f.name !== '');
+  Array.from(form.elements as Iterable<DraftField>).filter(
+    (f) => typeof f?.name === 'string' && f.name !== '',
+  );
 
 export const draftKey = (formKey: string) => `admin-form-draft:${formKey}`;
 
-export const signInAddressFor = (formKey: string) => `/admin/sign-in?next=${encodeURIComponent(formKey)}&expired=1`;
+export const signInAddressFor = (formKey: string) =>
+  `/admin/sign-in?next=${encodeURIComponent(formKey)}&expired=1`;
 
 export const hasFileField = (form: DraftForm) => fieldsOf(form).some((f) => f.type === 'file');
 
 /** On SESSION_ENDED: keep the draft (best effort) and go to sign-in. Returns whether it handled the result. */
 export function handleActionResult(
   result: unknown,
-  ctx: { formData: FormData; form: DraftForm; formKey: string; storage: DraftStorage | undefined; navigate: (url: string) => void },
+  ctx: {
+    formData: FormData;
+    form: DraftForm;
+    formKey: string;
+    storage: DraftStorage | undefined;
+    navigate: (url: string) => void;
+  },
 ): boolean {
   if (result !== SESSION_ENDED) return false;
-  const secret = new Set(fieldsOf(ctx.form).filter((f) => f.type === 'password').map((f) => f.name));
+  const secret = new Set(
+    fieldsOf(ctx.form)
+      .filter((f) => f.type === 'password')
+      .map((f) => f.name),
+  );
   const draft: Draft = [];
   for (const [name, value] of ctx.formData.entries()) {
     if (typeof value === 'string' && !secret.has(name)) draft.push([name, value]);
@@ -63,7 +76,9 @@ export function takeDraft(storage: DraftStorage | undefined, formKey: string): D
     if (raw == null) return null;
     storage?.removeItem(draftKey(formKey));
     const parsed: unknown = JSON.parse(raw);
-    const valid = Array.isArray(parsed) && parsed.every((p) => Array.isArray(p) && p.length === 2 && p.every((x) => typeof x === 'string'));
+    const valid =
+      Array.isArray(parsed) &&
+      parsed.every((p) => Array.isArray(p) && p.length === 2 && p.every((x) => typeof x === 'string'));
     return valid ? (parsed as Draft) : null;
   } catch {
     return null;
@@ -85,6 +100,67 @@ export function applyDraft(form: DraftForm, draft: Draft): void {
       field.value = values.shift()!;
     }
   }
+}
+
+/** What an upload route answered, in the shape the forms show (openapi createIssue / addVariant / replaceCover). */
+export type UploadOutcome<T> =
+  | { kind: 'ok'; body: T }
+  | {
+      kind: 'invalid';
+      fields: { field: string; rule: string }[];
+      covers: { language?: string; reason: string }[];
+      tooLarge: boolean;
+    }
+  | { kind: 'conflict'; details: Record<string, unknown> }
+  | { kind: 'not_found' }
+  /** A network failure or a 500: the fields and pictures stay in the page. */
+  | { kind: 'error' };
+
+type ErrorBody = { error?: { details?: Record<string, unknown> } };
+
+/**
+ * An AdminForm action that sends to an upload route with fetch (ADR-0005): the typed fields from the
+ * form plus the pictures the page holds in state. A 401 counts as SESSION_ENDED, so AdminForm keeps the
+ * typed fields — never a file — and goes to sign-in (AC-13).
+ */
+export function uploadAction<T>(opts: {
+  url: string;
+  method?: 'POST' | 'PUT';
+  /** Pictures by form name; null or undefined → not sent. */
+  files: () => Record<string, File | null | undefined>;
+  fetcher?: typeof fetch;
+}) {
+  return async (
+    _previous: UploadOutcome<T> | undefined,
+    formData: FormData,
+  ): Promise<UploadOutcome<T> | SessionEnded> => {
+    const body = new FormData();
+    const pictures = opts.files();
+    for (const [name, value] of formData.entries()) if (!(name in pictures)) body.append(name, value);
+    for (const [name, file] of Object.entries(pictures)) if (file) body.set(name, file);
+
+    let res: Response;
+    try {
+      res = await (opts.fetcher ?? fetch)(opts.url, { method: opts.method ?? 'POST', body });
+    } catch {
+      return { kind: 'error' };
+    }
+    if (res.status === 401) return SESSION_ENDED;
+    const json = (await res.json().catch(() => ({}))) as unknown;
+    if (res.ok) return { kind: 'ok', body: json as T };
+    const details = (json as ErrorBody).error?.details ?? {};
+    if (res.status === 400) {
+      return {
+        kind: 'invalid',
+        fields: (details.fields as { field: string; rule: string }[] | undefined) ?? [],
+        covers: (details.covers as { language?: string; reason: string }[] | undefined) ?? [],
+        tooLarge: details.body === 'body_too_large',
+      };
+    }
+    if (res.status === 409) return { kind: 'conflict', details };
+    if (res.status === 404) return { kind: 'not_found' };
+    return { kind: 'error' };
+  };
 }
 
 export function AdminFormNotice({ restored, hasFile }: { restored: boolean; hasFile: boolean }) {
@@ -117,7 +193,16 @@ export function AdminForm<T>({ action, formKey, children, className }: AdminForm
   const [state, formAction] = useActionState(async (previous: T | undefined, formData: FormData) => {
     const result = await action(previous, formData);
     const form = formRef.current;
-    if (form && handleActionResult(result, { formData, form, formKey, storage: sessionStorageOrUndefined(), navigate: router.push })) {
+    if (
+      form &&
+      handleActionResult(result, {
+        formData,
+        form,
+        formKey,
+        storage: sessionStorageOrUndefined(),
+        navigate: router.push,
+      })
+    ) {
       return previous;
     }
     return result === SESSION_ENDED ? previous : result;

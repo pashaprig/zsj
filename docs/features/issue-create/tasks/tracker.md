@@ -22,7 +22,7 @@
 | T12 | Wire the Admin use cases and the publish lock helper into the issues public API, run the Cover sweep at startup and log the Issue events | wiring | Pavlo | M | T4, T5, T6, T7, T8, T9, T10, T11 | done | COMMIT |
 | T13 | Add the three upload route handlers that check the Admin session before reading the body and map results to the contract | ports | Pavlo | M | T12 | done | COMMIT |
 | T14 | Add the guarded, never-cached Admin Cover route for list thumbnails of any variant | ports | Pavlo | S | T12 | done | COMMIT |
-| T15 | Extend AdminForm to send to upload routes with fetch and build the CoverPicker that keeps a chosen picture across refusals | ui | Pavlo | M | — | todo | — |
+| T15 | Extend AdminForm to send to upload routes with fetch and build the CoverPicker that keeps a chosen picture across refusals | ui | Pavlo | M | — | done | COMMIT |
 | T16 | Build the list of Issues (SCR-01) with IssueRow and VariantCell, and the «Номери» link on the Admin start page (SCR-07) | ui | Pavlo | M | T12 | todo | — |
 | T17 | Build the Create Issue form (SCR-02) on AdminForm with two CoverPickers sending to POST /admin/api/issues | ui | Pavlo | M | T13, T15 | todo | — |
 | T18 | Build the Add variant form (SCR-03) and the Replace Cover form (SCR-04) | ui | Pavlo | M | T13, T15 | todo | — |
