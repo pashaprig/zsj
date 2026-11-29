@@ -237,7 +237,7 @@
       "dod": "spec.md AC-01 says a destination outside the Admin area sends the Admin to the start page and an unknown Admin address leads to the Admin not-found page (as AC-04); no code change.",
       "files_hint": ["docs/features/admin-login/spec.md"],
       "file": "docs/features/admin-login/tasks/t21-ac-01-unknown-admin-address-wording.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T22",

@@ -92,7 +92,7 @@ Traceability:
 
 **Given** the Admin is not signed in and opened the sign-in form
 **When** the Admin enters the correct Admin password
-**Then** the Admin lands in the Admin area — on the page they originally asked for, or its start page — and sees that they are signed in; the place they return to is always an Admin area page, and any other destination (another site, a public page, an unknown address) sends them to the Admin area start page instead
+**Then** the Admin lands in the Admin area — on the page they originally asked for, or its start page — and sees that they are signed in; the place they return to is always an Admin area address, and a destination outside the Admin area (another site, a public page) sends them to the Admin area start page instead; a remembered Admin area address that has no page leads to the Admin not-found page, as in AC-04
 
 ### AC-02 (US-01) — error
 
