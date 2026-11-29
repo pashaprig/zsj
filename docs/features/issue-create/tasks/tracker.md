@@ -30,3 +30,5 @@
 | T20 | Add the feature integration tests: nothing kept without a session, nothing public before publishing, and the create and list latency targets | tests | Pavlo | M | T13, T14, T16, T19 | done | COMMIT |
 
 **Total:** 20 tasks, ~17.5 person-days (S ≈ ½ day, M ≈ 1 day).
+
+**Partially satisfied (review 2026-11-29, F7):** AC-01 «go straight to uploading the articles» and AC-07 «replace the articles» — the VariantCell article actions render disabled until article-search builds SCR-06; tracked in [spec.md](../spec.md) §8.
