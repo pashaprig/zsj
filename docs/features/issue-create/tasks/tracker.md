@@ -17,7 +17,7 @@
 | T7 | Implement the Drizzle IssueListReader: year headings, the open year's Issues with variants, a variant by id and the live Cover refs | infra | Pavlo | S | T1, T3 | done | COMMIT |
 | T8 | Add the createIssue use case: collect every field and picture error, pre-check held numbers, process Covers, insert in one transaction | app | Pavlo | M | T2, T3 | done | COMMIT |
 | T9 | Add the addVariant and replaceCover use cases with the files-then-database order and cleanup on refusal | app | Pavlo | M | T2, T3 | done | COMMIT |
-| T10 | Add the delete rule to issues/domain and the deleteVariant use case that removes the Cover files after commit | app | Pavlo | S | T3 | todo | — |
+| T10 | Add the delete rule to issues/domain and the deleteVariant use case that removes the Cover files after commit | app | Pavlo | S | T3 | done | COMMIT |
 | T11 | Add the variant state to issues/domain and the listIssues use case producing the IssueList view | app | Pavlo | S | T3 | todo | — |
 | T12 | Wire the Admin use cases and the publish lock helper into the issues public API, run the Cover sweep at startup and log the Issue events | wiring | Pavlo | M | T4, T5, T6, T7, T8, T9, T10, T11 | todo | — |
 | T13 | Add the three upload route handlers that check the Admin session before reading the body and map results to the contract | ports | Pavlo | M | T12 | todo | — |

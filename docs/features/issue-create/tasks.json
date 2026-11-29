@@ -213,7 +213,7 @@
         "src/modules/issues/application/delete-variant.test.ts"
       ],
       "file": "docs/features/issue-create/tasks/t10-delete-variant-use-case.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T11",

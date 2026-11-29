@@ -96,3 +96,8 @@ export interface ArticleCounts {
 export interface Clock {
   now(): Date;
 }
+
+/** One line per event — never a file name or picture metadata (sad.md §7). */
+export interface IssueLog {
+  event(name: string, fields?: Record<string, string | number | boolean>): void;
+}

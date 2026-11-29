@@ -7,6 +7,7 @@ import { and, count, eq, inArray } from 'drizzle-orm';
 import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core';
 import { ConflictError, NotFoundError } from '@/shared/errors';
 import type { IssueConflict, IssueStore, StoredVariant } from '../application/admin-ports';
+import { canDelete, deletesIssue } from '../domain/delete-rule';
 import { formatIssueKey, type IssueKey } from '../domain/issue-key';
 import type { Language } from '../domain/language';
 import { issue, issueNumber, issueVariant } from './schema';
@@ -134,7 +135,7 @@ export function createIssueStore(db: IssueDb): IssueStore<IssueTx> {
         await tx.select({ id: issue.id }).from(issue).where(eq(issue.id, found.issueId)).for('update');
         const v = await lockVariant(tx, variantId);
         if (!v) throw variantGone();
-        if (v.publishedAt) {
+        if (!canDelete(v)) {
           throw conflict('A published variant cannot be deleted', { reason: 'variant_published' });
         }
         await tx.delete(issueVariant).where(eq(issueVariant.id, variantId));
@@ -142,7 +143,7 @@ export function createIssueStore(db: IssueDb): IssueStore<IssueTx> {
           .select({ n: count() })
           .from(issueVariant)
           .where(eq(issueVariant.issueId, v.issueId));
-        const issueDeleted = left!.n === 0;
+        const issueDeleted = deletesIssue(left!.n);
         if (issueDeleted) await tx.delete(issue).where(eq(issue.id, v.issueId)); // held numbers cascade
         return { issueDeleted, coverVersion: v.coverVersion };
       });

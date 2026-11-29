@@ -5,6 +5,7 @@
  */
 import { ConflictError, NotFoundError } from '@/shared/errors';
 import type { CoverHeader } from '../domain/cover-rules';
+import { canDelete, deletesIssue } from '../domain/delete-rule';
 import { formatIssueKey, type IssueKey } from '../domain/issue-key';
 import type { CoverSize } from '../domain/language';
 import type {
@@ -93,10 +94,10 @@ export function fakeIssueStore(state: FakeState): IssueStore<null> {
     },
     async deleteVariant(variantId) {
       const v = variant(variantId);
-      if (v.publishedAt)
+      if (!canDelete(v))
         throw conflict('A published variant cannot be deleted', { reason: 'variant_published' });
       state.variants.delete(variantId);
-      const issueDeleted = variantsOf(state, v.issueId).length === 0;
+      const issueDeleted = deletesIssue(variantsOf(state, v.issueId).length);
       if (issueDeleted) {
         state.issues.delete(v.issueId);
         for (const [k, id] of state.numbers) if (id === v.issueId) state.numbers.delete(k);
