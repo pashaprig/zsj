@@ -376,7 +376,7 @@
         "src/app/admin/_lib/strings.ts"
       ],
       "file": "docs/features/issue-create/tasks/t17-create-issue-page.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T18",
