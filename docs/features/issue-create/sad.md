@@ -304,6 +304,231 @@ sequenceDiagram
     end
 ```
 
+### Critical flow 4: add the other Language variant (AC-03, AC-05, AC-06)
+
+Generic participants (sequences stage): `<user>` is the Admin, `<ui>` the Admin Issue pages, `<service>` the owning building block, two `<data-store>`s — the records and the Cover files. Screens per [ux-flows.md](ux-flows.md) Flow US-02 (SCR-01, SCR-03, SCR-04).
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor A as #lt;user#gt; Admin
+    participant U as #lt;ui#gt;
+    participant S as #lt;service#gt;
+    participant D as #lt;data-store#gt; records
+    participant F as #lt;data-store#gt; Cover files
+
+    Note over A,U: Precondition: Admin signed in, Issue 2026-11 has only its ru variant, the list shows uk as no variant (SCR-01)
+    A->>U: chooses add variant for uk and picks a Cover (SCR-03)
+    U->>U: checks type, size and pixel size in the browser for quick feedback
+    U->>S: sends add variant (issue key, language, picture)
+    S->>S: checks the Admin session before reading the body (Cross-cutting flow)
+    S->>S: reads the picture header (type by content, size, longer side)
+    alt the picture breaks a Cover rule
+        S-->>U: rejected with its reason
+        U-->>A: shows the reason, nothing added, the form and the picture stay
+    else the picture is valid
+        S->>D: finds the Issue and whether this language already has a variant
+        D-->>S: Issue and its variants
+        alt the Issue no longer exists, e.g. deleted in another tab
+            S-->>U: not found
+            U-->>A: list - the Issue no longer exists
+        else the language already has a variant
+            S-->>U: conflict, an Issue has one variant per language
+            U-->>A: explains and offers to replace that variant's Cover (SCR-04)
+        else the language is free
+            S->>S: processes the Cover in the one-at-a-time queue (upright, sRGB, no metadata, full and thumbnail)
+            S->>F: writes both copies under a new variant id and version
+            Note over S,F: persists Cover copies (variant id, version)
+            S->>D: inserts the variant with its Cover version, unpublished
+            Note over S,D: persists Language variant (unique by Issue and language) with its Cover version
+            alt the same language was added meanwhile, e.g. a double send
+                D-->>S: unique violation
+                S->>F: removes the copies just written
+                S-->>U: conflict, an Issue has one variant per language
+                U-->>A: explains and offers to replace that variant's Cover (SCR-04)
+            else inserted
+                D-->>S: ok
+                S-->>U: added
+                U-->>A: list at the Issue - both variants, ru unchanged, uk no articles yet
+            end
+        end
+    end
+    Note over A,F: Postcondition: at most one variant per language, the other variant unchanged, Readers see nothing of the new one until its articles are published
+```
+
+### Critical flow 5: see the list of Issues (AC-07)
+
+Read-only. Screens per [ux-flows.md](ux-flows.md) Flow US-03 (SCR-07, SCR-01). The thumbnails of unpublished variants come through the guarded Admin Cover address, never the public one.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor A as #lt;user#gt; Admin
+    participant U as #lt;ui#gt;
+    participant S as #lt;service#gt;
+    participant D as #lt;data-store#gt; records
+    participant F as #lt;data-store#gt; Cover files
+
+    Note over A,U: Precondition: Admin signed in (a Visitor is stopped first, Cross-cutting flow)
+    A->>U: opens the list of Issues from the start page (SCR-07 to SCR-01)
+    U->>S: lists Issues for the open year (the newest, or the one named in the address)
+    S->>D: reads the year headings and every Issue of the open year with its variants, Cover versions and publication markers
+    Note over S,D: reads Issues by year, ordered by higher held number - informs data-model indexes
+    D-->>S: years and the open year's Issues
+    S->>S: asks article counts for published variants (none until article-search wires them)
+    alt no Issues at all
+        S-->>U: empty list
+        U-->>A: no Issues yet, with create an Issue (SCR-02)
+    else Issues exist
+        S->>S: orders by higher number, newest first, and gives each language its state - no variant, no articles yet, or published with N articles
+        S-->>U: year headings and the open year's rows
+        U-->>A: newest year open, every other year closed with its Covers not loaded, actions per state (published - no delete)
+        loop each thumbnail of the open year
+            U->>S: asks the Admin Cover thumbnail (variant id, version), guarded and never cached
+            S->>F: reads the thumbnail copy
+            F-->>S: picture
+            S-->>U: thumbnail
+        end
+        opt the Admin opens a closed year
+            A->>U: opens year 2019
+            U->>S: lists Issues for 2019
+            S->>D: reads that year's Issues with their variants
+            D-->>S: rows
+            S-->>U: rows, then its thumbnails load the same way
+            U-->>A: 2019 open with its Covers
+        end
+    end
+    Note over A,F: Postcondition: nothing changes - an open preview of a variant's articles does not change its state in the list
+```
+
+### Critical flow 6: Readers see only Published variants (AC-08, AC-11)
+
+Cross-context: the public pages and the public Cover address belong to cover-archive and article-search ([ux-flows.md](ux-flows.md) SCR-09, SCR-10); this flow shows what they guarantee for the records this feature writes. Publishing itself is article-search's flow.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor R as #lt;user#gt; Reader
+    participant U as #lt;ui#gt; public pages
+    participant S as #lt;service#gt;
+    participant D as #lt;data-store#gt; records
+    participant F as #lt;data-store#gt; Cover files
+
+    Note over R,U: Precondition: Issue 2026-12 has a uk variant with its Cover, none of its articles published
+    R->>U: browses the uk archive or searches
+    U->>S: lists Published variants in uk
+    S->>D: reads variants published in uk only
+    Note over S,D: reads Published variants by language and year - informs data-model indexes
+    D-->>S: Published variants only
+    S-->>U: archive without 2026-12
+    U-->>R: no tile, no Cover and no number of 2026-12
+    R->>U: opens an address of 2026-12 - its Issue page or its Cover picture
+    U->>S: finds the uk variant of 2026-12 if it is published
+    S->>D: reads it under the published condition
+    alt not published, or no uk variant at all
+        D-->>S: nothing
+        S-->>U: not found
+        U-->>R: page not found (SCR-10) - the same answer either way, nothing about the other language
+    else published
+        D-->>S: the variant with its Cover version
+        S->>F: reads the copy of that version
+        F-->>S: picture
+        S-->>U: page or Cover, the version as ETag, cached at most 60 s
+        U-->>R: the Cover and number together with its articles
+        opt the Admin replaced the Cover meanwhile
+            U->>S: revalidates the Cover with the old ETag, at most 60 s later
+            S->>D: reads the current Cover version
+            D-->>S: the new version
+            S->>F: reads the new copy
+            F-->>S: picture
+            S-->>U: the new picture with a new ETag at the same address
+            U-->>R: the new Cover everywhere it appears, the articles and their addresses unchanged
+        end
+    end
+    Note over R,F: Postcondition: an unpublished variant shows nowhere on the public site, and one published variant reveals nothing about the other language
+```
+
+### Cross-cutting: no valid Admin session (AC-12, AC-13)
+
+Applies to all five Admin actions of this feature — the list (and its Admin Cover thumbnails), create, add a variant, replace a Cover, delete. Flow 1 shows the same refusal inside create; this flow shows it once for every action. Screens per [ux-flows.md](ux-flows.md) SCR-08.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor V as #lt;user#gt; Visitor, or Admin whose session ended
+    participant U as #lt;ui#gt;
+    participant S as #lt;service#gt;
+    participant D as #lt;data-store#gt; records
+    participant F as #lt;data-store#gt; Cover files
+
+    Note over V,U: Precondition: no valid Admin session - never signed in, signed out, or expired while a form was open or being sent
+    alt opens the list, a form or an Admin Cover thumbnail
+        V->>U: opens the Admin address
+        U->>S: requires an Admin session first
+        S->>D: looks up the session from the cookie
+        D-->>S: none valid
+        S-->>U: refused
+        U-->>V: sign-in page (SCR-08) - no Admin data shown
+    else sends create, add a variant or replace a Cover
+        V->>U: sends the form with its pictures
+        U->>S: upload request
+        S->>D: looks up the session and checks the request comes from the site itself - before reading the body
+        D-->>S: none valid
+        S-->>U: session ended - the body is never read
+        Note over S,F: nothing written to either store, no picture kept anywhere
+        U->>U: keeps the typed fields in the tab, drops the chosen pictures
+        U-->>V: sign-in page (SCR-08)
+        opt it was the Admin and the password is correct
+            V->>U: signs in again
+            U-->>V: the same form refilled - year, number and languages as entered, Covers to be chosen again
+        end
+    else confirms a delete
+        V->>U: sends the delete confirmation
+        U->>S: delete request
+        S->>D: looks up the session first
+        D-->>S: none valid
+        S-->>U: refused
+        U-->>V: sign-in page (SCR-08) - nothing deleted
+    end
+    Note over V,F: Postcondition: nothing created, changed or deleted, and no file from the request kept
+```
+
+### Coverage (sequences, 2026-11-29)
+
+| User story | Flow(s) |
+|---|---|
+| US-01 Create an Issue | Flow 1, Cross-cutting |
+| US-02 Add the other variant later | Flow 4, Cross-cutting |
+| US-03 See all Issues and their state | Flow 5, Cross-cutting |
+| US-04 Replace a Cover | Flow 3, Flow 6 (what Readers see), Cross-cutting |
+| US-05 Delete a mistaken variant or Issue | Flow 2, Cross-cutting |
+| US-06 See only finished variants | Flow 6 |
+
+| AC | Where it is shown |
+|---|---|
+| AC-01 | Flow 1 — inserted branch |
+| AC-02 | Flow 1 — «a field or a picture breaks its rule» |
+| AC-03 | Flow 1, Flow 3, Flow 4 — the picture-rule branches |
+| AC-04 | Flow 1 — «held» and «a number was taken meanwhile» |
+| AC-05 | Flow 4 — inserted branch |
+| AC-06 | Flow 4 — «the language already has a variant» and the unique-violation branch |
+| AC-07 | Flow 5 |
+| AC-08 | Flow 3 (the Admin's side), Flow 6 — «the Admin replaced the Cover meanwhile» |
+| AC-09 | Flow 2 — unpublished branch |
+| AC-10 | Flow 2 — «the variant is published» and the lock wait |
+| AC-10b | Flow 2 — the later publish of a deleted variant's preview |
+| AC-11 | Flow 6 |
+| AC-12 | Cross-cutting (all five actions), Flow 1 — refused branch |
+| AC-13 | Cross-cutting — upload branch, Flow 1 — refused branch |
+
+No AC is non-runtime. Flows 1–3 predate this stage and name concrete building blocks; flows 4–6 and Cross-cutting use the generic participants — they are left as written (additive only).
+
+**Hints for `data-model`** (from the persist and read notes): held numbers unique by year and number (Flow 1); a variant unique by Issue and language, carrying its Cover version and publication marker (Flows 1, 4); the list reads Issues by year, ordered by the higher held number (Flow 5); public pages read Published variants by language and year, and look a variant up by language and issue key (Flow 6); delete, replace and publish lock the variant row by id (Flows 2, 3).
+
+**Flagged for `design` (not decided here):**
+- Flow 4 answers «the Issue no longer exists» (deleted in another tab) as «not found» — the spec names no AC for it; it follows §2's `NotFoundError` convention, mirrored from Flow 3.
+- The Admin Cover thumbnail with a missing file (Flow 5) is not drawn — the startup sweep and the post-deploy check (§7) make it rare; `screens` may give it a placeholder state.
+
 ## 7. Deployment view
 
 No new deployment unit: the Admin pages, the upload routes and the Cover processing run in the one Next.js process (standalone build, systemd) behind nginx on the VPS of roadmap step 6, with the managed PostgreSQL and the `COVERS_DIR` directory that cover-archive already reads. Four deploy inputs come from this feature: the standalone bundle must carry `sharp`'s linux-x64 binary (CI builds on linux); nginx allows request bodies up to 21 MB on the three upload routes only and keeps a 1 MB limit elsewhere; `COVERS_DIR` sits outside the deploy directory, owned and readable only by the app's system user, and is backed up at least once a day (open question, §11); and after every deploy a check confirms that every Published variant's Cover files exist (spec §6 Cover durability). No new configuration variable.
