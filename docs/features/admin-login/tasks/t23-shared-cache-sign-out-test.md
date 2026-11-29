@@ -7,8 +7,8 @@ acs: ["AC-10"]
 files_hint: ["src/modules/auth/shared-cache.int.test.ts","src/modules/auth/infra/compose.ts"]
 owner: "Pavlo"
 estimate: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 <!-- Follow-up task from review 2026-11-28. The finding text in the review record is the brief; the source wins. -->

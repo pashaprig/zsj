@@ -262,7 +262,7 @@
       "dod": "An integration test through @/modules/auth on createTestDb(): sign in, signOut via the public API, checkSession on the same cookie returns none — through the globalThis singleton and the process cache, reset between tests; it fails if the cache is not shared.",
       "files_hint": ["src/modules/auth/shared-cache.int.test.ts", "src/modules/auth/infra/compose.ts"],
       "file": "docs/features/admin-login/tasks/t23-shared-cache-sign-out-test.md",
-      "status": "todo"
+      "status": "done"
     }
   ]
 }
