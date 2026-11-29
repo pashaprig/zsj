@@ -306,7 +306,7 @@
         "src/app/admin/covers/admin-cover-route.int.test.ts"
       ],
       "file": "docs/features/issue-create/tasks/t14-admin-cover-route.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T15",

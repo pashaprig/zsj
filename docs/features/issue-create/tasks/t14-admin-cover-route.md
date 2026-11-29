@@ -9,8 +9,8 @@ files_hint: ["src/app/admin/covers/[variant]/[size]/route.ts", "src/app/admin/co
 owner: "Pavlo"
 estimate: "S"
 context_budget: "M"     # measured: 42 inlined lines
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 <!-- Self-contained task: work from what is inlined here. Every quote carries its source; the source wins.
