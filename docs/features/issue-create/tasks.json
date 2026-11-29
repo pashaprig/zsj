@@ -449,6 +449,180 @@
       ],
       "file": "docs/features/issue-create/tasks/t20-issue-create-feature-tests.md",
       "status": "done"
+    },
+    {
+      "id": "T21",
+      "title": "Accept a phone JPEG with data after its end marker and flatten transparent PNGs onto white",
+      "layer": "infra",
+      "deps": [],
+      "acs": [
+        "AC-01",
+        "AC-03"
+      ],
+      "dod": "A JPEG with an appended block (Samsung SEFH/SEFT, Motion Photo MP4) after FF D9 is read and processed; a truncated JPEG is still refused as unreadable; an RGBA PNG with transparent pixels yields copies whose transparent areas are white, not black.",
+      "files_hint": [
+        "src/modules/issues/infra/sharp-cover-processor.ts",
+        "src/modules/issues/infra/sharp-cover-processor.test.ts",
+        "tests/fixtures/covers/index.ts"
+      ],
+      "file": "docs/features/issue-create/tasks/t21-cover-processor-phone-jpeg-and-white-background.md",
+      "status": "todo"
+    },
+    {
+      "id": "T22",
+      "title": "Make the startup Cover sweep refuse to empty COVERS_DIR and touch only variant-id folders",
+      "layer": "infra",
+      "deps": [],
+      "acs": [],
+      "dod": "With an empty live set the sweep removes nothing and the startup logs issues.cover.sweep.skipped; root entries whose names are not UUIDs are never removed; the normal sweep of unreferenced versions and variant folders still works.",
+      "files_hint": [
+        "src/modules/issues/infra/disk-cover-store.ts",
+        "src/modules/issues/infra/disk-cover-store.int.test.ts",
+        "src/modules/issues/infra/compose.ts",
+        "src/modules/issues/issues-admin.int.test.ts"
+      ],
+      "file": "docs/features/issue-create/tasks/t22-safe-startup-cover-sweep.md",
+      "status": "todo"
+    },
+    {
+      "id": "T23",
+      "title": "Pin the FOR UPDATE row locks of delete and the publish lock with a test",
+      "layer": "tests",
+      "deps": [],
+      "acs": [
+        "AC-10",
+        "AC-10b"
+      ],
+      "dod": "A test fails when .for('update') is removed from the Issue-row lock in deleteVariant or from lockVariant (delete and withLockedVariant).",
+      "files_hint": [
+        "src/modules/issues/infra/issue-store.int.test.ts"
+      ],
+      "file": "docs/features/issue-create/tasks/t23-row-lock-sql-test.md",
+      "status": "todo"
+    },
+    {
+      "id": "T24",
+      "title": "Add adminAction and adminRoute wrappers that never run the body without a session, and require them structurally",
+      "layer": "ports",
+      "deps": [],
+      "acs": [
+        "AC-12"
+      ],
+      "dod": "adminAction(fn) returns SESSION_ENDED and adminRoute(fn) returns the 401 envelope without calling fn when there is no valid same-origin session; every Admin server action and route handler returns through them as its first statement; the structural test fails on a guard-and-branch entry point that does not use the wrapper.",
+      "files_hint": [
+        "src/app/admin/_lib/guard.ts",
+        "src/app/admin/_lib/guard.test.ts",
+        "tests/admin-guard.test.ts",
+        "src/app/admin/api/issues/route.ts",
+        "src/app/admin/api/issues/[key]/variants/[language]/route.ts",
+        "src/app/admin/api/variants/[variantId]/cover/route.ts",
+        "src/app/admin/covers/[variant]/[size]/route.ts",
+        "src/app/admin/issues/[key]/[lang]/delete/actions.ts"
+      ],
+      "file": "docs/features/issue-create/tasks/t24-admin-action-and-route-wrappers.md",
+      "status": "todo"
+    },
+    {
+      "id": "T25",
+      "title": "Answer a malformed multipart body with the contract's 400, not a 500",
+      "layer": "ports",
+      "deps": [
+        "T24"
+      ],
+      "acs": [
+        "AC-02"
+      ],
+      "dod": "A body that is not parseable multipart (wrong boundary, cut off, wrong content type) gets 400 with the IssueInvalid envelope and nothing is stored or logged as issues.upload.failed.",
+      "files_hint": [
+        "src/app/admin/api/_lib/upload.ts",
+        "src/app/admin/api/upload-routes.int.test.ts"
+      ],
+      "file": "docs/features/issue-create/tasks/t25-malformed-multipart-400.md",
+      "status": "todo"
+    },
+    {
+      "id": "T26",
+      "title": "Keep the typed fields after a refused send and show «choose the file again» on forms with a CoverPicker",
+      "layer": "ui",
+      "deps": [],
+      "acs": [
+        "AC-02",
+        "AC-13"
+      ],
+      "dod": "After any answer that is not ok, the fields the Admin sent (year, number, ticked languages) are put back after React's form reset; hasFileField counts a file input with no name, so the restored notice on SCR-02/03/04 includes form.chooseFileAgain.",
+      "files_hint": [
+        "src/app/admin/_components/admin-form.tsx",
+        "src/app/admin/_components/admin-form.test.tsx"
+      ],
+      "file": "docs/features/issue-create/tasks/t26-admin-form-keeps-fields-and-file-notice.md",
+      "status": "todo"
+    },
+    {
+      "id": "T27",
+      "title": "Forget the server's picture reason on a new choice, focus the error summary and tie the picker buttons to their label",
+      "layer": "ui",
+      "deps": [
+        "T26"
+      ],
+      "acs": [
+        "AC-02",
+        "AC-03"
+      ],
+      "dod": "Choosing or removing a picture hides the previous send's server reason until the next answer; on a non-ok answer focus moves to the error summary / conflict / failure alert (tabIndex -1) and the per-picker message is not a second live alert; the hidden file input is out of the tab order and the visible picker buttons carry the picker label and the reason.",
+      "files_hint": [
+        "src/app/admin/issues/_components/cover-picker.tsx",
+        "src/app/admin/issues/_components/cover-picker.test.tsx",
+        "src/app/admin/issues/_components/form-bits.tsx",
+        "src/app/admin/issues/new/create-issue-form.tsx",
+        "src/app/admin/issues/[key]/[lang]/add/add-variant-form.tsx",
+        "src/app/admin/issues/[key]/[lang]/cover/replace-cover-form.tsx"
+      ],
+      "file": "docs/features/issue-create/tasks/t27-cover-picker-reason-focus-a11y.md",
+      "status": "todo"
+    },
+    {
+      "id": "T28",
+      "title": "Disable «Скасувати» while deleting and refuse a delete whose last-variant warning no longer matches",
+      "layer": "ui",
+      "deps": [
+        "T24",
+        "T27"
+      ],
+      "acs": [
+        "AC-09"
+      ],
+      "dod": "While the delete runs both «Видалити» and «Скасувати» are disabled; the form sends what the Admin confirmed (one variant vs the whole Issue) and the store refuses with conflict reason issue_changed, deleting nothing, when that no longer matches; the page then shows the current question again.",
+      "files_hint": [
+        "src/app/admin/issues/_components/form-bits.tsx",
+        "src/app/admin/issues/[key]/[lang]/delete/delete-form.tsx",
+        "src/app/admin/issues/[key]/[lang]/delete/actions.ts",
+        "src/app/admin/issues/[key]/[lang]/delete/delete-page.test.tsx",
+        "src/modules/issues/application/admin-ports.ts",
+        "src/modules/issues/application/delete-variant.ts",
+        "src/modules/issues/application/delete-variant.test.ts",
+        "src/modules/issues/application/admin-fakes.test-helpers.ts",
+        "src/modules/issues/infra/issue-store.ts",
+        "src/modules/issues/infra/issue-store.int.test.ts",
+        "src/modules/issues/server.ts",
+        "src/app/admin/_lib/strings.ts",
+        "docs/features/issue-create/contracts/api-sync-report.md"
+      ],
+      "file": "docs/features/issue-create/tasks/t28-delete-page-pending-and-changed-guard.md",
+      "status": "todo"
+    },
+    {
+      "id": "T29",
+      "title": "Render the «Номери» link on the Admin start page with the Button link primitive",
+      "layer": "ui",
+      "deps": [],
+      "acs": [],
+      "dod": "The start page link to /admin/issues is Button asChild variant=link around next/link, like every other Admin link.",
+      "files_hint": [
+        "src/app/admin/page.tsx",
+        "src/app/admin/admin-shell.test.tsx"
+      ],
+      "file": "docs/features/issue-create/tasks/t29-start-page-link-button.md",
+      "status": "todo"
     }
   ]
 }

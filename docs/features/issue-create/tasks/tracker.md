@@ -28,7 +28,16 @@
 | T18 | Build the Add variant form (SCR-03) and the Replace Cover form (SCR-04) | ui | Pavlo | M | T13, T15 | done | COMMIT |
 | T19 | Build the delete confirmation page (SCR-05) with the guarded deleteVariant server action | ui | Pavlo | S | T12 | done | COMMIT |
 | T20 | Add the feature integration tests: nothing kept without a session, nothing public before publishing, and the create and list latency targets | tests | Pavlo | M | T13, T14, T16, T19 | done | COMMIT |
+| T21 | Accept a phone JPEG with data after its end marker and flatten transparent PNGs onto white | infra | Pavlo | S | — | todo | — |
+| T22 | Make the startup Cover sweep refuse to empty COVERS_DIR and touch only variant-id folders | infra | Pavlo | S | — | todo | — |
+| T23 | Pin the FOR UPDATE row locks of delete and the publish lock with a test | tests | Pavlo | S | — | todo | — |
+| T24 | Add adminAction and adminRoute wrappers that never run the body without a session, and require them structurally | ports | Pavlo | M | — | todo | — |
+| T25 | Answer a malformed multipart body with the contract's 400, not a 500 | ports | Pavlo | S | T24 | todo | — |
+| T26 | Keep the typed fields after a refused send and show «choose the file again» on forms with a CoverPicker | ui | Pavlo | M | — | todo | — |
+| T27 | Forget the server's picture reason on a new choice, focus the error summary and tie the picker buttons to their label | ui | Pavlo | M | T26 | todo | — |
+| T28 | Disable «Скасувати» while deleting and refuse a delete whose last-variant warning no longer matches | ui | Pavlo | M | T24, T27 | todo | — |
+| T29 | Render the «Номери» link on the Admin start page with the Button link primitive | ui | Pavlo | S | — | todo | — |
 
-**Total:** 20 tasks, ~17.5 person-days (S ≈ ½ day, M ≈ 1 day).
+**Total:** 29 tasks, ~23 person-days (S ≈ ½ day, M ≈ 1 day). T21–T29 are follow-ups from review 2026-11-29.
 
 **Partially satisfied (review 2026-11-29, F7):** AC-01 «go straight to uploading the articles» and AC-07 «replace the articles» — the VariantCell article actions render disabled until article-search builds SCR-06; tracked in [spec.md](../spec.md) §8.
