@@ -201,6 +201,22 @@ describe('signIn — concurrent attempts from one address (AC-07, review 2026-11
     await Promise.all(pending);
     expect(deps.attempts.get(ADDR)?.wrongAt).toHaveLength(3);
   });
+
+  it('gives back the reserved slot when the password check itself fails (review 2026-11-29 R1)', async () => {
+    const { deps, attempt } = setup();
+    const verify = deps.hasher.verify;
+    deps.hasher.verify = async () => {
+      throw new Error('scrypt out of memory');
+    };
+    for (let i = 0; i < 5; i += 1) {
+      await expect(attempt('wrong password!!')).rejects.toThrow('scrypt out of memory');
+    }
+
+    deps.hasher.verify = verify;
+    const sixth = await attempt('wrong password!!');
+    expect(sixth).toEqual({ kind: 'wrong', pauseStarted: false });
+    expect(deps.attempts.get(ADDR)?.wrongAt).toHaveLength(1);
+  });
 });
 
 describe('signIn — database failures (AC-01, AC-03, review 2026-11-28 F8)', () => {

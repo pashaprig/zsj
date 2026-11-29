@@ -476,7 +476,7 @@
         "src/modules/auth/application/sign-in.ts"
       ],
       "file": "docs/features/admin-login/tasks/t24-failed-check-releases-slot-test.md",
-      "status": "todo"
+      "status": "done"
     }
   ]
 }
