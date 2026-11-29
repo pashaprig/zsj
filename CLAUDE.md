@@ -47,4 +47,5 @@ next-intl: Ukrainian without a prefix, Russian under `/ru` ([ADR-0006](docs/adr/
   Exception: the Admin area is Ukrainian-only and outside next-intl — its strings live in `src/app/admin/_lib/strings.ts`.
 - **UI:** compose `src/components/ui/*` and Tailwind classes; add primitives via `npx shadcn add <name>`; tokens live in
   `src/app/globals.css`. No second styling approach.
-- **Storage:** keep article text + one cover image per issue; never store full PDFs.
+- **Storage:** keep article text + one Cover per Language variant — only the two copies the site makes (full + thumbnail
+  WebP under `COVERS_DIR`, named by variant id + version; the uploaded original is discarded); never store full PDFs.
