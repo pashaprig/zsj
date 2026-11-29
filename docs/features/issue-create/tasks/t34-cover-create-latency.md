@@ -7,8 +7,8 @@ acs: []
 files_hint: ["src/modules/issues/infra/sharp-cover-processor.ts", "src/modules/issues/infra/sharp-cover-processor.test.ts", "tests/issue-create-latency.int.test.ts"]
 owner: "Pavlo"
 estimate: "M"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 <!-- Follow-up task from review 2026-11-29 round 2. The finding text in the review record is the brief; the source wins. -->

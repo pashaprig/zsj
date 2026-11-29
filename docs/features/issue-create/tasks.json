@@ -707,7 +707,7 @@
         "tests/issue-create-latency.int.test.ts"
       ],
       "file": "docs/features/issue-create/tasks/t34-cover-create-latency.md",
-      "status": "todo"
+      "status": "done"
     }
   ]
 }

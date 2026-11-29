@@ -40,14 +40,33 @@ function looksComplete(format: string, b: Uint8Array): boolean {
 
 type Raw = { data: Buffer; info: OutputInfo };
 
+/**
+ * The highest quality of the ladder whose copy fits the cap (ADR-0004), else the lowest one. Most Covers fit at
+ * the first quality; otherwise a binary search over the rest — a WebP gets smaller as its quality drops — so a
+ * dense picture costs about four encodes instead of nine (spec §6 create ≤ 5 s; review 2026-11-29 R6).
+ */
 async function encodeWithin(raw: Raw, maxBytes: number): Promise<Uint8Array> {
   const { width, height, channels } = raw.info;
-  let out: Buffer | undefined;
-  for (const quality of QUALITIES) {
-    out = await sharp(raw.data, { raw: { width, height, channels } }).webp({ quality }).toBuffer();
-    if (out.byteLength <= maxBytes) break;
+  const encode = (quality: number) =>
+    sharp(raw.data, { raw: { width, height, channels } }).webp({ quality }).toBuffer();
+  const first = await encode(QUALITIES[0]!);
+  if (first.byteLength <= maxBytes) return new Uint8Array(first);
+  // Invariant: QUALITIES[lo - 1] is too big; the answer is the first index in [lo, hi] that fits, or the last.
+  let lo = 1;
+  let hi = QUALITIES.length - 1;
+  let best: Buffer | undefined;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    const out = await encode(QUALITIES[mid]!);
+    if (out.byteLength <= maxBytes) {
+      best = out;
+      hi = mid - 1;
+    } else {
+      lo = mid + 1;
+      if (mid === QUALITIES.length - 1) best = out; // nothing fits: keep the lowest quality, as before
+    }
   }
-  return new Uint8Array(out!);
+  return new Uint8Array(best ?? (await encode(QUALITIES[QUALITIES.length - 1]!)));
 }
 
 const resizeInside = (side: number) => ({ width: side, height: side, fit: 'inside' as const, withoutEnlargement: true });
