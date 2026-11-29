@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import type { AttemptState } from '../domain/pause';
 import type { StoredPasswordValue } from '../domain/stored-password-value';
 import type {
@@ -44,22 +45,23 @@ export function fakeSessionStore(initial: StoredSession[] = []) {
   return store;
 }
 
-/**
- * A reversible «hash» (fake, not crypto): hash = UTF-8 of the normalized password. Counts calls so
- * tests can prove the password was never checked.
- */
+/** The fake «hash» (not scrypt): SHA-256 of the normalized password — 32 bytes, like a real stored value. */
+export const fakeHashOf = (normalized: string): Uint8Array =>
+  new Uint8Array(createHash('sha256').update(normalized).digest());
+const FAKE_SALT = Uint8Array.from({ length: 16 }, (_, i) => i + 1);
+
+/** A fake PasswordHasher in the stored value's real shape. Counts calls so tests can prove the password was never checked. */
 export function fakePasswordHasher() {
   const calls = { hash: 0, verify: 0 };
-  const enc = new TextEncoder();
   const hasher: PasswordHasher & { calls: typeof calls } = {
     calls,
     async hash(normalized) {
       calls.hash++;
-      return { N: 1024, r: 8, p: 1, salt: Uint8Array.from([1, 2, 3]), hash: enc.encode(normalized) };
+      return { N: 16384, r: 8, p: 1, salt: FAKE_SALT, hash: fakeHashOf(normalized) };
     },
     async verify(normalized, stored) {
       calls.verify++;
-      return new TextDecoder().decode(stored.hash) === normalized;
+      return Buffer.from(stored.hash).equals(Buffer.from(fakeHashOf(normalized)));
     },
   };
   return hasher;
@@ -97,13 +99,16 @@ export function fakeAuthLog() {
 }
 
 /** An «available» configuration whose stored value is the fake hash of `password`. */
-export function availableConfig(password = 'correct horse battery', keyring = fakeKeyring()): AuthConfigStatus {
+export function availableConfig(
+  password = 'correct horse battery',
+  keyring = fakeKeyring(),
+): AuthConfigStatus {
   const storedPasswordValue: StoredPasswordValue = {
-    N: 1024,
+    N: 16384,
     r: 8,
     p: 1,
-    salt: Uint8Array.from([1, 2, 3]),
-    hash: new TextEncoder().encode(password.normalize('NFC')),
+    salt: FAKE_SALT,
+    hash: fakeHashOf(password.normalize('NFC')),
   };
   return { status: 'available', storedPasswordValue, keyring };
 }

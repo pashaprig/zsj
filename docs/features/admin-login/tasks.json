@@ -193,7 +193,7 @@
       "dod": "parseStoredPasswordValue returns null (sign-in unavailable) unless N is a power of 2 in [2^14, 2^20], r in [1, 32], p in [1, 16], salt is at least 16 bytes and hash exactly 32 bytes; the value admin:password produces still parses.",
       "files_hint": ["src/modules/auth/domain/stored-password-value.ts", "src/modules/auth/domain/stored-password-value.test.ts"],
       "file": "docs/features/admin-login/tasks/t17-stored-password-value-bounds.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T18",

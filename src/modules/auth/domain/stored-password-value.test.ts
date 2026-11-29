@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { formatStoredPasswordValue, parseStoredPasswordValue, type StoredPasswordValue } from './stored-password-value';
+import {
+  formatStoredPasswordValue,
+  parseStoredPasswordValue,
+  type StoredPasswordValue,
+} from './stored-password-value';
 
 const value: StoredPasswordValue = {
   N: 16384,
@@ -31,8 +35,12 @@ describe('parseStoredPasswordValue (AC-03 unreadable value)', () => {
   });
 
   it('round-trips other cost parameters', () => {
-    const other = { ...value, N: 1024, r: 4, p: 2 };
-    expect(parseStoredPasswordValue(formatStoredPasswordValue(other))).toMatchObject({ N: 1024, r: 4, p: 2 });
+    const other = { ...value, N: 32768, r: 4, p: 2 };
+    expect(parseStoredPasswordValue(formatStoredPasswordValue(other))).toMatchObject({
+      N: 32768,
+      r: 4,
+      p: 2,
+    });
   });
 
   const good = formatStoredPasswordValue(value);
@@ -56,6 +64,15 @@ describe('parseStoredPasswordValue (AC-03 unreadable value)', () => {
     ['standard base64 chars', `scrypt:${n}:${r}:${p}:${salt}+/:${hash}`],
     ['surrounding whitespace', ` ${good} `],
     ['quoted', `"${good}"`],
+    // Parses, but unusable or weak (review 2026-11-28 F4): sign-in must be unavailable, not a 500 or a 1/256 match.
+    ['N not a power of 2', `scrypt:16383:${r}:${p}:${salt}:${hash}`],
+    ['N below 2^14', `scrypt:8192:${r}:${p}:${salt}:${hash}`],
+    ['N above 2^20', `scrypt:2097152:${r}:${p}:${salt}:${hash}`],
+    ['r above 32', `scrypt:${n}:33:${p}:${salt}:${hash}`],
+    ['p above 16', `scrypt:${n}:${r}:17:${salt}:${hash}`],
+    ['salt shorter than 16 bytes', `scrypt:${n}:${r}:${p}:AAEC:${hash}`],
+    ['1-byte hash', `scrypt:${n}:${r}:${p}:${salt}:AA`],
+    ['hash longer than 32 bytes', `scrypt:${n}:${r}:${p}:${salt}:${hash}AAAA`],
   ])('returns null for %s', (_label, text) => {
     expect(parseStoredPasswordValue(text)).toBeNull();
   });

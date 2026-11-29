@@ -30,7 +30,29 @@ export function parseStoredPasswordValue(text: string): StoredPasswordValue | nu
   if (!bytes[0] || !bytes[1]) return null;
   const nums = [n, r, p].map(Number);
   if (!nums.every(Number.isSafeInteger)) return null;
-  return { N: nums[0]!, r: nums[1]!, p: nums[2]!, salt: bytes[0], hash: bytes[1] };
+  const v = { N: nums[0]!, r: nums[1]!, p: nums[2]!, salt: bytes[0], hash: bytes[1] };
+  return isUsable(v) ? v : null;
+}
+
+/**
+ * Only values scrypt can verify safely on the shared server count as readable (review 2026-11-28 F4):
+ * N a power of 2 in [2^14, 2^20], r in [1, 32], p in [1, 16], salt ≥ 16 bytes, hash exactly 32 bytes.
+ * Anything else — a truncated hash that almost any password matches, an N scrypt rejects, a cost that
+ * allocates gigabytes — makes sign-in unavailable instead.
+ */
+function isUsable(v: StoredPasswordValue): boolean {
+  const powerOf2 = (x: number) => (x & (x - 1)) === 0;
+  return (
+    v.N >= 2 ** 14 &&
+    v.N <= 2 ** 20 &&
+    powerOf2(v.N) &&
+    v.r >= 1 &&
+    v.r <= 32 &&
+    v.p >= 1 &&
+    v.p <= 16 &&
+    v.salt.length >= 16 &&
+    v.hash.length === 32
+  );
 }
 
 function toBase64Url(bytes: Uint8Array): string {
