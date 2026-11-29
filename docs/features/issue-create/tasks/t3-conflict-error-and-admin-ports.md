@@ -9,8 +9,8 @@ files_hint: ["src/shared/errors/index.ts", "src/shared/errors/index.test.ts", "s
 owner: "Pavlo"
 estimate: "M"
 context_budget: "M"     # measured: 51 inlined lines
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 <!-- Self-contained task: work from what is inlined here. Every quote carries its source; the source wins.

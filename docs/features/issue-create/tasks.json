@@ -61,7 +61,7 @@
         "src/modules/issues/application/admin-fakes.test.ts"
       ],
       "file": "docs/features/issue-create/tasks/t3-conflict-error-and-admin-ports.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T4",
