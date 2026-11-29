@@ -23,7 +23,7 @@
 | T13 | Add the three upload route handlers that check the Admin session before reading the body and map results to the contract | ports | Pavlo | M | T12 | done | COMMIT |
 | T14 | Add the guarded, never-cached Admin Cover route for list thumbnails of any variant | ports | Pavlo | S | T12 | done | COMMIT |
 | T15 | Extend AdminForm to send to upload routes with fetch and build the CoverPicker that keeps a chosen picture across refusals | ui | Pavlo | M | — | done | COMMIT |
-| T16 | Build the list of Issues (SCR-01) with IssueRow and VariantCell, and the «Номери» link on the Admin start page (SCR-07) | ui | Pavlo | M | T12 | todo | — |
+| T16 | Build the list of Issues (SCR-01) with IssueRow and VariantCell, and the «Номери» link on the Admin start page (SCR-07) | ui | Pavlo | M | T12 | done | COMMIT |
 | T17 | Build the Create Issue form (SCR-02) on AdminForm with two CoverPickers sending to POST /admin/api/issues | ui | Pavlo | M | T13, T15 | todo | — |
 | T18 | Build the Add variant form (SCR-03) and the Replace Cover form (SCR-04) | ui | Pavlo | M | T13, T15 | todo | — |
 | T19 | Build the delete confirmation page (SCR-05) with the guarded deleteVariant server action | ui | Pavlo | S | T12 | todo | — |
