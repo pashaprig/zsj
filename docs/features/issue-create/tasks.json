@@ -83,7 +83,7 @@
         "tests/fixtures/covers/"
       ],
       "file": "docs/features/issue-create/tasks/t4-sharp-cover-processor.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T5",

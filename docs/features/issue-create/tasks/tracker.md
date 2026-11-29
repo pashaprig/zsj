@@ -11,7 +11,7 @@
 | T1 | Declare the Issue tables in Drizzle, promote the staged create_issue migration with its down, add the seed helpers | migration | Pavlo | M | — | done | COMMIT |
 | T2 | Add the Issue draft rules and the Cover input and output rules to issues/domain | domain | Pavlo | M | — | done | COMMIT |
 | T3 | Add ConflictError with details to the shared errors and define the Admin ports of issues with in-memory fakes | app | Pavlo | M | — | done | COMMIT |
-| T4 | Process Covers with sharp one at a time: header check by content, then upright sRGB WebP copies within the byte caps | infra | Pavlo | M | T2, T3 | todo | — |
+| T4 | Process Covers with sharp one at a time: header check by content, then upright sRGB WebP copies within the byte caps | infra | Pavlo | M | T2, T3 | done | COMMIT |
 | T5 | Keep Cover copies as version-named files under COVERS_DIR with atomic writes, removal and a startup sweep | infra | Pavlo | M | T3 | todo | — |
 | T6 | Implement the Drizzle IssueStore writes with held-number and per-language uniqueness and the variant row lock | infra | Pavlo | L | T1, T3 | todo | — |
 | T7 | Implement the Drizzle IssueListReader: year headings, the open year's Issues with variants, a variant by id and the live Cover refs | infra | Pavlo | S | T1, T3 | todo | — |

@@ -1,0 +1,111 @@
+/**
+ * The Cover processor on sharp (ADR-0003, ADR-0004): reads the header by content without decoding pixels,
+ * then makes upright, sRGB, metadata-free WebP copies within the byte caps — one Cover at a time per process.
+ */
+import sharp, { type OutputInfo } from 'sharp';
+import type { CoverCopies, CoverProcessor } from '../application/admin-ports';
+import { COVER_MAX_PIXELS, COVER_OUTPUT, type CoverHeader } from '../domain/cover-rules';
+
+sharp.cache(false);
+sharp.concurrency(1);
+
+/** WebP qualities tried in turn until a copy fits its byte cap. */
+const QUALITIES = [82, 74, 66, 58, 50, 42, 34, 26, 18];
+
+/** Process-wide queue: a promise chain, so two uploads never double the peak memory. */
+let tail: Promise<unknown> = Promise.resolve();
+function runExclusive<T>(job: () => Promise<T>): Promise<T> {
+  const run = tail.then(job, job);
+  tail = run.catch(() => undefined);
+  return run;
+}
+
+/** Without decoding: a JPEG ends with EOI, a PNG holds IEND, a WebP's RIFF size covers the file. */
+function looksComplete(format: string, b: Uint8Array): boolean {
+  if (format === 'jpeg') {
+    let end = b.length;
+    while (end > 2 && b[end - 1] === 0) end--;
+    return b[end - 2] === 0xff && b[end - 1] === 0xd9;
+  }
+  if (format === 'png') return Buffer.from(b.buffer, b.byteOffset, b.byteLength).includes('IEND');
+  if (format === 'webp') {
+    const riffSize = Buffer.from(b.buffer, b.byteOffset, b.byteLength).readUInt32LE(4);
+    return riffSize + 8 <= b.length;
+  }
+  return true;
+}
+
+type Raw = { data: Buffer; info: OutputInfo };
+
+async function encodeWithin(raw: Raw, maxBytes: number): Promise<Uint8Array> {
+  const { width, height, channels } = raw.info;
+  let out: Buffer | undefined;
+  for (const quality of QUALITIES) {
+    out = await sharp(raw.data, { raw: { width, height, channels } }).webp({ quality }).toBuffer();
+    if (out.byteLength <= maxBytes) break;
+  }
+  return new Uint8Array(out!);
+}
+
+const resizeInside = (side: number) => ({ width: side, height: side, fit: 'inside' as const, withoutEnlargement: true });
+
+async function makeCopies(bytes: Uint8Array): Promise<CoverCopies> {
+  const full: Raw = await sharp(bytes, { limitInputPixels: COVER_MAX_PIXELS, failOn: 'truncated' })
+    .rotate()
+    .toColourspace('srgb')
+    .resize(resizeInside(COVER_OUTPUT.full.maxSide))
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const { width, height, channels } = full.info;
+  const thumb: Raw = await sharp(full.data, { raw: { width, height, channels } })
+    .resize(resizeInside(COVER_OUTPUT.thumb.maxSide))
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  return {
+    full: await encodeWithin(full, COVER_OUTPUT.full.maxBytes),
+    thumb: await encodeWithin(thumb, COVER_OUTPUT.thumb.maxBytes),
+  };
+}
+
+export type SharpCoverProcessorOptions = {
+  /** Observes the queue (tests): called when a job starts and ends. */
+  onJob?: (phase: 'start' | 'end') => void;
+};
+
+export function createSharpCoverProcessor(options: SharpCoverProcessorOptions = {}): CoverProcessor {
+  return {
+    async readHeader(bytes) {
+      try {
+        const m = await sharp(bytes).metadata();
+        if (!m.width || !m.height) return 'unreadable';
+        const format = m.format ?? '';
+        if (!looksComplete(format, bytes)) return 'unreadable';
+        const sideways = (m.orientation ?? 1) >= 5;
+        const header: CoverHeader = {
+          format,
+          bytes: bytes.byteLength,
+          width: sideways ? m.height : m.width,
+          height: sideways ? m.width : m.height,
+        };
+        return header;
+      } catch (err) {
+        // libvips names a buffer it has no loader for: judged by content, not by the file name.
+        if (err instanceof Error && /unsupported image format/i.test(err.message)) {
+          return { format: '', bytes: bytes.byteLength, width: 0, height: 0 };
+        }
+        return 'unreadable';
+      }
+    },
+    process(bytes) {
+      return runExclusive(async () => {
+        options.onJob?.('start');
+        try {
+          return await makeCopies(bytes);
+        } finally {
+          options.onJob?.('end');
+        }
+      });
+    },
+  };
+}
