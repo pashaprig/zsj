@@ -407,3 +407,16 @@ describe('uploadAction — AdminForm sending to an upload route (ADR-0005, AC-02
     expect(JSON.parse(storage.data.get(draftKey('/admin/issues/new'))!)).toEqual([['year', '2026']]);
   });
 });
+
+describe('AdminForm wiring — the refill runs after every answer (AC-02, review R5)', () => {
+  it('calls refillAfterAnswer from an effect keyed on the action state', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { fileURLToPath } = await import('node:url');
+    const source = readFileSync(fileURLToPath(new URL('./admin-form.tsx', import.meta.url)), 'utf8');
+    // React resets the form once its action returns; only an effect on `state` runs after that reset.
+    const effects = [...source.matchAll(/useEffect\(\(\) => \{([\s\S]*?)\n {2}\}, \[([^\]]*)\]\);/g)];
+    const refill = effects.find(([, body]) => /refillAfterAnswer\([^)]*\bstate\b[^)]*\)/.test(body!));
+    expect(refill, 'no useEffect calls refillAfterAnswer(…, state)').toBeDefined();
+    expect(refill![2]!.split(',').map((d) => d.trim())).toContain('state');
+  });
+});

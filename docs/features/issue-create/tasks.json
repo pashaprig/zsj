@@ -692,7 +692,7 @@
         "src/app/admin/_components/admin-form.test.tsx"
       ],
       "file": "docs/features/issue-create/tasks/t33-admin-form-refill-wiring-test.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T34",
