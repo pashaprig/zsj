@@ -146,7 +146,7 @@
         "src/modules/issues/infra/issue-list-reader.int.test.ts"
       ],
       "file": "docs/features/issue-create/tasks/t7-issue-list-reader.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T8",
