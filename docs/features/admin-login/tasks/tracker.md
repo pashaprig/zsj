@@ -31,5 +31,6 @@
 | T21 | Reword AC-01: an unknown Admin address leads to the Admin not-found page | docs | Pavlo | S | — | done | COMMIT |
 | T22 | Render the localized public not-found page for /ru/admin and any unknown public address | ui | Pavlo | S | — | done | COMMIT |
 | T23 | Prove sign-out through the public API ends the same cookie at once for every module instance | tests | Pavlo | S | T19 | done | COMMIT |
+| T24 | Prove a failing password check gives back its reserved attempt slot | tests | Pavlo | S | T16 | todo | — |
 
-**Total:** 23 tasks (T16–T23: follow-ups from review 2026-11-28; F2 and F3 were closed by issue-create T24 and T31), ~10–11 person-days (S ≈ 0.25–0.5 d, M ≈ 0.5–1 d).
+**Total:** 24 tasks (T16–T23: follow-ups from review 2026-11-28; T24: from review 2026-11-29; F2 and F3 were closed by issue-create T24 and T31), ~10–11 person-days (S ≈ 0.25–0.5 d, M ≈ 0.5–1 d).
