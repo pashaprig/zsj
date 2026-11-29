@@ -1,0 +1,32 @@
+# Tracker — issue-create
+
+> Status of every task in the epic. `implement` updates **Status** and **Step** after every
+> subagent it runs (and commits them with the task), so this table shows where the run is right now.
+> Status: `todo` · `in_progress` · `blocked` · `review` · `done`.
+> Step: `SELECT` · `RED` · `GREEN` · `REFACTOR` · `GATE` · `REVIEW` · `COMMIT` (`—` before the task starts).
+> A `blocked` row carries its reason in Step, e.g. `GATE — lint red after 3 retries`.
+
+| # | Task | Layer | Owner | Estimate | Blocked by | Status | Step |
+|---|---|---|---|---|---|---|---|
+| T1 | Declare the Issue tables in Drizzle, promote the staged create_issue migration with its down, add the seed helpers | migration | Pavlo | M | — | todo | — |
+| T2 | Add the Issue draft rules and the Cover input and output rules to issues/domain | domain | Pavlo | M | — | todo | — |
+| T3 | Add ConflictError with details to the shared errors and define the Admin ports of issues with in-memory fakes | app | Pavlo | M | — | todo | — |
+| T4 | Process Covers with sharp one at a time: header check by content, then upright sRGB WebP copies within the byte caps | infra | Pavlo | M | T2, T3 | todo | — |
+| T5 | Keep Cover copies as version-named files under COVERS_DIR with atomic writes, removal and a startup sweep | infra | Pavlo | M | T3 | todo | — |
+| T6 | Implement the Drizzle IssueStore writes with held-number and per-language uniqueness and the variant row lock | infra | Pavlo | L | T1, T3 | todo | — |
+| T7 | Implement the Drizzle IssueListReader: year headings, the open year's Issues with variants, a variant by id and the live Cover refs | infra | Pavlo | S | T1, T3 | todo | — |
+| T8 | Add the createIssue use case: collect every field and picture error, pre-check held numbers, process Covers, insert in one transaction | app | Pavlo | M | T2, T3 | todo | — |
+| T9 | Add the addVariant and replaceCover use cases with the files-then-database order and cleanup on refusal | app | Pavlo | M | T2, T3 | todo | — |
+| T10 | Add the delete rule to issues/domain and the deleteVariant use case that removes the Cover files after commit | app | Pavlo | S | T3 | todo | — |
+| T11 | Add the variant state to issues/domain and the listIssues use case producing the IssueList view | app | Pavlo | S | T3 | todo | — |
+| T12 | Wire the Admin use cases and the publish lock helper into the issues public API, run the Cover sweep at startup and log the Issue events | wiring | Pavlo | M | T4, T5, T6, T7, T8, T9, T10, T11 | todo | — |
+| T13 | Add the three upload route handlers that check the Admin session before reading the body and map results to the contract | ports | Pavlo | M | T12 | todo | — |
+| T14 | Add the guarded, never-cached Admin Cover route for list thumbnails of any variant | ports | Pavlo | S | T12 | todo | — |
+| T15 | Extend AdminForm to send to upload routes with fetch and build the CoverPicker that keeps a chosen picture across refusals | ui | Pavlo | M | — | todo | — |
+| T16 | Build the list of Issues (SCR-01) with IssueRow and VariantCell, and the «Номери» link on the Admin start page (SCR-07) | ui | Pavlo | M | T12 | todo | — |
+| T17 | Build the Create Issue form (SCR-02) on AdminForm with two CoverPickers sending to POST /admin/api/issues | ui | Pavlo | M | T13, T15 | todo | — |
+| T18 | Build the Add variant form (SCR-03) and the Replace Cover form (SCR-04) | ui | Pavlo | M | T13, T15 | todo | — |
+| T19 | Build the delete confirmation page (SCR-05) with the guarded deleteVariant server action | ui | Pavlo | S | T12 | todo | — |
+| T20 | Add the feature integration tests: nothing kept without a session, nothing public before publishing, and the create and list latency targets | tests | Pavlo | M | T13, T14, T16, T19 | todo | — |
+
+**Total:** 20 tasks, ~17.5 person-days (S ≈ ½ day, M ≈ 1 day).
