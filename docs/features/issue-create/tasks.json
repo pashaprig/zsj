@@ -40,7 +40,7 @@
         "src/modules/issues/domain/cover-rules.test.ts"
       ],
       "file": "docs/features/issue-create/tasks/t2-issue-draft-and-cover-rules.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T3",

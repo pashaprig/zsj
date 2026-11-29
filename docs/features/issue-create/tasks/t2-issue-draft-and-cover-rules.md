@@ -9,8 +9,8 @@ files_hint: ["src/modules/issues/domain/issue-draft.ts", "src/modules/issues/dom
 owner: "Pavlo"
 estimate: "M"
 context_budget: "S"     # measured: 40 inlined lines
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 <!-- Self-contained task: work from what is inlined here. Every quote carries its source; the source wins.
