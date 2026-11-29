@@ -6,7 +6,7 @@ import type { Language } from '@/modules/issues';
 import { AdminForm, uploadAction, type UploadOutcome } from '../../../../_components/admin-form';
 import { SESSION_ENDED } from '../../../../_lib/session-ended';
 import { ADMIN_STRINGS } from '../../../../_lib/strings';
-import { CoverPicker } from '../../../_components/cover-picker';
+import { CoverPicker, coverReasonText } from '../../../_components/cover-picker';
 import { BackToList, FailureAlert, FocusOnAnswer, FormActions, PendingFieldset } from '../../../_components/form-bits';
 import { listAddress } from '../../../_lib/list-address';
 import { singleCoverView } from '../single-cover-view';
@@ -83,6 +83,8 @@ export function ReplaceCoverForm({
             <>
               <FocusOnAnswer answer={state}>
                 <FailureAlert text={view.failure} />
+                {/* The picture's reason also here, where the focus lands, so it is announced (review R4). */}
+                <FailureAlert text={view.cover && coverReasonText(view.cover)} />
               </FocusOnAnswer>
               <PendingFieldset className="flex flex-col gap-4">
                 <CoverPicker

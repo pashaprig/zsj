@@ -675,7 +675,7 @@
         "src/app/admin/issues/[key]/[lang]/cover/replace-cover-form.tsx"
       ],
       "file": "docs/features/issue-create/tasks/t32-single-cover-refusal-announced.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T33",

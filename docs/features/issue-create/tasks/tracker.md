@@ -33,7 +33,7 @@
 | T29 | Render the «Номери» link on the Admin start page with the Button link primitive | ui | Pavlo | S | — | done | COMMIT |
 | T30 | Keep server-owned hidden fields on refill, and document and test the changed-meanwhile delete state | ui | Pavlo | M | — | done | COMMIT |
 | T31 | Make the structural guard test see every export form of an Admin entry point | tests | Pavlo | M | — | done | COMMIT |
-| T32 | Announce a picture-only refusal on the Add variant and Replace Cover forms and give focus a target | ui | Pavlo | S | — | todo | — |
+| T32 | Announce a picture-only refusal on the Add variant and Replace Cover forms and give focus a target | ui | Pavlo | S | — | done | COMMIT |
 | T33 | Pin AdminForm's refill wiring with a structural test | tests | Pavlo | S | T30 | todo | — |
 | T34 | Bring creating an Issue with a ~10 MB Cover under the 5 s target | infra | Pavlo | M | — | todo | — |
 

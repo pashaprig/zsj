@@ -130,6 +130,41 @@ describe('SCR-03 add variant (AC-05, AC-06)', () => {
   });
 });
 
+describe('a picture-only refusal is announced where the focus lands (AC-03, review R4)', () => {
+  const pictureOnly = {
+    kind: 'invalid' as const,
+    fields: [],
+    covers: [{ reason: 'side_too_short' as const }],
+    tooLarge: false,
+  };
+  // The focus target (FocusOnAnswer, tabindex=-1) must hold an alert with the reason, not stay empty and hidden.
+  const focusTargetAlert = (html: string) =>
+    html.match(/<div[^>]*tabindex="-1"[^>]*>(?:(?!<\/div>).)*?<div[^>]*role="alert"[^>]*>(.*?)<\/div>/s)?.[1] ?? '';
+
+  it('SCR-03 add variant', () => {
+    const html = renderToStaticMarkup(
+      <AddVariantForm issueKey="2026-11" language="uk" label="№11, 2026" outcome={pictureOnly} />,
+    );
+    expect(focusTargetAlert(html)).toContain('Довша сторона менше 600 px');
+  });
+
+  it('SCR-04 replace Cover', () => {
+    const html = renderToStaticMarkup(
+      <ReplaceCoverForm
+        variantId={RU}
+        issueKey="2026-11"
+        language="ru"
+        label="№11, 2026"
+        coverVersion="v7"
+        stateText="Ще без статей"
+        published={false}
+        outcome={pictureOnly}
+      />,
+    );
+    expect(focusTargetAlert(html)).toContain('Довша сторона менше 600 px');
+  });
+});
+
 describe('SCR-04 replace Cover (AC-03, AC-08)', () => {
   it('default: the current Cover and its state, the published note, «Нова обкладинка», «Замінити»', async () => {
     const html = renderToStaticMarkup(await ReplaceCoverPage(params('2026-11', 'ru')));
