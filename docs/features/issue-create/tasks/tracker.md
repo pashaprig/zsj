@@ -1,10 +1,4 @@
-# Tracker — issue-create
-
-> Status of every task in the epic. `implement` updates **Status** and **Step** after every
-> subagent it runs (and commits them with the task), so this table shows where the run is right now.
-> Status: `todo` · `in_progress` · `blocked` · `review` · `done`.
-> Step: `SELECT` · `RED` · `GREEN` · `REFACTOR` · `GATE` · `REVIEW` · `COMMIT` (`—` before the task starts).
-> A `blocked` row carries its reason in Step, e.g. `GATE — lint red after 3 retries`.
+# Tracker — in_progress | RED |retries`.
 
 | # | Task | Layer | Owner | Estimate | Blocked by | Status | Step |
 |---|---|---|---|---|---|---|---|
@@ -37,7 +31,7 @@
 | T27 | Forget the server's picture reason on a new choice, focus the error summary and tie the picker buttons to their label | ui | Pavlo | M | T26 | done | COMMIT |
 | T28 | Disable «Скасувати» while deleting and refuse a delete whose last-variant warning no longer matches | ui | Pavlo | M | T24, T27 | done | COMMIT |
 | T29 | Render the «Номери» link on the Admin start page with the Button link primitive | ui | Pavlo | S | — | done | COMMIT |
-| T30 | Keep server-owned hidden fields on refill, and document and test the changed-meanwhile delete state | ui | Pavlo | M | — | todo | — |
+| T30 | Keep server-owned hidden fields on refill, and document and test the changed-meanwhile delete state | ui | Pavlo | M | — | done | COMMIT |
 | T31 | Make the structural guard test see every export form of an Admin entry point | tests | Pavlo | M | — | todo | — |
 | T32 | Announce a picture-only refusal on the Add variant and Replace Cover forms and give focus a target | ui | Pavlo | S | — | todo | — |
 | T33 | Pin AdminForm's refill wiring with a structural test | tests | Pavlo | S | T30 | todo | — |

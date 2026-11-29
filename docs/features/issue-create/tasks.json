@@ -642,7 +642,7 @@
         "docs/features/issue-create/sad.md"
       ],
       "file": "docs/features/issue-create/tasks/t30-delete-page-keeps-server-question.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T31",

@@ -220,7 +220,7 @@ SCR-03 / SCR-04 — 375 px (SCR-03 has no «Зараз:» block)
 
 ### SCR-05 — Delete confirmation
 
-Address: `/admin/issues/<key>/<lang>/delete`. `requireAdminPage` first. A **page of its own** (not a dialog) — sad.md §5 left the presentation to `screens` (ux-flows design input). The page works without JavaScript, fits 375 px with no overlay, needs no new dialog primitive, and «back» in the browser is a cancel. The form is an `AdminForm` around the `deleteVariant(variantId)` server action.
+Address: `/admin/issues/<key>/<lang>/delete`. `requireAdminPage` first. A **page of its own** (not a dialog) — sad.md §5 left the presentation to `screens` (ux-flows design input). The page works without JavaScript, fits 375 px with no overlay, needs no new dialog primitive, and «back» in the browser is a cancel. The form is an `AdminForm` around the `deleteVariant(variantId, lastVariant)` server action — `lastVariant` is a hidden field carrying which question the page asked (the whole Issue or this variant only), so the server can refuse when that no longer holds (review 2026-11-29 F12).
 
 | State | Trigger / condition | Components (from the inventory) | Source-ref |
 |---|---|---|---|
@@ -228,6 +228,7 @@ Address: `/admin/issues/<key>/<lang>/delete`. `requireAdminPage` first. A **page
 | default — one of two | The Issue keeps another variant (published or not). h1 «Видалити українську версію №11, 2026?», text «Буде видалено лише цю версію та її обкладинку. Російська версія не зміниться.», «Так, видалити версію» and «Скасувати». AC-09 | `AdminForm`, `Button` | wireframe «SCR-05» (variant text) |
 | pending | «Видалення…», both buttons disabled | `Button` | — |
 | refused — published | `DeleteVariantResult` `conflict / variant_published` (published or being published meanwhile) → SCR-01 `error` with the refusal. Opening this page for a published variant renders the refusal in place of the question, with only «До номерів» — the list never links here for it. AC-10; flow 2 «the variant is published» | `Alert` (destructive), `Button` | — |
+| conflict — changed meanwhile | `DeleteVariantResult` `conflict / issue_changed`: another tab added or deleted a variant, so the question the Admin confirmed no longer holds; nothing was deleted. The same page refreshes with a `destructive` `Alert` «Поки ви підтверджували, номер змінився в іншій вкладці. Нічого не видалено — перевірте питання ще раз.» above the **current** question («Так, видалити номер» ↔ «Так, видалити версію»), which can be confirmed. AC-09; flow 2 «the Issue changed meanwhile» | `AdminForm`, `Alert` (destructive), `Button` | — |
 | error — gone | `not_found` (deleted in another tab) → SCR-01 `error` «Цієї версії вже немає». Opening the page for a missing variant → Admin «page not found». Flow 2 «already gone» | — (SCR-01) | — |
 | session ended | `SESSION_ENDED` → SCR-08 (expired); after signing in the Admin is back at this page, and nothing was deleted. Ux-flows US-05; AC-12 | `AdminForm` | — |
 | success | `ok` → SCR-01 `success`: «Видалено №12, 2026» (`issueDeleted: true`) or «Видалено українську версію №11, 2026». AC-09 | — (SCR-01) | SCR-01 success |

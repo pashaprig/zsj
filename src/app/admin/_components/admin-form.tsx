@@ -107,13 +107,17 @@ export function takeDraft(storage: DraftStorage | undefined, formKey: string): D
   }
 }
 
-/** Refill every field from the draft; file and password fields stay empty. */
+/**
+ * Refill every field from the draft; file and password fields stay empty. Hidden fields belong to the page the
+ * server rendered (e.g. the delete page's `lastVariant`), never to the draft — refilling one would bring back a
+ * stale value the Admin never typed (review 2026-11-29 R1).
+ */
 export function applyDraft(form: DraftForm, draft: Draft): void {
   const remaining = new Map<string, string[]>();
   for (const [name, value] of draft) remaining.set(name, [...(remaining.get(name) ?? []), value]);
   for (const field of fieldsOf(form)) {
     const values = remaining.get(field.name) ?? [];
-    if (field.type === 'file' || field.type === 'password') continue;
+    if (field.type === 'file' || field.type === 'password' || field.type === 'hidden') continue;
     if (field.type === 'checkbox' || field.type === 'radio') {
       field.checked = values.includes(field.value);
     } else if (field.options && field.type.startsWith('select')) {

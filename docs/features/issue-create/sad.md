@@ -247,8 +247,8 @@ sequenceDiagram
     participant Pub as article-search publish
     Admin->>UI: confirms deleting the uk variant of 2026-12
     UI->>UI: require Admin action (guard)
-    UI->>Issues: delete variant (variant id)
-    Issues->>DB: begins, locks the variant row by id
+    UI->>Issues: delete variant (variant id, whether the Admin confirmed deleting the whole Issue)
+    Issues->>DB: begins, locks the Issue row, then the variant row by id
     opt a publish of this variant holds the lock
         Note over DB: waits until the publish transaction ends
     end
@@ -256,6 +256,10 @@ sequenceDiagram
         Issues->>DB: rolls back
         Issues-->>UI: conflict, a published variant cannot be deleted
         UI-->>Admin: refusal - Readers' links must keep working, nothing changed
+    else another tab added or deleted a variant, so the confirmed question no longer holds
+        Issues->>DB: rolls back
+        Issues-->>UI: conflict, the Issue changed meanwhile
+        UI-->>Admin: same page - nothing deleted, the current question asked again
     else the variant is already gone, e.g. deleted in another tab
         Issues-->>UI: not found
         UI-->>Admin: list - the variant no longer exists

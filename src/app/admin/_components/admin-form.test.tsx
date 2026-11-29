@@ -251,6 +251,40 @@ describe('AdminForm — the typed fields survive a refused send (AC-02, issue-cr
     expect(value('confirm').value).toBe('');
   });
 
+  describe('a hidden field belongs to the server, not to the draft (T30, review R1)', () => {
+    const hiddenForm = () =>
+      fakeForm([
+        { name: 'variantId', type: 'hidden', value: 'v-1' },
+        { name: 'lastVariant', type: 'hidden', value: '1' },
+        { name: 'note', type: 'text', value: '' },
+      ]);
+    const hidden = (form: ReturnType<typeof hiddenForm>, name: string) =>
+      form.fields.find((f) => f.name === name)!;
+
+    it('applyDraft leaves a hidden field at its current value, whatever the draft carries', () => {
+      const form = hiddenForm();
+      applyDraft(form, [
+        ['variantId', 'v-old'],
+        ['lastVariant', '0'],
+        ['note', 'typed'],
+      ]);
+      expect(hidden(form, 'lastVariant').value).toBe('1');
+      expect(hidden(form, 'variantId').value).toBe('v-1');
+      expect(hidden(form, 'note').value).toBe('typed');
+    });
+
+    it('refillAfterAnswer after issue_changed keeps the refreshed hidden value and still refills text', () => {
+      const form = hiddenForm();
+      const fd = new FormData();
+      fd.set('variantId', 'v-1');
+      fd.set('lastVariant', '0'); // what the stale page sent
+      fd.set('note', 'typed');
+      refillAfterAnswer(form, fd, { ok: false, code: 'conflict', reason: 'issue_changed' });
+      expect(hidden(form, 'lastVariant').value).toBe('1');
+      expect(hidden(form, 'note').value).toBe('typed');
+    });
+  });
+
   it.each([
     ['an accepted send', { kind: 'ok', body: {} }],
     ['an accepted delete', { ok: true, issueDeleted: false }],

@@ -7,8 +7,8 @@ acs: ["AC-09"]
 files_hint: ["src/app/admin/_components/admin-form.tsx", "src/app/admin/_components/admin-form.test.tsx", "src/app/admin/issues/[key]/[lang]/delete/delete-form.tsx", "src/app/admin/issues/[key]/[lang]/delete/delete-page.test.tsx", "docs/features/issue-create/screens.md", "docs/features/issue-create/sad.md"]
 owner: "Pavlo"
 estimate: "M"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 <!-- Follow-up task from review 2026-11-29 round 2. The finding text in the review record is the brief; the source wins. -->

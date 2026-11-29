@@ -2,9 +2,11 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { IssueList } from '@/modules/issues';
 import { ConflictError, NotFoundError } from '@/shared/errors';
+import { ADMIN_STRINGS } from '../../../../_lib/strings';
 
 const state = vi.hoisted(() => ({
   signedIn: true,
+  injected: undefined as unknown,
   listIssues: vi.fn(),
   deleteVariant: vi.fn(),
 }));
@@ -14,6 +16,14 @@ vi.mock('next/navigation', () => ({
   notFound: () => {
     throw Object.assign(new Error('NEXT_NOT_FOUND'), { notFound: true });
   },
+}));
+// Seam: static markup never runs useActionState, so AdminForm is replaced by a shell that hands the
+// render-prop an injected action state (undefined unless a test sets it).
+vi.mock('../../../../_components/admin-form', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../../../_components/admin-form')>()),
+  AdminForm: ({ children }: { children: (s: unknown) => React.ReactNode }) => (
+    <form>{children(state.injected)}</form>
+  ),
 }));
 vi.mock('../../../../_lib/guard', () => ({
   SESSION_ENDED: 'session_ended',
@@ -31,6 +41,7 @@ vi.mock('@/modules/issues/server', () => ({
 }));
 
 import { deleteVariantAction } from './actions';
+import { DeleteForm } from './delete-form';
 import DeleteVariantPage from './page';
 
 const UK = '0193a3c0-0000-7000-8000-00000000000a';
@@ -64,6 +75,7 @@ const form = (variantId: string) => {
 
 beforeEach(() => {
   state.signedIn = true;
+  state.injected = undefined;
   state.listIssues.mockReset();
   state.listIssues.mockResolvedValue(LIST);
   state.deleteVariant.mockReset();
@@ -137,6 +149,19 @@ describe('SCR-05 delete confirmation', () => {
     expect(html).toContain('Цю версію не можна видалити');
     expect(html).not.toContain('name="variantId"');
     expect(html).toContain('До номерів');
+  });
+
+  it('issue_changed: the S.changed Alert shows together with the refreshed question (T30, review R3)', () => {
+    state.injected = { ok: false, code: 'conflict', reason: 'issue_changed' };
+    // The page was refreshed: the last variant is gone, so the question is now about one of two → lastVariant false.
+    const html = renderToStaticMarkup(
+      <DeleteForm variantId={UK} issueKey="2026-11" language="uk" lastVariant={false} />,
+    );
+    expect(html).toContain('role="alert"');
+    expect(html).toContain(ADMIN_STRINGS.deleteVariant.changed);
+    expect(html).toContain(ADMIN_STRINGS.deleteVariant.deleteVariant);
+    expect(html).not.toContain(ADMIN_STRINGS.deleteVariant.deleteIssue);
+    expect(html).toContain('name="lastVariant" value="0"');
   });
 
   it('page not found for a missing variant', async () => {
