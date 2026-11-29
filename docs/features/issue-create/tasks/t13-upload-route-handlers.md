@@ -9,8 +9,8 @@ files_hint: ["src/app/admin/api/_lib/upload.ts", "src/app/admin/api/issues/route
 owner: "Pavlo"
 estimate: "M"
 context_budget: "M"     # measured: 54 inlined lines
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 <!-- Self-contained task: work from what is inlined here. Every quote carries its source; the source wins.
