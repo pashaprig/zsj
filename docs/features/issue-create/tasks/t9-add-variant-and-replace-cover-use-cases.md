@@ -9,8 +9,8 @@ files_hint: ["src/modules/issues/application/add-variant.ts", "src/modules/issue
 owner: "Pavlo"
 estimate: "M"
 context_budget: "M"     # measured: 56 inlined lines
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 <!-- Self-contained task: work from what is inlined here. Every quote carries its source; the source wins.

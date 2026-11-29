@@ -192,7 +192,7 @@
         "src/modules/issues/application/replace-cover.test.ts"
       ],
       "file": "docs/features/issue-create/tasks/t9-add-variant-and-replace-cover-use-cases.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T10",
