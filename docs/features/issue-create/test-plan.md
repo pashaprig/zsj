@@ -17,18 +17,17 @@ The Admin creates an Issue (year + one number or a double number) with one or bo
 | Unit | Pure rules in `issues/domain`: the Issue draft (year range 2002…next year, number 1–24 or two consecutive numbers, ≥1 language), the issue key («2026-07-08») parse/format, the Cover rules (type by content, 10 MB, 600–6 000 px), the list ordering (double issue at its higher number). | In-memory, no I/O. |
 | Integration | The `issues` use cases against the real database and the real Cover store on disk; the upload route handlers and server actions against the same; the public read side of Covers and Issues. | Ephemeral real dependency: a fresh in-process Postgres (with all migrations) per test file + a temporary Covers directory per test. No mocked datastore. |
 | Contract | The Admin upload routes' request/response shapes and the delete action's result against `contracts/openapi.yaml` — success bodies and the `{ error: { code, message, details } }` refusals. | Validate real responses from the route handlers against the agreed contract; no hand-rolled stubs. |
-| E2E | <!-- N/A: every critical user story here is a UI flow — covered by E2E-through-UI below; API-level flows are covered by Integration + Contract. --> | — |
+| E2E | <!-- N/A: dropped in review 2026-11-29 — the owner checks the US-01 / US-02 / US-05 UI flows by hand; API-level flows are covered by Integration + Contract. --> | — |
 | Load | Numeric §6 NFRs: create latency, list latency, worst-case Cover processing on the 1 GB server. | The load tool already in your repo, or e.g. k6 or Locust. |
 | Component | `CoverPicker`, `AdminForm` (fetch + 401 + draft without files), `VariantCell`, `IssueRow`, the SCR-02…SCR-05 form states. States come from [screens.md](screens.md). | Render in a component harness; assert output + behaviour, no full app boot. |
 | Visual-regression | <!-- N/A: the design canon and graphic design are built last for all features together (project plan); baselines taken now would churn. Revisit after design-system. --> | — |
-| E2E-through-UI | The ux-flows paths US-01 (create), US-02 (add the other variant), US-05 (delete with confirm / cancel), driven through the real Admin pages. The other ACs are covered below the UI (integration, component). | The flow exercised through the rendered UI against an ephemeral database and a temporary Covers directory. |
+| E2E-through-UI | <!-- N/A: dropped in review 2026-11-29 — the owner checks the ux-flows paths US-01 (create), US-02 (add the other variant), US-05 (delete with confirm / cancel) by hand on the running app. --> | — |
 
 ## AC coverage
 
 | AC (spec.md §5) | Test name (intent-based) | Level | Expected outcome |
 |---|---|---|---|
 | AC-01 | creating a new Issue stores it with its variant and Cover in the state «no articles yet» | integration | One Issue №11/2026, one Russian variant, unpublished, its two Cover copies on disk |
-| AC-01 | Admin creates an Issue and lands on the list at it, with a way to upload its articles | e2e-through-UI | SCR-01 success notice, row «№11, 2026» with the thumbnail and «no articles yet», «upload articles» leads to the article upload page |
 | AC-02 | year, number and language rules reject a bad draft and name the field | unit | Each bad value (year 2001 / next year + 1 / missing, number 0 / 25 / «7–9» / «8–7» / missing, no language) is refused with its field and rule; «7–8» and «24» pass |
 | AC-02 | a refused create keeps every field and every chosen picture | component | Field messages under each field and in the top notice; inputs and both chosen pictures unchanged |
 | AC-02 | a refused create stores nothing | integration | No Issue, no number row, no file in the Covers directory |
@@ -44,7 +43,6 @@ The Admin creates an Issue (year + one number or a double number) with one or bo
 | AC-04 | the create button sends once and the duplicate notice offers to open the existing Issue | component | While pending, button and fields are disabled; on refusal the notice links to the existing Issue in the list |
 | AC-05 | adding the missing variant leaves the other one unchanged | integration | Issue has both variants; the Russian one's state and Cover version unchanged; the Ukrainian one «no articles yet» |
 | AC-05 | a single-variant Issue of any year is complete and its missing language is neutral | integration | A Russian-only Issue of 2015 is accepted; its published variant is readable publicly; no public read mentions the other language |
-| AC-05 | Admin adds the other variant from a «no variant» cell | e2e-through-UI | SCR-01 → «add variant» → SCR-03 → back at the Issue with both cells |
 | AC-06 | a second variant in the same language is refused | integration | Second Russian variant (also two concurrent adds) → one variant; refused as «one variant per language» |
 | AC-06 | the add form for a taken language offers to replace its Cover | component | Conflict notice with a link to replace that variant's Cover; no picker shown |
 | AC-07 | the list groups by year newest first and orders numbers newest first, a double issue at its higher number | unit | №9, №7–8, №6 sort as 9, 7–8, 6; years descending |
@@ -55,7 +53,6 @@ The Admin creates an Issue (year + one number or a double number) with one or bo
 | AC-08 | a replaced published Cover reaches Readers within one minute | integration | Public Cover responses allow caching for at most 1 min; right after the replace, the public Cover address serves the new copy |
 | AC-09 | deleting the last unpublished variant deletes the Issue and frees its key | integration | Issue, numbers, variant and Cover files gone; №12/2026 can be created again; an unfinished preview is discarded |
 | AC-09 | deleting one unpublished variant keeps the published one | integration | Only that variant and its Cover gone; the published variant untouched |
-| AC-09 | Admin confirms or cancels a delete | e2e-through-UI | SCR-05 last-variant warning → confirm → Issue gone; cancel → nothing changed |
 | AC-10 | a variant with published articles cannot be deleted | integration | Delete of a published variant or of its Issue is refused; nothing changes |
 | AC-10 | a delete racing a publish never deletes a variant that ends up published | integration | Delete and publish of the same variant run concurrently → either delete wins and publish is refused, or publish wins and delete is refused; never both |
 | AC-10b | publishing the preview of a deleted variant is refused | integration | Preview of a deleted variant → publish refused «variant no longer exists»; no article public, also after the same key was recreated |
@@ -85,8 +82,8 @@ Every error / authorization AC (AC-02, AC-03, AC-04, AC-06, AC-10, AC-10b, AC-11
 ## Test data
 
 - Seed strategy: the builders from [data-model.md](data-model.md) §Test fixtures — `seedIssue(db, { year, numbers, variants })` for single cases and conflict mixes, `seedIssueScale(db)` for 600 Issues (2002–2026, Russian-only before 2022, some double issues). Sample pictures (JPEG, CMYK JPEG, PNG, WebP, sideways phone photo, truncated file, renamed text file, vector picture, 6 000 × 6 000 PNG, sizes at the 10 MB / 600 / 6 000 px boundaries) are fixtures kept beside the tests; oversized ones are generated at test time, not committed.
-- Integration dependency: an ephemeral real dependency — a fresh in-process Postgres with all migrations (`createTestDb()`), plus a temporary Covers directory. NOT a mocked store. E2E-through-UI runs the built app against the same kind of throwaway database and directory.
-- Cleanup boundary: per-test — a new database per test file and rows seeded per test; the temporary Covers directory is created per test and removed after it. E2E-through-UI: per-suite database and directory, each scenario using its own year/number keys so scenarios stay independent.
+- Integration dependency: an ephemeral real dependency — a fresh in-process Postgres with all migrations (`createTestDb()`), plus a temporary Covers directory. NOT a mocked store.
+- Cleanup boundary: per-test — a new database per test file and rows seeded per test; the temporary Covers directory is created per test and removed after it.
 
 ## NFR validation (load)
 
@@ -99,4 +96,4 @@ Every error / authorization AC (AC-02, AC-03, AC-04, AC-06, AC-10, AC-10b, AC-11
 ## CI placement
 
 - On every PR: unit, component, contract, integration (the in-process database keeps them fast).
-- On schedule / pre-release: e2e-through-UI and the load scenarios; the worst-case processing scenario on the VPS before launch.
+- On schedule / pre-release: the load scenarios; the worst-case processing scenario on the VPS before launch.
