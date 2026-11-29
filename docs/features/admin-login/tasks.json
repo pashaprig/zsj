@@ -215,7 +215,7 @@
       "dod": "A failed warm-up is retried in the background (a few seconds apart) until it succeeds, after which a valid session is accepted; startup does not await the warm-up; the pg Pool has a few-second connectionTimeoutMillis. The int test that pinned the old outcome is updated.",
       "files_hint": ["src/modules/auth/infra/compose.ts", "src/modules/auth/auth.int.test.ts", "src/instrumentation-node.ts", "src/shared/db/index.ts"],
       "file": "docs/features/admin-login/tasks/t19-warm-up-retry-and-non-blocking-start.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T20",

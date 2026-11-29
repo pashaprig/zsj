@@ -9,11 +9,11 @@ const failed = (event: string, err: unknown) =>
  * the public site must boot whatever happens to auth or the disk (admin-login AC-03).
  */
 export async function startNode(): Promise<void> {
-  try {
-    await warmAuth();
-  } catch (err) {
-    failed('auth.warm_up.failed', err);
-  }
+  // Not awaited: Next.js serves nothing until register() returns, and a silent database must not hold
+  // up the public site (review 2026-11-28 F7). warm() logs and retries its own failures.
+  void Promise.resolve()
+    .then(warmAuth)
+    .catch((err: unknown) => failed('auth.warm_up.failed', err));
   try {
     await sweepCovers();
   } catch (err) {

@@ -26,7 +26,7 @@
 | T16 | Keep the 5-per-15-min pause under concurrent wrong attempts | app | Pavlo | S | — | done | COMMIT |
 | T17 | Refuse a stored password value with unusable or weak scrypt parameters | domain | Pavlo | S | — | done | COMMIT |
 | T18 | Let the session cookie outlive the session so the expired note can appear | ui | Pavlo | S | — | done | COMMIT |
-| T19 | Retry a failed session warm-up and never let it hold up startup | infra | Pavlo | S | — | todo | — |
+| T19 | Retry a failed session warm-up and never let it hold up startup | infra | Pavlo | S | — | done | COMMIT |
 | T20 | Keep a sign-in whose cleanup fails and show unavailable when the session cannot be stored | app | Pavlo | S | T16 | todo | — |
 | T21 | Reword AC-01: an unknown Admin address leads to the Admin not-found page | docs | Pavlo | S | — | todo | — |
 | T22 | Render the localized public not-found page for /ru/admin and any unknown public address | ui | Pavlo | S | — | todo | — |

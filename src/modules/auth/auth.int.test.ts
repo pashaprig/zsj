@@ -71,7 +71,10 @@ describe('auth module wired to real infra (AC-03, AC-10, AC-11)', () => {
 
     const second = await boot(after.env);
     expect(second.auth.checkSession(old)).toEqual({ kind: 'none' });
-    expect(await second.auth.signIn({ password: OLD_PASSWORD, rawAddress: ADDR })).toEqual({ kind: 'wrong', pauseStarted: false });
+    expect(await second.auth.signIn({ password: OLD_PASSWORD, rawAddress: ADDR })).toEqual({
+      kind: 'wrong',
+      pauseStarted: false,
+    });
     expect((await second.auth.signIn({ password: NEW_PASSWORD, rawAddress: ADDR })).kind).toBe('ok');
   });
 
@@ -131,13 +134,62 @@ describe('auth module wired to real infra (AC-03, AC-10, AC-11)', () => {
     expect(times[Math.ceil(0.95 * times.length) - 1]).toBeLessThanOrEqual(20);
   });
 
-  it('survives a failing warm-up: logged, never thrown, empty cache', async () => {
+  it('survives a failing warm-up: logged, never thrown, empty cache, a retry scheduled', async () => {
     const { env } = await testAuthConfig({ password: OLD_PASSWORD });
     const log = fakeAuthLog();
-    const broken = { select: () => { throw new Error('db down'); } } as unknown as typeof t.db;
-    const auth = createAuth({ env, db: broken, clock: fakeClock(), log, attemptMap: new Map(), sessionCache: new Map() });
+    const broken = {
+      select: () => {
+        throw new Error('db down');
+      },
+    } as unknown as typeof t.db;
+    const retries: Array<() => Promise<void>> = [];
+    const auth = createAuth({
+      env,
+      db: broken,
+      clock: fakeClock(),
+      log,
+      attemptMap: new Map(),
+      sessionCache: new Map(),
+      scheduleRetry: (retry) => void retries.push(retry),
+    });
     await expect(auth.warm()).resolves.toBeUndefined();
     expect(log.names()).toContain('auth.warm_up.failed');
     expect(JSON.stringify(log.events)).not.toContain(env.SESSION_SECRET!);
+    expect(retries).toHaveLength(1);
+  });
+
+  it('retries a failed warm-up until it succeeds; a session opened before the restart is then valid (AC-08, review F6)', async () => {
+    const { env } = await testAuthConfig({ password: OLD_PASSWORD });
+    const { auth: before } = await boot(env);
+    const cookie = cookieOf(await before.signIn({ password: OLD_PASSWORD, rawAddress: ADDR }));
+
+    let down = true;
+    const flaky = new Proxy(t.db, {
+      get: (target, prop, receiver) =>
+        prop === 'select' && down
+          ? () => {
+              throw new Error('db down');
+            }
+          : Reflect.get(target, prop, receiver),
+    });
+    const retries: Array<() => Promise<void>> = [];
+    const auth = createAuth({
+      env,
+      db: flaky,
+      clock: fakeClock(),
+      log: fakeAuthLog(),
+      attemptMap: new Map(),
+      sessionCache: new Map(),
+      scheduleRetry: (retry) => void retries.push(retry),
+    });
+    await auth.warm();
+    expect(auth.checkSession(cookie)).toEqual({ kind: 'none' });
+
+    await retries.shift()!(); // still down → another retry is scheduled
+    expect(retries).toHaveLength(1);
+    down = false;
+    await retries.shift()!();
+    expect(auth.checkSession(cookie).kind).toBe('valid');
+    expect(retries).toHaveLength(0);
   });
 });

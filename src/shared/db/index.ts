@@ -7,7 +7,10 @@ export type Db = NodePgDatabase<typeof schema>;
 
 /** Create a Drizzle client over node-postgres. Only src/modules/*\/infra should use it. */
 export function createDb(databaseUrl: string): Db {
-  return drizzle(new Pool({ connectionString: databaseUrl, max: 5 }), { schema });
+  // A few seconds, not the OS TCP timeout: a silent database host fails fast (admin-login review F7).
+  return drizzle(new Pool({ connectionString: databaseUrl, max: 5, connectionTimeoutMillis: 5_000 }), {
+    schema,
+  });
 }
 
 let db: Db | undefined;

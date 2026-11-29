@@ -20,13 +20,22 @@ export type AuthOptions = {
   /** Defaults to the per-process map / cache on globalThis. */
   attemptMap?: Map<string, AttemptState>;
   sessionCache?: Map<string, StoredSession>;
+  /** Runs a retry of a failed warm-up later; defaults to WARM_UP_RETRY_MS on an unref'd timer. */
+  scheduleRetry?: (retry: () => Promise<void>) => void;
 };
+
+/** How long a failed session warm-up waits before it tries again (review 2026-11-28 F6). */
+export const WARM_UP_RETRY_MS = 5_000;
+
+const retryLater = (retry: () => Promise<void>) =>
+  void setTimeout(() => void retry(), WARM_UP_RETRY_MS).unref();
 
 const systemClock: Clock = { now: () => new Date() };
 
 /** One JSON line per event on stdout — no password, token, cookie value, secret or stored value. */
 const stdoutLog: AuthLog = {
-  event: (name, fields = {}) => console.log(JSON.stringify({ ts: new Date().toISOString(), event: name, ...fields })),
+  event: (name, fields = {}) =>
+    console.log(JSON.stringify({ ts: new Date().toISOString(), event: name, ...fields })),
 };
 
 /** The auth use cases bound to their infra. The configuration is read once, here — a «process». */
@@ -39,6 +48,17 @@ export function createAuth(opts: AuthOptions) {
   const hasher = opts.hasher ?? createScryptHasher();
   const attempts = createMemoryAttemptStore(clock, opts.attemptMap);
 
+  const scheduleRetry = opts.scheduleRetry ?? retryLater;
+  async function warm(): Promise<void> {
+    if (config.status !== 'available') return;
+    try {
+      await warmSessionCache(repo, config.keyring.passwordFingerprint, clock.now(), opts.sessionCache);
+    } catch (err) {
+      log.event('auth.warm_up.failed', { error: err instanceof Error ? err.name : 'unknown' });
+      scheduleRetry(warm);
+    }
+  }
+
   return {
     status: (): 'available' | 'unavailable' => config.status,
     signIn: (input: SignInInput): Promise<SignInResult> =>
@@ -46,15 +66,12 @@ export function createAuth(opts: AuthOptions) {
     checkSession: (cookieValue: string | undefined): SessionCheck =>
       checkSession(cookieValue, { config, sessions, clock, log }),
     signOut: (cookieValue: string | undefined): Promise<void> => signOut(cookieValue, { config, sessions }),
-    /** Startup warm-up (sad.md §6 flow 5); a failure is logged, never thrown — the public site must boot. */
-    async warm(): Promise<void> {
-      if (config.status !== 'available') return;
-      try {
-        await warmSessionCache(repo, config.keyring.passwordFingerprint, clock.now(), opts.sessionCache);
-      } catch (err) {
-        log.event('auth.warm_up.failed', { error: err instanceof Error ? err.name : 'unknown' });
-      }
-    },
+    /**
+     * Startup warm-up (sad.md §6 flow 5); a failure is logged, never thrown — the public site must boot —
+     * and retried every few seconds until it succeeds, so one failed start does not sign every Admin out
+     * until the next restart (review 2026-11-28 F6).
+     */
+    warm,
   };
 }
 

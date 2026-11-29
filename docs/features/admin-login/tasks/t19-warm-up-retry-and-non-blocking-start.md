@@ -7,8 +7,8 @@ acs: ["AC-03","AC-08"]
 files_hint: ["src/modules/auth/infra/compose.ts","src/modules/auth/auth.int.test.ts","src/instrumentation-node.ts","src/shared/db/index.ts"]
 owner: "Pavlo"
 estimate: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 <!-- Follow-up task from review 2026-11-28. The finding text in the review record is the brief; the source wins. -->

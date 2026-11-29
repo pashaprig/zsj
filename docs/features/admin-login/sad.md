@@ -317,7 +317,7 @@ sequenceDiagram
 
 ### Critical flow 5: restart with a new stored password value
 
-Startup reads the configuration and warms the session cache — the only place the session check touches the data-store (AC-03, AC-11).
+Startup reads the configuration and warms the session cache — the only place the session check touches the data-store (AC-03, AC-11). The warm-up runs in the background, so the site serves requests without waiting for it, and a failed warm-up is logged and retried every 5 s until it succeeds; until then sessions are refused as signed out (review 2026-11-28 F6, F7).
 
 ```mermaid
 sequenceDiagram
