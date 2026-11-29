@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Button } from '@/components/ui/button';
 import { ADMIN_STRINGS } from './_lib/strings';
 import { requireAdminPage } from './_lib/guard';
 
@@ -11,9 +12,9 @@ export default async function AdminHomePage() {
       <nav>
         <ul className="flex flex-col gap-2">
           <li>
-            <Link href="/admin/issues" className="underline underline-offset-4">
-              {ADMIN_STRINGS.start.issues}
-            </Link>
+            <Button asChild variant="link" className="px-0">
+              <Link href="/admin/issues">{ADMIN_STRINGS.start.issues}</Link>
+            </Button>
           </li>
         </ul>
       </nav>

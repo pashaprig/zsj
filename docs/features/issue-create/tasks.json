@@ -622,7 +622,7 @@
         "src/app/admin/admin-shell.test.tsx"
       ],
       "file": "docs/features/issue-create/tasks/t29-start-page-link-button.md",
-      "status": "todo"
+      "status": "done"
     }
   ]
 }

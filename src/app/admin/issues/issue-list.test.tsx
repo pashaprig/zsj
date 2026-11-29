@@ -19,6 +19,7 @@ vi.mock('../_lib/guard', () => ({
 }));
 vi.mock('@/modules/issues/server', () => ({ listIssues: state.listIssues }));
 
+import { buttonVariants } from '@/components/ui/button';
 import AdminHomePage from '../page';
 import IssuesPage from './page';
 import { listAddress } from './_lib/list-address';
@@ -164,5 +165,13 @@ describe('SCR-07 Admin start page', () => {
     const html = renderToStaticMarkup(await AdminHomePage());
     expect(html).toContain('href="/admin/issues"');
     expect(html).toContain('Номери');
+  });
+
+  it('draws the link with the Button link primitive, like every other Admin link (screens.md SCR-07)', async () => {
+    const html = renderToStaticMarkup(await AdminHomePage());
+    const link = html.match(/<a[^>]*href="\/admin\/issues"[^>]*>/)?.[0] ?? '';
+    expect(link).toContain(buttonVariants({ variant: 'link', className: 'px-0' }).split(' ').at(-1));
+    for (const cls of buttonVariants({ variant: 'link' }).split(' ').filter((c) => c.startsWith('text-primary')))
+      expect(link).toContain(cls);
   });
 });
