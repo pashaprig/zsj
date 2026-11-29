@@ -1,4 +1,6 @@
+import { drizzle } from 'drizzle-orm/pglite';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import * as schema from '@/shared/db/schema';
 import { ConflictError, NotFoundError } from '@/shared/errors';
 import { newId } from '@/shared/ids';
 import { createTestDb } from '../../../../tests/helpers/db';
@@ -167,6 +169,27 @@ describe('Drizzle IssueStore (AC-04, AC-06, AC-09, AC-10, AC-10b)', () => {
         }),
       ).rejects.toBeInstanceOf(NotFoundError);
       expect(ran).toBe(false);
+    });
+
+    // PGlite has one connection, so the tests above cannot show two transactions waiting on each other;
+    // this pins the row locks themselves — remove a FOR UPDATE and it fails (ADR-0006).
+    it('locks the Issue row and then the variant row FOR UPDATE on delete, and the variant row on publish', async () => {
+      const queries: string[] = [];
+      const logged = createIssueStore(
+        drizzle(t.client, { schema, logger: { logQuery: (q) => queries.push(q.toLowerCase()) } }),
+      );
+      const locks = () => queries.filter((q) => / for update$/.test(q.trim()));
+
+      const s = await seedIssue(t.db, { year: 2019, numbers: [4], variants: [{ language: 'uk' }, { language: 'ru' }] });
+      await logged.withLockedVariant(s.variantIds.uk!, async () => undefined);
+      expect(locks()).toHaveLength(1);
+      expect(locks()[0]).toMatch(/from "issue_variant"/);
+
+      queries.length = 0;
+      await logged.deleteVariant(s.variantIds.ru!);
+      expect(locks()).toHaveLength(2);
+      expect(locks()[0]).toMatch(/from "issue"/);
+      expect(locks()[1]).toMatch(/from "issue_variant"/);
     });
 
     it('rolls back what the callback wrote when it throws', async () => {
