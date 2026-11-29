@@ -127,7 +127,7 @@
         "src/modules/issues/infra/issue-store.int.test.ts"
       ],
       "file": "docs/features/issue-create/tasks/t6-issue-store-repository.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T7",
