@@ -448,7 +448,7 @@
         "tests/helpers/seed-issues.ts"
       ],
       "file": "docs/features/issue-create/tasks/t20-issue-create-feature-tests.md",
-      "status": "todo"
+      "status": "done"
     }
   ]
 }
