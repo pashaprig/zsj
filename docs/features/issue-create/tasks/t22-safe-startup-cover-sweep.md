@@ -7,8 +7,8 @@ acs: []
 files_hint: ["src/modules/issues/infra/disk-cover-store.ts", "src/modules/issues/infra/disk-cover-store.int.test.ts", "src/modules/issues/infra/compose.ts", "src/modules/issues/issues-admin.int.test.ts"]
 owner: "Pavlo"
 estimate: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 <!-- Follow-up task from review 2026-11-29. The finding text in the review record is the brief; the source wins. -->

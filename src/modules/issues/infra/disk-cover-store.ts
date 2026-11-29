@@ -1,7 +1,8 @@
 /**
  * Cover copies on the VPS disk (ADR-0002): `COVERS_DIR/<variant id>/<version>-<size>.webp`.
  * New files are written as `.tmp` and renamed; files are never overwritten in place; the database's
- * cover_version decides which pair is live, and the startup sweep removes everything else.
+ * cover_version decides which pair is live, and the startup sweep removes every other file in the variant-id
+ * folders — never a root entry that is not a variant id, and nothing at all when no Cover is live.
  */
 import { mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 // 'path', not 'node:path': Turbopack (Next 16.4) panics on 'node:path' in the instrumentation graph.
@@ -59,6 +60,9 @@ export function createDiskCoverStore(root: string): CoverStore {
     },
 
     async sweep(live: readonly CoverRef[]) {
+      // Nothing live while Cover folders exist means an empty or wrong database, not a site without
+      // Covers: removing everything would lose the whole archive (spec §6 Cover durability).
+      if (live.length === 0) return 0;
       const keep = new Map<string, Set<string>>();
       for (const { variantId, version } of live) {
         const names = keep.get(variantId) ?? new Set<string>();
@@ -75,6 +79,8 @@ export function createDiskCoverStore(root: string): CoverStore {
         throw err;
       }
       for (const entry of entries) {
+        // Only variant-id folders are ours; anything else under the root is left alone.
+        if (!isUuid(entry.name)) continue;
         const full = path.join(root, entry.name);
         const names = entry.isDirectory() ? keep.get(entry.name) : undefined;
         if (!names) {

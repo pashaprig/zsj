@@ -65,7 +65,7 @@ describe('disk CoverStore over COVERS_DIR (ADR-0002, AC-08, AC-09)', () => {
     await expect(store.write(newId(), bad, copies(1))).rejects.toThrow();
   });
 
-  it('sweeps unreferenced versions, variants, temporary and stray files, keeping only the live ones', async () => {
+  it('sweeps unreferenced versions, variants and temporary files, keeping only the live ones', async () => {
     const [live, stale, gone] = [newId(), newId(), newId()];
     const [liveVer, staleVer] = [newId(), newId()];
     await store.write(live, liveVer, copies(1));
@@ -76,14 +76,27 @@ describe('disk CoverStore over COVERS_DIR (ADR-0002, AC-08, AC-09)', () => {
     await mkdir(path.join(root, stale));
 
     const removed = await store.sweep([{ variantId: live, version: liveVer }]);
-    expect(await listing()).toEqual([`${live}/${liveVer}-full.webp`, `${live}/${liveVer}-thumb.webp`]);
-    expect(removed).toBeGreaterThanOrEqual(5);
-    expect(await readdir(root)).toEqual([live]);
+    expect(await listing()).toEqual([`${live}/${liveVer}-full.webp`, `${live}/${liveVer}-thumb.webp`, 'stray.txt']);
+    expect(removed).toBeGreaterThanOrEqual(4);
+    expect((await readdir(root)).sort()).toEqual([live, 'stray.txt'].sort());
   });
 
-  it('sweeps everything when nothing is live', async () => {
-    await store.write(newId(), newId(), copies(1));
-    await store.sweep([]);
-    expect(await readdir(root)).toEqual([]);
+  it('never removes a root entry whose name is not a variant id (a mis-set COVERS_DIR)', async () => {
+    const live = newId();
+    await store.write(live, newId(), copies(1));
+    await mkdir(path.join(root, 'lost+found'));
+    await writeFile(path.join(root, 'lost+found', 'keep.bin'), 'x');
+    await writeFile(path.join(root, 'notes.txt'), 'x');
+    await store.sweep([{ variantId: live, version: newId() }]);
+    expect((await readdir(root)).sort()).toEqual([live, 'lost+found', 'notes.txt'].sort());
+    expect(await readdir(path.join(root, 'lost+found'))).toEqual(['keep.bin']);
+  });
+
+  it('removes nothing when nothing is live but Cover folders exist (an empty or wrong database)', async () => {
+    const [a, b] = [newId(), newId()];
+    await store.write(a, newId(), copies(1));
+    await store.write(b, newId(), copies(2));
+    expect(await store.sweep([])).toBe(0);
+    expect((await readdir(root)).sort()).toEqual([a, b].sort());
   });
 });

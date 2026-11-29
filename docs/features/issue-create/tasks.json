@@ -482,7 +482,7 @@
         "src/modules/issues/issues-admin.int.test.ts"
       ],
       "file": "docs/features/issue-create/tasks/t22-safe-startup-cover-sweep.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T23",

@@ -123,9 +123,14 @@ export function createIssuesAdmin(opts: IssuesAdminOptions) {
     withLockedVariant: <T>(variantId: string, fn: (variant: StoredVariant, tx: IssueTx) => Promise<T>) =>
       store.withLockedVariant(variantId, fn),
 
-    /** Startup sweep: removes every Cover file the database does not refer to (ADR-0002). */
+    /** Startup sweep: removes every Cover file the database does not refer to (ADR-0002) — skipped when none is live. */
     async sweepCovers(): Promise<number> {
-      const removed = await coverStore.sweep(await reader.liveCovers());
+      const live = await reader.liveCovers();
+      if (live.length === 0) {
+        log.event('issues.cover.sweep.skipped', { reason: 'no_live_covers' });
+        return 0;
+      }
+      const removed = await coverStore.sweep(live);
       log.event('issues.cover.sweep', { removed });
       return removed;
     },

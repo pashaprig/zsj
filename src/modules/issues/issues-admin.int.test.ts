@@ -1,4 +1,4 @@
-import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import sharp from 'sharp';
@@ -100,14 +100,30 @@ describe('issues Admin API composed over real infra', () => {
     );
   });
 
-  it('the startup sweep removes an orphan file and keeps the live Covers', async () => {
+  it('the startup sweep removes an orphan variant folder and keeps the live Covers', async () => {
     const orphan = newId();
-    await writeFile(path.join(coversDir, `${orphan}.tmp`), 'x');
+    await mkdir(path.join(coversDir, orphan));
+    await writeFile(path.join(coversDir, orphan, `${newId()}-full.webp`), 'x');
     expect(await admin.sweepCovers()).toBe(1);
     const left = await readdir(coversDir);
-    expect(left).not.toContain(`${orphan}.tmp`);
+    expect(left).not.toContain(orphan);
     expect(left.length).toBeGreaterThan(0);
     expect(events.at(-1)).toEqual({ name: 'issues.cover.sweep', fields: { removed: 1 } });
+  });
+
+  it('the startup sweep against a database with no variants removes nothing and says so', async () => {
+    const empty = await createTestDb();
+    const seen: string[] = [];
+    try {
+      const other = createIssuesAdmin({ db: empty.db, coversDir, log: { event: (name) => seen.push(name) } });
+      const before = (await readdir(coversDir)).sort();
+      expect(before.length).toBeGreaterThan(0);
+      expect(await other.sweepCovers()).toBe(0);
+      expect((await readdir(coversDir)).sort()).toEqual(before);
+      expect(seen).toEqual(['issues.cover.sweep.skipped']);
+    } finally {
+      await empty.close();
+    }
   });
 
   it('exports the Admin use cases, the publish lock helper and the sweep from the public API', () => {
