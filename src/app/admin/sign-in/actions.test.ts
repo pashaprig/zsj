@@ -43,6 +43,14 @@ beforeEach(() => {
 });
 
 describe('signInAction', () => {
+  it('shows «unavailable» instead of crashing when sign-in throws (a database error, review F8)', async () => {
+    state.signIn.mockRejectedValue(new Error('db down'));
+    expect(await signInAction(INITIAL_SIGN_IN_STATE, form('correct horse battery'))).toEqual({
+      kind: 'unavailable',
+    });
+    expect(state.setCookie).not.toHaveBeenCalled();
+  });
+
   it('sets the zsj_admin cookie and redirects to the safe target on success (AC-01)', async () => {
     const expiresAt = new Date('2026-12-05T12:00:00Z');
     state.signIn.mockResolvedValue({

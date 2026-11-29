@@ -226,7 +226,7 @@
       "dod": "A failing deleteExpired after a successful insert is logged and the sign-in still succeeds; an insert failure surfaces as the existing unavailable form state, not a crash. Tests for both paths.",
       "files_hint": ["src/modules/auth/application/sign-in.ts", "src/modules/auth/application/sign-in.test.ts", "src/app/admin/sign-in/actions.ts", "src/app/admin/sign-in/actions.test.ts"],
       "file": "docs/features/admin-login/tasks/t20-sign-in-db-failures-handled.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T21",

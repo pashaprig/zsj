@@ -202,3 +202,25 @@ describe('signIn — concurrent attempts from one address (AC-07, review 2026-11
     expect(deps.attempts.get(ADDR)?.wrongAt).toHaveLength(3);
   });
 });
+
+describe('signIn — database failures (AC-01, AC-03, review 2026-11-28 F8)', () => {
+  it('keeps the sign-in when the housekeeping delete of expired sessions fails, and logs it', async () => {
+    const { deps, attempt } = setup();
+    deps.sessions.deleteExpired = async () => {
+      throw new Error('db hiccup');
+    };
+    const result = await attempt(PASSWORD);
+    expect(result).toMatchObject({ kind: 'ok' });
+    expect(deps.sessions.rows.size).toBe(1);
+    expect(deps.log.names()).toContain('auth.session_cleanup.failed');
+  });
+
+  it('answers «unavailable» when the session cannot be stored, and logs it', async () => {
+    const { deps, attempt } = setup();
+    deps.sessions.insert = async () => {
+      throw new Error('db down');
+    };
+    expect(await attempt(PASSWORD)).toEqual({ kind: 'unavailable' });
+    expect(deps.log.names()).toContain('auth.session_store.failed');
+  });
+});

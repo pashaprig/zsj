@@ -89,14 +89,25 @@ async function decide(input: SignInInput, deps: SignInDeps): Promise<SignInResul
 
   const token = config.keyring.newToken();
   const expiresAt = sessionExpiry(now);
-  await sessions.insert({
-    id: newId(),
-    tokenHmac: config.keyring.hmac(token),
-    passwordFingerprint: config.keyring.passwordFingerprint,
-    signedInAt: now,
-    expiresAt,
-  });
-  await sessions.deleteExpired(now);
+  try {
+    await sessions.insert({
+      id: newId(),
+      tokenHmac: config.keyring.hmac(token),
+      passwordFingerprint: config.keyring.passwordFingerprint,
+      signedInAt: now,
+      expiresAt,
+    });
+  } catch (err) {
+    // The session could not be stored: nothing was opened, so the form says «unavailable» (review F8).
+    log.event('auth.session_store.failed', { error: err instanceof Error ? err.name : 'unknown' });
+    return { kind: 'unavailable' };
+  }
+  try {
+    await sessions.deleteExpired(now);
+  } catch (err) {
+    // Housekeeping only: the new session is stored, so the sign-in stands.
+    log.event('auth.session_cleanup.failed', { error: err instanceof Error ? err.name : 'unknown' });
+  }
   attempts.clear(key);
   return {
     kind: 'ok',

@@ -15,11 +15,20 @@ export async function signInAction(_previous: SignInFormState, formData: FormDat
   if (!(await requireSameOrigin())) return INITIAL_SIGN_IN_STATE;
   const password = formData.get('password');
   const next = formData.get('next');
-  const result = await signIn({
-    password: typeof password === 'string' ? password : '',
-    rawAddress: (await headers()).get('x-real-ip') ?? undefined,
-    next: typeof next === 'string' ? next : undefined,
-  });
+  let result: Awaited<ReturnType<typeof signIn>>;
+  try {
+    result = await signIn({
+      password: typeof password === 'string' ? password : '',
+      rawAddress: (await headers()).get('x-real-ip') ?? undefined,
+      next: typeof next === 'string' ? next : undefined,
+    });
+  } catch (err) {
+    // A database error has no other handled path: the form says «unavailable», not a crash (review F8).
+    console.error(
+      JSON.stringify({ event: 'auth.sign_in.failed', error: err instanceof Error ? err.name : 'unknown' }),
+    );
+    return { kind: 'unavailable' };
+  }
 
   switch (result.kind) {
     case 'ok':

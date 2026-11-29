@@ -45,7 +45,9 @@ export type AuthEvent =
   | 'auth.config.unavailable'
   | 'auth.client_address.missing'
   | 'auth.session_check.timing'
-  | 'auth.warm_up.failed';
+  | 'auth.warm_up.failed'
+  | 'auth.session_store.failed'
+  | 'auth.session_cleanup.failed';
 
 /** Structured log lines — never the password, token, cookie value, secret or stored value. */
 export interface AuthLog {
