@@ -37,7 +37,12 @@
 | T27 | Forget the server's picture reason on a new choice, focus the error summary and tie the picker buttons to their label | ui | Pavlo | M | T26 | done | COMMIT |
 | T28 | Disable «Скасувати» while deleting and refuse a delete whose last-variant warning no longer matches | ui | Pavlo | M | T24, T27 | done | COMMIT |
 | T29 | Render the «Номери» link on the Admin start page with the Button link primitive | ui | Pavlo | S | — | done | COMMIT |
+| T30 | Keep server-owned hidden fields on refill, and document and test the changed-meanwhile delete state | ui | Pavlo | M | — | todo | — |
+| T31 | Make the structural guard test see every export form of an Admin entry point | tests | Pavlo | M | — | todo | — |
+| T32 | Announce a picture-only refusal on the Add variant and Replace Cover forms and give focus a target | ui | Pavlo | S | — | todo | — |
+| T33 | Pin AdminForm's refill wiring with a structural test | tests | Pavlo | S | T30 | todo | — |
+| T34 | Bring creating an Issue with a ~10 MB Cover under the 5 s target | infra | Pavlo | M | — | todo | — |
 
-**Total:** 29 tasks, ~23 person-days (S ≈ ½ day, M ≈ 1 day). T21–T29 are follow-ups from review 2026-11-29.
+**Total:** 34 tasks, ~27 person-days (S ≈ ½ day, M ≈ 1 day). T21–T29 are follow-ups from review 2026-11-29; T30–T34 from its round 2 ([review-2026-11-29-r2.md](../_review/review-2026-11-29-r2.md)).
 
 **Partially satisfied (review 2026-11-29, F7):** AC-01 «go straight to uploading the articles» and AC-07 «replace the articles» — the VariantCell article actions render disabled until article-search builds SCR-06; tracked in [spec.md](../spec.md) §8.
