@@ -657,7 +657,7 @@
         "tests/admin-guard.test.ts"
       ],
       "file": "docs/features/issue-create/tasks/t31-guard-test-sees-every-export.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T32",
