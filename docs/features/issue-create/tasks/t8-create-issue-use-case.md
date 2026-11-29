@@ -9,8 +9,8 @@ files_hint: ["src/modules/issues/application/create-issue.ts", "src/modules/issu
 owner: "Pavlo"
 estimate: "M"
 context_budget: "M"     # measured: 53 inlined lines
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 <!-- Self-contained task: work from what is inlined here. Every quote carries its source; the source wins.

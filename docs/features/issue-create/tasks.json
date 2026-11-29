@@ -168,7 +168,7 @@
         "src/modules/issues/application/create-issue.test.ts"
       ],
       "file": "docs/features/issue-create/tasks/t8-create-issue-use-case.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T9",
