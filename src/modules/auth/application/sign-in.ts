@@ -1,6 +1,12 @@
 import { newId } from '@/shared/ids';
 import { UNKNOWN_ADDRESS_KEY, addressKey } from '../domain/address-key';
-import { pauseStatus, recordWrongAttempt } from '../domain/pause';
+import {
+  ATTEMPT_WINDOW_MS,
+  MAX_WRONG_ATTEMPTS,
+  PAUSE_MS,
+  pauseStatus,
+  recordWrongAttempt,
+} from '../domain/pause';
 import { safeReturnTarget } from '../domain/return-target';
 import { formatSessionCookieValue, sessionExpiry } from '../domain/session';
 import type { AttemptStore, AuthConfigStatus, AuthLog, Clock, PasswordHasher, SessionStore } from './ports';
@@ -48,14 +54,35 @@ async function decide(input: SignInInput, deps: SignInDeps): Promise<SignInResul
     return { kind: 'paused', minutesLeft: pause.minutesLeft };
   }
 
-  const correct = await hasher.verify(input.password.normalize('NFC'), config.storedPasswordValue);
+  // Reserve the attempt before the first await, so parallel attempts cannot all pass the check
+  // against the same old count (review 2026-11-28 F1): recent wrong + in flight never exceeds 5.
+  const inFlight = inFlightFor(attempts);
+  const running = inFlight.get(key) ?? 0;
+  const nowMs = clock.now().getTime();
+  const recentWrong = state.wrongAt.filter((t) => nowMs - t < ATTEMPT_WINDOW_MS).length;
+  if (recentWrong + running >= MAX_WRONG_ATTEMPTS) {
+    log.event('auth.sign_in.refused', { addressKey: key, reason: 'paused' });
+    return { kind: 'paused', minutesLeft: Math.ceil(PAUSE_MS / 60_000) };
+  }
+  inFlight.set(key, running + 1);
+  let correct: boolean;
+  try {
+    correct = await hasher.verify(input.password.normalize('NFC'), config.storedPasswordValue);
+  } finally {
+    const left = (inFlight.get(key) ?? 1) - 1;
+    if (left > 0) inFlight.set(key, left);
+    else inFlight.delete(key);
+  }
   const now = clock.now();
   if (!correct) {
-    const recorded = recordWrongAttempt(state, now.getTime());
+    const recorded = recordWrongAttempt(attempts.get(key) ?? { wrongAt: [] }, now.getTime());
     attempts.set(key, recorded.state);
     log.event('auth.sign_in.refused', { addressKey: key, reason: 'wrong' });
     if (recorded.pauseStartedUntil !== undefined) {
-      log.event('auth.pause.started', { addressKey: key, until: new Date(recorded.pauseStartedUntil).toISOString() });
+      log.event('auth.pause.started', {
+        addressKey: key,
+        until: new Date(recorded.pauseStartedUntil).toISOString(),
+      });
     }
     return { kind: 'wrong', pauseStarted: recorded.pauseStartedUntil !== undefined };
   }
@@ -71,5 +98,18 @@ async function decide(input: SignInInput, deps: SignInDeps): Promise<SignInResul
   });
   await sessions.deleteExpired(now);
   attempts.clear(key);
-  return { kind: 'ok', cookieValue: formatSessionCookieValue(token, now), expiresAt, returnTo: safeReturnTarget(input.next) };
+  return {
+    kind: 'ok',
+    cookieValue: formatSessionCookieValue(token, now),
+    expiresAt,
+    returnTo: safeReturnTarget(input.next),
+  };
+}
+
+/** Attempts per address key whose password check is still running — one map per attempt store (per process). */
+const inFlightByStore = new WeakMap<AttemptStore, Map<string, number>>();
+function inFlightFor(attempts: AttemptStore): Map<string, number> {
+  let m = inFlightByStore.get(attempts);
+  if (!m) inFlightByStore.set(attempts, (m = new Map()));
+  return m;
 }

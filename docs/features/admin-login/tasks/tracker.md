@@ -23,7 +23,7 @@
 | T13 | Build the Admin shell: AdminSessionBar with «Вийти», start page SCR-02 and Admin not-found SCR-04 | ui | Pavlo | M | T11, T12 | done | COMMIT |
 | T14 | Build AdminForm: keep an expired form's fields in the tab and refill them after sign-in | ui | Pavlo | M | T11, T12 | done | COMMIT |
 | T15 | Test that the public site never leads to the Admin area and survives a sign-in flood | tests | Pavlo | M | T12 | done | COMMIT |
-| T16 | Keep the 5-per-15-min pause under concurrent wrong attempts | app | Pavlo | S | — | todo | — |
+| T16 | Keep the 5-per-15-min pause under concurrent wrong attempts | app | Pavlo | S | — | done | COMMIT |
 | T17 | Refuse a stored password value with unusable or weak scrypt parameters | domain | Pavlo | S | — | todo | — |
 | T18 | Let the session cookie outlive the session so the expired note can appear | ui | Pavlo | S | — | todo | — |
 | T19 | Retry a failed session warm-up and never let it hold up startup | infra | Pavlo | S | — | todo | — |

@@ -6,15 +6,9 @@
       "title": "Add the password policy and the stored password value format to auth/domain",
       "layer": "domain",
       "deps": [],
-      "acs": [
-        "AC-03",
-        "AC-12"
-      ],
+      "acs": ["AC-03", "AC-12"],
       "dod": "Unit tests for the 12–128 code-point policy (Cyrillic, NFC, astral chars, spaces) and for the stored-value round-trip and every malformed form pass; auth/domain has no I/O.",
-      "files_hint": [
-        "src/modules/auth/domain/password.ts",
-        "src/modules/auth/domain/stored-password-value.ts"
-      ],
+      "files_hint": ["src/modules/auth/domain/password.ts", "src/modules/auth/domain/stored-password-value.ts"],
       "file": "docs/features/admin-login/tasks/password-domain.md",
       "status": "done"
     },
@@ -23,14 +17,9 @@
       "title": "Add the address key and the rolling-window pause rules to auth/domain",
       "layer": "domain",
       "deps": [],
-      "acs": [
-        "AC-07"
-      ],
+      "acs": ["AC-07"],
       "dod": "Unit tests for every AC-07 counting rule and for IPv4 / IPv6 /64 / IPv4-mapped / unknown address keys pass with time passed as a parameter.",
-      "files_hint": [
-        "src/modules/auth/domain/address-key.ts",
-        "src/modules/auth/domain/pause.ts"
-      ],
+      "files_hint": ["src/modules/auth/domain/address-key.ts", "src/modules/auth/domain/pause.ts"],
       "file": "docs/features/admin-login/tasks/sign-in-pause-domain.md",
       "status": "done"
     },
@@ -39,17 +28,9 @@
       "title": "Add session validity, the cookie value format and the return-target rule to auth/domain",
       "layer": "domain",
       "deps": [],
-      "acs": [
-        "AC-01",
-        "AC-04",
-        "AC-08",
-        "AC-09"
-      ],
+      "acs": ["AC-01", "AC-04", "AC-08", "AC-09"],
       "dod": "Unit tests for the absolute 7-day validity, fingerprint mismatch, cookie value round-trip and every unsafe return target falling back to /admin pass.",
-      "files_hint": [
-        "src/modules/auth/domain/session.ts",
-        "src/modules/auth/domain/return-target.ts"
-      ],
+      "files_hint": ["src/modules/auth/domain/session.ts", "src/modules/auth/domain/return-target.ts"],
       "file": "docs/features/admin-login/tasks/session-rules-domain.md",
       "status": "done"
     },
@@ -58,18 +39,9 @@
       "title": "Declare the admin_session table and promote its staged migration pair",
       "layer": "migration",
       "deps": [],
-      "acs": [
-        "AC-10",
-        "AC-11"
-      ],
+      "acs": ["AC-10", "AC-11"],
       "dod": "The staged migration is promoted to drizzle/, applies on createTestDb() and reverts cleanly with npm run db:down; a duplicate token_hmac insert fails on the unique index.",
-      "files_hint": [
-        "docs/features/admin-login/migrations/01_create_admin_session.up.sql",
-        "docs/features/admin-login/migrations/01_create_admin_session.down.sql",
-        "src/modules/auth/infra/schema.ts",
-        "src/shared/db/schema.ts",
-        "drizzle/"
-      ],
+      "files_hint": ["docs/features/admin-login/migrations/01_create_admin_session.up.sql", "docs/features/admin-login/migrations/01_create_admin_session.down.sql", "src/modules/auth/infra/schema.ts", "src/shared/db/schema.ts", "drizzle/"],
       "file": "docs/features/admin-login/tasks/admin-session-migration.md",
       "status": "done"
     },
@@ -77,25 +49,10 @@
       "id": "T5",
       "title": "Add the auth ports and the signIn and produceStoredPasswordValue use cases",
       "layer": "app",
-      "deps": [
-        "T1",
-        "T2",
-        "T3"
-      ],
-      "acs": [
-        "AC-01",
-        "AC-02",
-        "AC-03",
-        "AC-07",
-        "AC-12"
-      ],
+      "deps": ["T1", "T2", "T3"],
+      "acs": ["AC-01", "AC-02", "AC-03", "AC-07", "AC-12"],
       "dod": "Unit tests on in-memory fakes cover every sign-in flow branch (unavailable, empty, paused, wrong, 5th wrong, ok) and both AC-12 refusals, asserting the password is never verified when unavailable, empty or paused.",
-      "files_hint": [
-        "src/modules/auth/application/ports.ts",
-        "src/modules/auth/application/sign-in.ts",
-        "src/modules/auth/application/produce-stored-password-value.ts",
-        "src/modules/auth/application/fakes.test-helpers.ts"
-      ],
+      "files_hint": ["src/modules/auth/application/ports.ts", "src/modules/auth/application/sign-in.ts", "src/modules/auth/application/produce-stored-password-value.ts", "src/modules/auth/application/fakes.test-helpers.ts"],
       "file": "docs/features/admin-login/tasks/sign-in-use-case.md",
       "status": "done"
     },
@@ -103,22 +60,10 @@
       "id": "T6",
       "title": "Add the checkSession and signOut use cases",
       "layer": "app",
-      "deps": [
-        "T3",
-        "T5"
-      ],
-      "acs": [
-        "AC-03",
-        "AC-08",
-        "AC-09",
-        "AC-10",
-        "AC-11"
-      ],
+      "deps": ["T3", "T5"],
+      "acs": ["AC-03", "AC-08", "AC-09", "AC-10", "AC-11"],
       "dod": "Unit tests pass for valid, expired, signed-out, copied-after-sign-out, old-fingerprint and unavailable cases, and checkSession reads only the cache-backed findByTokenHmac.",
-      "files_hint": [
-        "src/modules/auth/application/check-session.ts",
-        "src/modules/auth/application/sign-out.ts"
-      ],
+      "files_hint": ["src/modules/auth/application/check-session.ts", "src/modules/auth/application/sign-out.ts"],
       "file": "docs/features/admin-login/tasks/session-check-and-sign-out.md",
       "status": "done"
     },
@@ -126,24 +71,10 @@
       "id": "T7",
       "title": "Make auth env optional and add the config reader, keyring, scrypt hasher and in-memory attempt store",
       "layer": "infra",
-      "deps": [
-        "T1",
-        "T5"
-      ],
-      "acs": [
-        "AC-03",
-        "AC-07",
-        "AC-12"
-      ],
+      "deps": ["T1", "T5"],
+      "acs": ["AC-03", "AC-07", "AC-12"],
       "dod": "Unit tests for each unavailable reason, keyring output lengths, scrypt hash/verify across cost parameters and the one-at-a-time limiter pass; getEnv() parses with both auth vars absent.",
-      "files_hint": [
-        "src/shared/env/index.ts",
-        ".env.example",
-        "src/modules/auth/infra/auth-config.ts",
-        "src/modules/auth/infra/scrypt-hasher.ts",
-        "src/modules/auth/infra/memory-attempt-store.ts",
-        "tests/helpers/auth-config.ts"
-      ],
+      "files_hint": ["src/shared/env/index.ts", ".env.example", "src/modules/auth/infra/auth-config.ts", "src/modules/auth/infra/scrypt-hasher.ts", "src/modules/auth/infra/memory-attempt-store.ts", "tests/helpers/auth-config.ts"],
       "file": "docs/features/admin-login/tasks/auth-config-and-hasher.md",
       "status": "done"
     },
@@ -151,20 +82,10 @@
       "id": "T8",
       "title": "Add the Drizzle session repository with its in-process cache and startup warm-up",
       "layer": "infra",
-      "deps": [
-        "T4",
-        "T5"
-      ],
-      "acs": [
-        "AC-10",
-        "AC-11"
-      ],
+      "deps": ["T4", "T5"],
+      "acs": ["AC-10", "AC-11"],
       "dod": "Integration tests on createTestDb() pass for insert/find, sign-out delete, fingerprint-filtered warm-up and expired clean-up, and findByTokenHmac issues no query.",
-      "files_hint": [
-        "src/modules/auth/infra/session-repository.ts",
-        "src/modules/auth/infra/session-cache.ts",
-        "tests/helpers/auth-session.ts"
-      ],
+      "files_hint": ["src/modules/auth/infra/session-repository.ts", "src/modules/auth/infra/session-cache.ts", "tests/helpers/auth-session.ts"],
       "file": "docs/features/admin-login/tasks/session-repository-and-cache.md",
       "status": "done"
     },
@@ -172,18 +93,10 @@
       "id": "T9",
       "title": "Add the admin:password command that prints the stored password value",
       "layer": "ports",
-      "deps": [
-        "T10"
-      ],
-      "acs": [
-        "AC-12"
-      ],
+      "deps": ["T10"],
+      "acs": ["AC-12"],
       "dod": "Unit tests for CLI outcomes O-1…O-6 pass, asserting stream, exit code and an empty stdout on every refusal; a manual run prints one ADMIN_PASSWORD_HASH line that readAuthConfig accepts.",
-      "files_hint": [
-        "scripts/admin-password.ts",
-        "scripts/admin-password.test.ts",
-        "package.json"
-      ],
+      "files_hint": ["scripts/admin-password.ts", "scripts/admin-password.test.ts", "package.json"],
       "file": "docs/features/admin-login/tasks/admin-password-command.md",
       "status": "done"
     },
@@ -191,23 +104,10 @@
       "id": "T10",
       "title": "Wire the auth use cases into the module's public API and warm the session cache at startup",
       "layer": "wiring",
-      "deps": [
-        "T6",
-        "T7",
-        "T8"
-      ],
-      "acs": [
-        "AC-03",
-        "AC-10",
-        "AC-11"
-      ],
+      "deps": ["T6", "T7", "T8"],
+      "acs": ["AC-03", "AC-10", "AC-11"],
       "dod": "An integration test on createTestDb() passes for sign-in → sign-out → copied cookie refused, restart with a new stored value refusing old sessions and the old password, unavailable config, and checkSession p95 ≤ 20 ms; npm run build succeeds without auth env vars.",
-      "files_hint": [
-        "src/modules/auth/index.ts",
-        "src/modules/auth/infra/compose.ts",
-        "src/instrumentation.ts",
-        "src/modules/auth/auth.int.test.ts"
-      ],
+      "files_hint": ["src/modules/auth/index.ts", "src/modules/auth/infra/compose.ts", "src/instrumentation.ts", "src/modules/auth/auth.int.test.ts"],
       "file": "docs/features/admin-login/tasks/wire-auth-public-api.md",
       "status": "done"
     },
@@ -215,21 +115,10 @@
       "id": "T11",
       "title": "Add the Admin guard, the /admin response headers and the structural guard test",
       "layer": "ports",
-      "deps": [
-        "T10"
-      ],
-      "acs": [
-        "AC-04",
-        "AC-05"
-      ],
+      "deps": ["T10"],
+      "acs": ["AC-04", "AC-05"],
       "dod": "Guard unit tests pass for every refusal reason and the cross-origin case; the structural test passes on the tree and fails on a fixture page without the guard; /admin responses carry no-store, DENY, frame-ancestors 'none' and noindex.",
-      "files_hint": [
-        "src/app/admin/_lib/guard.ts",
-        "src/app/admin/_lib/guard.test.ts",
-        "src/app/admin/page.tsx",
-        "next.config.ts",
-        "tests/admin-guard.test.ts"
-      ],
+      "files_hint": ["src/app/admin/_lib/guard.ts", "src/app/admin/_lib/guard.test.ts", "src/app/admin/page.tsx", "next.config.ts", "tests/admin-guard.test.ts"],
       "file": "docs/features/admin-login/tasks/admin-guard.md",
       "status": "done"
     },
@@ -237,24 +126,10 @@
       "id": "T12",
       "title": "Build the sign-in page SCR-01 with the signIn action and the Admin strings",
       "layer": "ui",
-      "deps": [
-        "T11"
-      ],
-      "acs": [
-        "AC-01",
-        "AC-02",
-        "AC-03",
-        "AC-07"
-      ],
+      "deps": ["T11"],
+      "acs": ["AC-01", "AC-02", "AC-03", "AC-07"],
       "dod": "Component and action tests pass for every SCR-01 state with the exact spec strings, the cookie attributes and safe redirect (AC-01), the disabled form when unavailable (AC-03) and the paused minutes with Ukrainian plurals (AC-07).",
-      "files_hint": [
-        "src/app/admin/sign-in/",
-        "src/app/admin/_lib/strings.ts",
-        "src/components/ui/input.tsx",
-        "src/components/ui/label.tsx",
-        "src/components/ui/alert.tsx",
-        "src/app/globals.css"
-      ],
+      "files_hint": ["src/app/admin/sign-in/", "src/app/admin/_lib/strings.ts", "src/components/ui/input.tsx", "src/components/ui/label.tsx", "src/components/ui/alert.tsx", "src/app/globals.css"],
       "file": "docs/features/admin-login/tasks/sign-in-page.md",
       "status": "done"
     },
@@ -262,15 +137,8 @@
       "id": "T13",
       "title": "Build the Admin shell: AdminSessionBar with «Вийти», start page SCR-02 and Admin not-found SCR-04",
       "layer": "ui",
-      "deps": [
-        "T11",
-        "T12"
-      ],
-      "acs": [
-        "AC-04",
-        "AC-08",
-        "AC-10"
-      ],
+      "deps": ["T11", "T12"],
+      "acs": ["AC-04", "AC-08", "AC-10"],
       "dod": "Tests pass: an unknown Admin address redirects a Visitor but shows the 404 page to a valid session, a valid session opens SCR-02, and signOutAction clears the cookie and kills the same and a copied cookie while another session stays valid.",
       "files_hint": [
         "src/app/admin/layout.tsx",
@@ -287,18 +155,10 @@
       "id": "T14",
       "title": "Build AdminForm: keep an expired form's fields in the tab and refill them after sign-in",
       "layer": "ui",
-      "deps": [
-        "T11",
-        "T12"
-      ],
-      "acs": [
-        "AC-09"
-      ],
+      "deps": ["T11", "T12"],
+      "acs": ["AC-09"],
       "dod": "Component tests pass: session_ended saves a draft without file or password values and navigates to sign-in with next and expired=1; the remount refills fields, leaves files empty, shows the exact alert and deletes the draft; a storage failure does not break the form.",
-      "files_hint": [
-        "src/app/admin/_components/admin-form.tsx",
-        "src/app/admin/_components/admin-form.test.tsx"
-      ],
+      "files_hint": ["src/app/admin/_components/admin-form.tsx", "src/app/admin/_components/admin-form.test.tsx"],
       "file": "docs/features/admin-login/tasks/admin-form-draft.md",
       "status": "done"
     },
@@ -306,18 +166,10 @@
       "id": "T15",
       "title": "Test that the public site never leads to the Admin area and survives a sign-in flood",
       "layer": "tests",
-      "deps": [
-        "T12"
-      ],
-      "acs": [
-        "AC-06"
-      ],
+      "deps": ["T12"],
+      "acs": ["AC-06"],
       "dod": "tests/public-no-admin.test.ts passes in npm test, and npm run test:load reports public p95 against a local standalone build, failing above 1 s.",
-      "files_hint": [
-        "tests/public-no-admin.test.ts",
-        "tests/load/sign-in-flood.ts",
-        "package.json"
-      ],
+      "files_hint": ["tests/public-no-admin.test.ts", "tests/load/sign-in-flood.ts", "package.json"],
       "file": "docs/features/admin-login/tasks/public-site-and-load-tests.md",
       "status": "done"
     },
@@ -326,32 +178,20 @@
       "title": "Keep the 5-per-15-min pause under concurrent wrong attempts",
       "layer": "app",
       "deps": [],
-      "acs": [
-        "AC-07"
-      ],
+      "acs": ["AC-07"],
       "dod": "Ten parallel wrong attempts from one address with a deferred fake hasher: at most 5 reach verify, the rest are refused as paused; the wrong attempt is recorded on the state re-read after verify, not on the copy read before it.",
-      "files_hint": [
-        "src/modules/auth/application/sign-in.ts",
-        "src/modules/auth/application/sign-in.test.ts",
-        "src/modules/auth/application/ports.ts",
-        "src/modules/auth/infra/memory-attempt-store.ts"
-      ],
+      "files_hint": ["src/modules/auth/application/sign-in.ts", "src/modules/auth/application/sign-in.test.ts", "src/modules/auth/application/ports.ts", "src/modules/auth/infra/memory-attempt-store.ts"],
       "file": "docs/features/admin-login/tasks/t16-sign-in-pause-under-concurrency.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T17",
       "title": "Refuse a stored password value with unusable or weak scrypt parameters",
       "layer": "domain",
       "deps": [],
-      "acs": [
-        "AC-03"
-      ],
+      "acs": ["AC-03"],
       "dod": "parseStoredPasswordValue returns null (sign-in unavailable) unless N is a power of 2 in [2^14, 2^20], r in [1, 32], p in [1, 16], salt is at least 16 bytes and hash exactly 32 bytes; the value admin:password produces still parses.",
-      "files_hint": [
-        "src/modules/auth/domain/stored-password-value.ts",
-        "src/modules/auth/domain/stored-password-value.test.ts"
-      ],
+      "files_hint": ["src/modules/auth/domain/stored-password-value.ts", "src/modules/auth/domain/stored-password-value.test.ts"],
       "file": "docs/features/admin-login/tasks/t17-stored-password-value-bounds.md",
       "status": "todo"
     },
@@ -360,14 +200,9 @@
       "title": "Let the session cookie outlive the session so the expired note can appear",
       "layer": "ui",
       "deps": [],
-      "acs": [
-        "AC-09"
-      ],
+      "acs": ["AC-09"],
       "dod": "The sign-in action sets the cookie expiry later than result.expiresAt (the 7-day limit stays server-side); actions.test asserts it.",
-      "files_hint": [
-        "src/app/admin/sign-in/actions.ts",
-        "src/app/admin/sign-in/actions.test.ts"
-      ],
+      "files_hint": ["src/app/admin/sign-in/actions.ts", "src/app/admin/sign-in/actions.test.ts"],
       "file": "docs/features/admin-login/tasks/t18-cookie-outlives-session.md",
       "status": "todo"
     },
@@ -376,17 +211,9 @@
       "title": "Retry a failed session warm-up and never let it hold up startup",
       "layer": "infra",
       "deps": [],
-      "acs": [
-        "AC-03",
-        "AC-08"
-      ],
+      "acs": ["AC-03", "AC-08"],
       "dod": "A failed warm-up is retried in the background (a few seconds apart) until it succeeds, after which a valid session is accepted; startup does not await the warm-up; the pg Pool has a few-second connectionTimeoutMillis. The int test that pinned the old outcome is updated.",
-      "files_hint": [
-        "src/modules/auth/infra/compose.ts",
-        "src/modules/auth/auth.int.test.ts",
-        "src/instrumentation-node.ts",
-        "src/shared/db/index.ts"
-      ],
+      "files_hint": ["src/modules/auth/infra/compose.ts", "src/modules/auth/auth.int.test.ts", "src/instrumentation-node.ts", "src/shared/db/index.ts"],
       "file": "docs/features/admin-login/tasks/t19-warm-up-retry-and-non-blocking-start.md",
       "status": "todo"
     },
@@ -394,20 +221,10 @@
       "id": "T20",
       "title": "Keep a sign-in whose cleanup fails and show unavailable when the session cannot be stored",
       "layer": "app",
-      "deps": [
-        "T16"
-      ],
-      "acs": [
-        "AC-01",
-        "AC-03"
-      ],
+      "deps": ["T16"],
+      "acs": ["AC-01", "AC-03"],
       "dod": "A failing deleteExpired after a successful insert is logged and the sign-in still succeeds; an insert failure surfaces as the existing unavailable form state, not a crash. Tests for both paths.",
-      "files_hint": [
-        "src/modules/auth/application/sign-in.ts",
-        "src/modules/auth/application/sign-in.test.ts",
-        "src/app/admin/sign-in/actions.ts",
-        "src/app/admin/sign-in/actions.test.ts"
-      ],
+      "files_hint": ["src/modules/auth/application/sign-in.ts", "src/modules/auth/application/sign-in.test.ts", "src/app/admin/sign-in/actions.ts", "src/app/admin/sign-in/actions.test.ts"],
       "file": "docs/features/admin-login/tasks/t20-sign-in-db-failures-handled.md",
       "status": "todo"
     },
@@ -416,13 +233,9 @@
       "title": "Reword AC-01: an unknown Admin address leads to the Admin not-found page",
       "layer": "docs",
       "deps": [],
-      "acs": [
-        "AC-01"
-      ],
+      "acs": ["AC-01"],
       "dod": "spec.md AC-01 says a destination outside the Admin area sends the Admin to the start page and an unknown Admin address leads to the Admin not-found page (as AC-04); no code change.",
-      "files_hint": [
-        "docs/features/admin-login/spec.md"
-      ],
+      "files_hint": ["docs/features/admin-login/spec.md"],
       "file": "docs/features/admin-login/tasks/t21-ac-01-unknown-admin-address-wording.md",
       "status": "todo"
     },
@@ -431,9 +244,7 @@
       "title": "Render the localized public not-found page for /ru/admin and any unknown public address",
       "layer": "ui",
       "deps": [],
-      "acs": [
-        "AC-06"
-      ],
+      "acs": ["AC-06"],
       "dod": "src/app/[locale]/[...rest]/page.tsx calls notFound(); the test asserts that /ru/admin resolves to it and that it renders the localized not-found page, not only that the matcher covers it.",
       "files_hint": [
         "src/app/[locale]/[...rest]/page.tsx",
@@ -446,17 +257,10 @@
       "id": "T23",
       "title": "Prove sign-out through the public API ends the same cookie at once for every module instance",
       "layer": "tests",
-      "deps": [
-        "T19"
-      ],
-      "acs": [
-        "AC-10"
-      ],
+      "deps": ["T19"],
+      "acs": ["AC-10"],
       "dod": "An integration test through @/modules/auth on createTestDb(): sign in, signOut via the public API, checkSession on the same cookie returns none — through the globalThis singleton and the process cache, reset between tests; it fails if the cache is not shared.",
-      "files_hint": [
-        "src/modules/auth/shared-cache.int.test.ts",
-        "src/modules/auth/infra/compose.ts"
-      ],
+      "files_hint": ["src/modules/auth/shared-cache.int.test.ts", "src/modules/auth/infra/compose.ts"],
       "file": "docs/features/admin-login/tasks/t23-shared-cache-sign-out-test.md",
       "status": "todo"
     }
