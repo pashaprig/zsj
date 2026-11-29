@@ -466,7 +466,7 @@
         "tests/fixtures/covers/index.ts"
       ],
       "file": "docs/features/issue-create/tasks/t21-cover-processor-phone-jpeg-and-white-background.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T22",

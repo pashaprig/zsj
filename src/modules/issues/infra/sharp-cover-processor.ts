@@ -20,12 +20,15 @@ function runExclusive<T>(job: () => Promise<T>): Promise<T> {
   return run;
 }
 
-/** Without decoding: a JPEG ends with EOI, a PNG holds IEND, a WebP's RIFF size covers the file. */
+/**
+ * Without decoding: a JPEG has its end marker (EOI) after the start of its scan — phones may append data
+ * after it (Samsung SEFH/SEFT, a Motion Photo's video) — a PNG holds IEND, a WebP's RIFF size covers the file.
+ */
 function looksComplete(format: string, b: Uint8Array): boolean {
   if (format === 'jpeg') {
-    let end = b.length;
-    while (end > 2 && b[end - 1] === 0) end--;
-    return b[end - 2] === 0xff && b[end - 1] === 0xd9;
+    const buf = Buffer.from(b.buffer, b.byteOffset, b.byteLength);
+    const scan = buf.indexOf(Buffer.from([0xff, 0xda]));
+    return scan >= 0 && buf.indexOf(Buffer.from([0xff, 0xd9]), scan + 2) >= 0;
   }
   if (format === 'png') return Buffer.from(b.buffer, b.byteOffset, b.byteLength).includes('IEND');
   if (format === 'webp') {
@@ -54,7 +57,8 @@ async function makeCopies(bytes: Uint8Array): Promise<CoverCopies> {
     .rotate()
     .toColourspace('srgb')
     .resize(resizeInside(COVER_OUTPUT.full.maxSide))
-    .removeAlpha()
+    // Transparent areas look white in a picture viewer; dropping the alpha would leave them black.
+    .flatten({ background: '#ffffff' })
     .raw()
     .toBuffer({ resolveWithObject: true });
   const { width, height, channels } = full.info;

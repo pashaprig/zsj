@@ -28,7 +28,7 @@
 | T18 | Build the Add variant form (SCR-03) and the Replace Cover form (SCR-04) | ui | Pavlo | M | T13, T15 | done | COMMIT |
 | T19 | Build the delete confirmation page (SCR-05) with the guarded deleteVariant server action | ui | Pavlo | S | T12 | done | COMMIT |
 | T20 | Add the feature integration tests: nothing kept without a session, nothing public before publishing, and the create and list latency targets | tests | Pavlo | M | T13, T14, T16, T19 | done | COMMIT |
-| T21 | Accept a phone JPEG with data after its end marker and flatten transparent PNGs onto white | infra | Pavlo | S | — | todo | — |
+| T21 | Accept a phone JPEG with data after its end marker and flatten transparent PNGs onto white | infra | Pavlo | S | — | done | COMMIT |
 | T22 | Make the startup Cover sweep refuse to empty COVERS_DIR and touch only variant-id folders | infra | Pavlo | S | — | todo | — |
 | T23 | Pin the FOR UPDATE row locks of delete and the publish lock with a test | tests | Pavlo | S | — | todo | — |
 | T24 | Add adminAction and adminRoute wrappers that never run the body without a session, and require them structurally | ports | Pavlo | M | — | todo | — |

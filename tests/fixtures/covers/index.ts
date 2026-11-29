@@ -65,3 +65,24 @@ export const truncatedJpeg = async () => {
     .toBuffer();
   return jpg.subarray(0, Math.floor(jpg.length / 2));
 };
+
+/** A phone photo with a block after its end marker (Samsung SEFH/SEFT trailer, a Motion Photo's MP4). */
+export const phoneJpegWithTrailer = async () => {
+  const jpg = await sharp({ create: { width: 1200, height: 1600, channels: 3, background: RED } })
+    .jpeg()
+    .toBuffer();
+  return Buffer.concat([jpg, Buffer.from('....ftypmp42 motion photo video data SEFH\u0000\u0000SEFT')]);
+};
+
+/** A 1 000 × 1 400 PNG whose left half is fully transparent. */
+export const transparentPng = () =>
+  sharp({ create: { width: 1000, height: 1400, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
+    .composite([
+      {
+        input: { create: { width: 500, height: 1400, channels: 4, background: { ...RED, alpha: 1 } } },
+        left: 500,
+        top: 0,
+      },
+    ])
+    .png()
+    .toBuffer();

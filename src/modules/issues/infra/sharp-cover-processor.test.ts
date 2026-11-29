@@ -23,6 +23,7 @@ describe('sharp CoverProcessor — header by content (AC-03, ADR-0003)', () => {
     ['the 6 000 × 6 000 PNG', covers.hugePng],
     ['a CMYK JPEG', covers.cmykJpeg],
     ['a sideways phone photo', covers.sidewaysPhoto],
+    ['a phone JPEG with data after its end marker', covers.phoneJpegWithTrailer],
   ])('accepts %s', async (_name, make) => {
     expect(await reasonOf(await make())).toBeNull();
   });
@@ -52,6 +53,18 @@ describe('sharp CoverProcessor — WebP copies (ADR-0004)', () => {
       expect(m.icc).toBeUndefined();
       expect(m.orientation).toBeUndefined();
     }
+  });
+
+  it('puts a transparent PNG on white, not black', async () => {
+    const { full } = await processor.process(await covers.transparentPng());
+    const { data, info } = await sharp(full).raw().toBuffer({ resolveWithObject: true });
+    const at = (x: number, y: number) => [...data.subarray((y * info.width + x) * info.channels, (y * info.width + x) * info.channels + 3)];
+    for (const v of at(10, Math.floor(info.height / 2))) expect(v).toBeGreaterThan(240);
+  });
+
+  it('processes a phone JPEG with data after its end marker', async () => {
+    const { full } = await processor.process(await covers.phoneJpegWithTrailer());
+    expect((await meta(full)).format).toBe('webp');
   });
 
   it('converts a CMYK JPEG to sRGB keeping its colour', async () => {
