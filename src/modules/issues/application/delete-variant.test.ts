@@ -21,6 +21,24 @@ async function issueWith(langs: ('uk' | 'ru')[], published: ('uk' | 'ru')[] = []
 }
 
 describe('deleteVariant (AC-09, AC-10)', () => {
+  it.each([
+    ['one of two was confirmed, but the other variant went meanwhile', ['uk'], false],
+    ['the whole Issue was confirmed, but another variant came meanwhile', ['uk', 'ru'], true],
+  ] as const)('refuses issue_changed and deletes nothing when %s (review F12)', async (_n, langs, confirmed) => {
+    const { f, id } = await issueWith([...langs]);
+    const err = await deleteVariant(f, id('uk'), { issueDeleted: confirmed }).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(ConflictError);
+    expect((err as ConflictError).details).toEqual({ reason: 'issue_changed' });
+    expect(f.state.variants.has(id('uk'))).toBe(true);
+    expect(f.state.issues.size).toBe(1);
+    expect([...f.state.files.keys()].some((k) => k.startsWith(id('uk')))).toBe(true);
+  });
+
+  it('deletes when what was confirmed still holds', async () => {
+    const { f, id } = await issueWith(['uk']);
+    expect(await deleteVariant(f, id('uk'), { issueDeleted: true })).toEqual({ issueDeleted: true });
+  });
+
   it('deletes the only variant with its Issue and its Cover files (AC-09)', async () => {
     const { f, id } = await issueWith(['uk']);
     expect(await deleteVariant(f, id('uk'))).toEqual({ issueDeleted: true });

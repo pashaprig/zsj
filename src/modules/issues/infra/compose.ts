@@ -7,7 +7,14 @@ import { getDb } from '@/shared/db';
 import { getEnv } from '@/shared/env';
 import { ValidationError } from '@/shared/errors';
 import { addVariant, type AddVariantInput } from '../application/add-variant';
-import type { ArticleCounts, Clock, CoverProcessor, IssueLog, StoredVariant } from '../application/admin-ports';
+import type {
+  ArticleCounts,
+  Clock,
+  CoverProcessor,
+  DeleteConfirmed,
+  IssueLog,
+  StoredVariant,
+} from '../application/admin-ports';
 import { createIssue, type CreateIssueInput } from '../application/create-issue';
 import { deleteVariant } from '../application/delete-variant';
 import { listIssues, zeroArticleCounts } from '../application/list-issues';
@@ -98,9 +105,9 @@ export function createIssuesAdmin(opts: IssuesAdminOptions) {
     replaceCover: (input: ReplaceCoverInput): Promise<StoredVariant> =>
       logged(() => replaceCover({ store, reader, processor, coverStore }, input)),
 
-    async deleteVariant(variantId: string) {
+    async deleteVariant(variantId: string, confirmed?: DeleteConfirmed) {
       const before = await reader.variantById(variantId);
-      const result = await deleteVariant({ store, coverStore, log }, variantId);
+      const result = await deleteVariant({ store, coverStore, log }, variantId, confirmed);
       if (before) {
         log.event('issues.variant.deleted', { issue_key: formatIssueKey(before.key), language: before.language });
       }

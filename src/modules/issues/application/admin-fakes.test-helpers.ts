@@ -92,10 +92,12 @@ export function fakeIssueStore(state: FakeState): IssueStore<null> {
       v.coverVersion = version;
       return old;
     },
-    async deleteVariant(variantId) {
+    async deleteVariant(variantId, confirmed) {
       const v = variant(variantId);
       if (!canDelete(v))
         throw conflict('A published variant cannot be deleted', { reason: 'variant_published' });
+      if (confirmed && deletesIssue(variantsOf(state, v.issueId).length - 1) !== confirmed.issueDeleted)
+        throw conflict('The Issue changed meanwhile', { reason: 'issue_changed' });
       state.variants.delete(variantId);
       const issueDeleted = deletesIssue(variantsOf(state, v.issueId).length);
       if (issueDeleted) {

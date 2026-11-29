@@ -35,7 +35,7 @@
 | T25 | Answer a malformed multipart body with the contract's 400, not a 500 | ports | Pavlo | S | T24 | done | COMMIT |
 | T26 | Keep the typed fields after a refused send and show «choose the file again» on forms with a CoverPicker | ui | Pavlo | M | — | done | COMMIT |
 | T27 | Forget the server's picture reason on a new choice, focus the error summary and tie the picker buttons to their label | ui | Pavlo | M | T26 | done | COMMIT |
-| T28 | Disable «Скасувати» while deleting and refuse a delete whose last-variant warning no longer matches | ui | Pavlo | M | T24, T27 | todo | — |
+| T28 | Disable «Скасувати» while deleting and refuse a delete whose last-variant warning no longer matches | ui | Pavlo | M | T24, T27 | done | COMMIT |
 | T29 | Render the «Номери» link on the Admin start page with the Button link primitive | ui | Pavlo | S | — | todo | — |
 
 **Total:** 29 tasks, ~23 person-days (S ≈ ½ day, M ≈ 1 day). T21–T29 are follow-ups from review 2026-11-29.

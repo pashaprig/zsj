@@ -1,6 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import { Alert } from '@/components/ui/alert';
 import type { Language } from '@/modules/issues';
 import { AdminForm } from '../../../../_components/admin-form';
 import { SESSION_ENDED } from '../../../../_lib/session-ended';
@@ -27,6 +28,11 @@ export function DeleteForm({
   async function action(previous: DeleteVariantResult | undefined, formData: FormData) {
     const result = await deleteVariantAction(previous, formData);
     if (result === SESSION_ENDED) return result;
+    if (!result.ok && result.code === 'conflict' && result.reason === 'issue_changed') {
+      // Another tab deleted or added a variant: show the current question again, nothing was deleted.
+      router.refresh();
+      return result;
+    }
     if (result.ok) {
       router.push(
         result.issueDeleted
@@ -40,13 +46,26 @@ export function DeleteForm({
   }
 
   return (
-    <AdminForm<DeleteVariantResult> action={action} formKey={`/admin/issues/${issueKey}/${language}/delete`}>
-      <input type="hidden" name="variantId" value={variantId} />
-      <FormActions
-        label={lastVariant ? S.deleteIssue : S.deleteVariant}
-        pendingLabel={S.deleting}
-        cancelHref={listAddress({ at: issueKey })}
-      />
+    <AdminForm<DeleteVariantResult>
+      action={action}
+      formKey={`/admin/issues/${issueKey}/${language}/delete`}
+      className="flex flex-col gap-4"
+    >
+      {(state) => (
+        <>
+          {state && !state.ok && state.code === 'conflict' && state.reason === 'issue_changed' && (
+            <Alert variant="destructive">{S.changed}</Alert>
+          )}
+          <input type="hidden" name="variantId" value={variantId} />
+          {/* What this page asked — the server refuses when it no longer holds (review F12). */}
+          <input type="hidden" name="lastVariant" value={lastVariant ? '1' : '0'} />
+          <FormActions
+            label={lastVariant ? S.deleteIssue : S.deleteVariant}
+            pendingLabel={S.deleting}
+            cancelHref={listAddress({ at: issueKey })}
+          />
+        </>
+      )}
     </AdminForm>
   );
 }

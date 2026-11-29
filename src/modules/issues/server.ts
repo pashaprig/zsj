@@ -21,8 +21,10 @@ export const addVariant = (input: AddVariantInput) => getIssuesAdmin().addVarian
 export const replaceCover = (input: ReplaceCoverInput): Promise<StoredVariant> => getIssuesAdmin().replaceCover(input);
 
 /** Delete an unpublished variant; the last one takes its Issue (flow 2, AC-09, AC-10). */
-export const deleteVariant = (variantId: string): Promise<{ issueDeleted: boolean }> =>
-  getIssuesAdmin().deleteVariant(variantId);
+export const deleteVariant = (
+  variantId: string,
+  confirmed?: { issueDeleted: boolean },
+): Promise<{ issueDeleted: boolean }> => getIssuesAdmin().deleteVariant(variantId, confirmed);
 
 /** The Admin list of Issues for the open year (flow 5, AC-07). */
 export const listIssues = (openYear?: number): Promise<IssueList> => getIssuesAdmin().listIssues(openYear);

@@ -123,7 +123,7 @@ export function createIssueStore(db: IssueDb): IssueStore<IssueTx> {
       });
     },
 
-    async deleteVariant(variantId) {
+    async deleteVariant(variantId, confirmed) {
       if (!isUuid(variantId)) throw variantGone();
       return db.transaction(async (tx) => {
         const [found] = await tx
@@ -137,6 +137,13 @@ export function createIssueStore(db: IssueDb): IssueStore<IssueTx> {
         if (!v) throw variantGone();
         if (!canDelete(v)) {
           throw conflict('A published variant cannot be deleted', { reason: 'variant_published' });
+        }
+        if (confirmed) {
+          // The Issue row is locked, so no variant can come or go between this count and the delete.
+          const [all] = await tx.select({ n: count() }).from(issueVariant).where(eq(issueVariant.issueId, v.issueId));
+          if (deletesIssue(all!.n - 1) !== confirmed.issueDeleted) {
+            throw conflict('The Issue changed meanwhile', { reason: 'issue_changed' });
+          }
         }
         await tx.delete(issueVariant).where(eq(issueVariant.id, variantId));
         const [left] = await tx

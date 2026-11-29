@@ -79,7 +79,7 @@ describe('deleteVariantAction — the guarded server action (AC-09, AC-10, AC-12
   it('returns the DeleteVariantResult shapes', async () => {
     state.deleteVariant.mockResolvedValueOnce({ issueDeleted: true });
     expect(await deleteVariantAction(undefined, form(UK))).toEqual({ ok: true, issueDeleted: true });
-    expect(state.deleteVariant).toHaveBeenCalledWith(UK);
+    expect(state.deleteVariant).toHaveBeenCalledWith(UK, undefined);
 
     state.deleteVariant.mockRejectedValueOnce(new ConflictError('x', { reason: 'variant_published' }));
     expect(await deleteVariantAction(undefined, form(RU))).toEqual({
@@ -90,6 +90,20 @@ describe('deleteVariantAction — the guarded server action (AC-09, AC-10, AC-12
 
     state.deleteVariant.mockRejectedValueOnce(new NotFoundError());
     expect(await deleteVariantAction(undefined, form(UK))).toEqual({ ok: false, code: 'not_found' });
+  });
+
+  it('passes on what the Admin confirmed and answers issue_changed when it no longer holds (review F12)', async () => {
+    const fd = form(UK);
+    fd.set('lastVariant', '1');
+    state.deleteVariant.mockResolvedValueOnce({ issueDeleted: true });
+    await deleteVariantAction(undefined, fd);
+    expect(state.deleteVariant).toHaveBeenCalledWith(UK, { issueDeleted: true });
+
+    const one = form(UK);
+    one.set('lastVariant', '0');
+    state.deleteVariant.mockRejectedValueOnce(new ConflictError('x', { reason: 'issue_changed' }));
+    expect(await deleteVariantAction(undefined, one)).toEqual({ ok: false, code: 'conflict', reason: 'issue_changed' });
+    expect(state.deleteVariant).toHaveBeenLastCalledWith(UK, { issueDeleted: false });
   });
 
   it('answers not_found for a missing variant id without calling the use case', async () => {
@@ -105,6 +119,7 @@ describe('SCR-05 delete confirmation', () => {
     expect(html).toContain('Це остання версія номера');
     expect(html).toContain('Так, видалити номер');
     expect(html).toContain(`name="variantId" value="${UK}"`);
+    expect(html).toContain('name="lastVariant" value="1"');
     expect(html).toContain(`src="/admin/covers/${UK}/thumb?v=v1"`);
     expect(html).toContain('href="/admin/issues?year=2026#2026-12"');
   });
@@ -114,6 +129,7 @@ describe('SCR-05 delete confirmation', () => {
     expect(html).toContain('Видалити українську версію №11, 2026?');
     expect(html).toContain('Буде видалено лише цю версію та її обкладинку. Російська версія не зміниться.');
     expect(html).toContain('Так, видалити версію');
+    expect(html).toContain('name="lastVariant" value="0"');
   });
 
   it('refused — published: the refusal in place of the question, no delete form (AC-10)', async () => {

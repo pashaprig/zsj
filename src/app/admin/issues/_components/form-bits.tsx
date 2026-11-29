@@ -37,9 +37,16 @@ export function FormActions({
       <Button type="submit" disabled={pending}>
         {pending ? pendingLabel : label}
       </Button>
-      <Button asChild variant="ghost">
-        <Link href={cancelHref}>{ADMIN_STRINGS.form.cancel}</Link>
-      </Button>
+      {pending ? (
+        // While sending, leaving would look like a cancel although the server goes on (screens.md SCR-05 pending).
+        <Button type="button" variant="ghost" disabled>
+          {ADMIN_STRINGS.form.cancel}
+        </Button>
+      ) : (
+        <Button asChild variant="ghost">
+          <Link href={cancelHref}>{ADMIN_STRINGS.form.cancel}</Link>
+        </Button>
+      )}
     </div>
   );
 }

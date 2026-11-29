@@ -106,12 +106,13 @@ type IssueList = {
 };
 ```
 
-**Delete — server action `deleteVariant(variantId)`** (US-05, AC-09, AC-10, AC-12; sad.md flow 2; ADR-0006). `requireAdminAction()` first. The action locks the Issue row, then the variant row (data-model.md). The result goes back through `AdminForm`:
+**Delete — server action `deleteVariant(variantId, lastVariant)`** (US-05, AC-09, AC-10, AC-12; sad.md flow 2; ADR-0006). Returns through `adminAction()` first. `lastVariant` (`1` / `0`) is what the page asked — delete the whole Issue or this variant only; when it no longer holds, nothing is deleted and the page asks again. The action locks the Issue row, then the variant row (data-model.md). The result goes back through `AdminForm`:
 
 ```ts
 type DeleteVariantResult =
   | { ok: true; issueDeleted: boolean }                   // issueDeleted: it was the last variant (AC-09)
   | { ok: false; code: 'conflict'; reason: 'variant_published' } // AC-10
+  | { ok: false; code: 'conflict'; reason: 'issue_changed' }     // what the page asked no longer holds (review 2026-11-29 F12)
   | { ok: false; code: 'not_found' }                       // already gone, e.g. another tab
   | SessionEnded;                                          // AC-12
 ```

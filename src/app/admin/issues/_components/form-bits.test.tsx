@@ -5,7 +5,8 @@ vi.mock('react-dom', async (orig) => ({ ...(await orig<typeof import('react-dom'
 const state = vi.hoisted(() => ({ status: { pending: false } }));
 
 
-import { FocusOnAnswer, shouldFocus } from './form-bits';
+import { ADMIN_STRINGS } from '../../_lib/strings';
+import { FocusOnAnswer, FormActions, shouldFocus } from './form-bits';
 
 describe('shouldFocus — focus moves to the notices on a refusal (SCR-02 validation, review F16)', () => {
   it.each([
@@ -26,5 +27,23 @@ describe('shouldFocus — focus moves to the notices on a refusal (SCR-02 valida
     );
     expect(out).toMatch(/^<div[^>]*tabindex="-1"/);
     expect(out).toContain('<p>notice</p>');
+  });
+});
+
+describe('FormActions while sending (SCR-05 pending, review F9)', () => {
+  it('disables the submit button and «Скасувати» while pending', () => {
+    state.status = { pending: true };
+    const out = renderToStaticMarkup(<FormActions label="Видалити" pendingLabel="Видалення…" cancelHref="/admin/issues" />);
+    expect(out).toContain('Видалення…');
+    expect(out).not.toContain('href="/admin/issues"');
+    expect(out.match(/disabled=""/g)).toHaveLength(2);
+    expect(out).toContain(ADMIN_STRINGS.form.cancel);
+  });
+
+  it('offers «Скасувати» as a link otherwise', () => {
+    state.status = { pending: false };
+    const out = renderToStaticMarkup(<FormActions label="Видалити" pendingLabel="Видалення…" cancelHref="/admin/issues" />);
+    expect(out).toContain('href="/admin/issues"');
+    expect(out.match(/disabled=""/g)).toBeNull();
   });
 });

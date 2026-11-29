@@ -7,8 +7,8 @@ acs: ["AC-09"]
 files_hint: ["src/app/admin/issues/_components/form-bits.tsx", "src/app/admin/issues/[key]/[lang]/delete/delete-form.tsx", "src/app/admin/issues/[key]/[lang]/delete/actions.ts", "src/app/admin/issues/[key]/[lang]/delete/delete-page.test.tsx", "src/modules/issues/application/admin-ports.ts", "src/modules/issues/application/delete-variant.ts", "src/modules/issues/application/delete-variant.test.ts", "src/modules/issues/application/admin-fakes.test-helpers.ts", "src/modules/issues/infra/issue-store.ts", "src/modules/issues/infra/issue-store.int.test.ts", "src/modules/issues/server.ts", "src/app/admin/_lib/strings.ts", "docs/features/issue-create/contracts/api-sync-report.md"]
 owner: "Pavlo"
 estimate: "M"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 <!-- Follow-up task from review 2026-11-29. The finding text in the review record is the brief; the source wins. -->

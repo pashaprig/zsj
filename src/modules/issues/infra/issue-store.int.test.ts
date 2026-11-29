@@ -148,6 +148,27 @@ describe('Drizzle IssueStore (AC-04, AC-06, AC-09, AC-10, AC-10b)', () => {
     });
   });
 
+  describe('delete what the Admin confirmed (AC-09, review F12)', () => {
+    it('refuses issue_changed and keeps everything when one of two was confirmed but it is now the last', async () => {
+      const s = await seedIssue(t.db, { year: 2004, numbers: [5], variants: [{ language: 'uk' }] });
+      const err = await rejection(store.deleteVariant(s.variantIds.uk!, { issueDeleted: false }));
+      expect(err).toBeInstanceOf(ConflictError);
+      expect((err as ConflictError).details).toEqual({ reason: 'issue_changed' });
+      expect(await store.findHolder(2004, [5])).not.toBeNull();
+    });
+
+    it('refuses issue_changed when the whole Issue was confirmed but another variant exists now', async () => {
+      const s = await seedIssue(t.db, { year: 2004, numbers: [6], variants: [{ language: 'uk' }, { language: 'ru' }] });
+      const err = await rejection(store.deleteVariant(s.variantIds.uk!, { issueDeleted: true }));
+      expect((err as ConflictError).details).toEqual({ reason: 'issue_changed' });
+    });
+
+    it('deletes when the confirmation still holds', async () => {
+      const s = await seedIssue(t.db, { year: 2004, numbers: [7], variants: [{ language: 'uk' }] });
+      expect((await store.deleteVariant(s.variantIds.uk!, { issueDeleted: true })).issueDeleted).toBe(true);
+    });
+  });
+
   describe('publish lock (ADR-0006, AC-10, AC-10b)', () => {
     it('a delete after a publish sees the marker and refuses', async () => {
       const s = await seedIssue(t.db, { year: 2019, numbers: [1], variants: [{ language: 'uk' }] });

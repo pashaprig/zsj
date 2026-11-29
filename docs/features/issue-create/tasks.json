@@ -608,7 +608,7 @@
         "docs/features/issue-create/contracts/api-sync-report.md"
       ],
       "file": "docs/features/issue-create/tasks/t28-delete-page-pending-and-changed-guard.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T29",

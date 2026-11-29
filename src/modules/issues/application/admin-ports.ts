@@ -30,7 +30,12 @@ export type CoverRef = { variantId: string; version: string };
 export type IssueConflict =
   | { reason: 'issue_exists'; holder_key: string }
   | { reason: 'language_taken'; variant_id: string }
-  | { reason: 'variant_published' };
+  | { reason: 'variant_published' }
+  /** What the Admin confirmed (one variant vs the whole Issue) no longer holds (review F12). */
+  | { reason: 'issue_changed' };
+
+/** What the Admin confirmed on the delete page: whether the Issue goes with this variant. */
+export type DeleteConfirmed = { issueDeleted: boolean };
 
 /**
  * Writes of the Issue aggregate. The database is the last word on identity: a held number throws
@@ -51,7 +56,10 @@ export interface IssueStore<Tx = unknown> {
   /** Locks the variant row, sets the new version; returns the old one. */
   replaceCoverVersion(variantId: string, version: string): Promise<string>;
   /** Locks the Issue then the variant; refuses a published one; the last variant takes the Issue (AC-09, AC-10). */
-  deleteVariant(variantId: string): Promise<{ issueDeleted: boolean; coverVersion: string }>;
+  deleteVariant(
+    variantId: string,
+    confirmed?: DeleteConfirmed,
+  ): Promise<{ issueDeleted: boolean; coverVersion: string }>;
   /** The publish lock for article-search (ADR-0006): runs `fn` while the variant row is locked. */
   withLockedVariant<T>(variantId: string, fn: (variant: StoredVariant, tx: Tx) => Promise<T>): Promise<T>;
 }
