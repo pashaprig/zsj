@@ -75,11 +75,27 @@ describe('public site never leads to the Admin area (AC-06)', () => {
 
   it('routes /ru/admin through locale routing (public not-found) and keeps /admin out of it', async () => {
     const { config } = await import('@/proxy');
-    const matchers = (Array.isArray(config.matcher) ? config.matcher : [config.matcher]).map((m) => new RegExp(`^${m}$`));
+    const matchers = (Array.isArray(config.matcher) ? config.matcher : [config.matcher]).map(
+      (m) => new RegExp(`^${m}$`),
+    );
     const handled = (p: string) => matchers.some((r) => r.test(p));
     expect(handled('/ru/admin')).toBe(true);
     expect(handled('/ru/admin/issues')).toBe(true);
     expect(handled('/admin')).toBe(false);
     expect(handled('/admin/issues')).toBe(false);
+  });
+
+  it('answers /ru/admin with the localized public not-found page (sad.md §6 flow 8, SCR-06, review F10)', async () => {
+    // No admin segment under [locale], so /ru/admin and /ru/admin/issues fall to the catch-all page.
+    const localeDir = path.join(ROOT, 'src/app/[locale]');
+    expect(readdirSync(localeDir)).toContain('[...rest]');
+    const { default: CatchAll } = await import('@/app/[locale]/[...rest]/page');
+    for (const rest of [['admin'], ['admin', 'issues']]) {
+      await expect(CatchAll({ params: Promise.resolve({ locale: 'ru', rest }) })).rejects.toThrow('notFound');
+    }
+    const { default: NotFound } = await import('@/app/[locale]/not-found');
+    const html = renderWithIntl('ru', <NotFound />);
+    expect(html).toContain('Страница не найдена');
+    expect(html).not.toMatch(/type="password"/);
   });
 });

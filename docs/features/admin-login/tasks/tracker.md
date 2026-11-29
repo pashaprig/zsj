@@ -29,7 +29,7 @@
 | T19 | Retry a failed session warm-up and never let it hold up startup | infra | Pavlo | S | — | done | COMMIT |
 | T20 | Keep a sign-in whose cleanup fails and show unavailable when the session cannot be stored | app | Pavlo | S | T16 | done | COMMIT |
 | T21 | Reword AC-01: an unknown Admin address leads to the Admin not-found page | docs | Pavlo | S | — | done | COMMIT |
-| T22 | Render the localized public not-found page for /ru/admin and any unknown public address | ui | Pavlo | S | — | todo | — |
+| T22 | Render the localized public not-found page for /ru/admin and any unknown public address | ui | Pavlo | S | — | done | COMMIT |
 | T23 | Prove sign-out through the public API ends the same cookie at once for every module instance | tests | Pavlo | S | T19 | todo | — |
 
 **Total:** 23 tasks (T16–T23: follow-ups from review 2026-11-28; F2 and F3 were closed by issue-create T24 and T31), ~10–11 person-days (S ≈ 0.25–0.5 d, M ≈ 0.5–1 d).

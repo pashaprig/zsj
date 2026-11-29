@@ -251,7 +251,7 @@
         "tests/public-no-admin.test.tsx"
       ],
       "file": "docs/features/admin-login/tasks/t22-ru-admin-public-not-found.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T23",
