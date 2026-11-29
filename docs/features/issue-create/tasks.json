@@ -555,7 +555,7 @@
         "src/app/admin/_components/admin-form.test.tsx"
       ],
       "file": "docs/features/issue-create/tasks/t26-admin-form-keeps-fields-and-file-notice.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T27",

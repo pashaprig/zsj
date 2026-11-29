@@ -33,7 +33,7 @@
 | T23 | Pin the FOR UPDATE row locks of delete and the publish lock with a test | tests | Pavlo | S | — | done | COMMIT |
 | T24 | Add adminAction and adminRoute wrappers that never run the body without a session, and require them structurally | ports | Pavlo | M | — | done | COMMIT |
 | T25 | Answer a malformed multipart body with the contract's 400, not a 500 | ports | Pavlo | S | T24 | done | COMMIT |
-| T26 | Keep the typed fields after a refused send and show «choose the file again» on forms with a CoverPicker | ui | Pavlo | M | — | todo | — |
+| T26 | Keep the typed fields after a refused send and show «choose the file again» on forms with a CoverPicker | ui | Pavlo | M | — | done | COMMIT |
 | T27 | Forget the server's picture reason on a new choice, focus the error summary and tie the picker buttons to their label | ui | Pavlo | M | T26 | todo | — |
 | T28 | Disable «Скасувати» while deleting and refuse a delete whose last-variant warning no longer matches | ui | Pavlo | M | T24, T27 | todo | — |
 | T29 | Render the «Номери» link on the Admin start page with the Button link primitive | ui | Pavlo | S | — | todo | — |

@@ -37,7 +37,37 @@ export const draftKey = (formKey: string) => `admin-form-draft:${formKey}`;
 export const signInAddressFor = (formKey: string) =>
   `/admin/sign-in?next=${encodeURIComponent(formKey)}&expired=1`;
 
-export const hasFileField = (form: DraftForm) => fieldsOf(form).some((f) => f.type === 'file');
+/** Any file field — also one with no name, like the CoverPicker's, which keeps its picture in page state. */
+export const hasFileField = (form: DraftForm) =>
+  Array.from(form.elements as Iterable<DraftField>).some((f) => f?.type === 'file');
+
+/** The typed fields of a send: strings only (never a file) and never a password field. */
+function draftOf(formData: FormData, form: DraftForm): Draft {
+  const secret = new Set(
+    fieldsOf(form)
+      .filter((f) => f.type === 'password')
+      .map((f) => f.name),
+  );
+  const draft: Draft = [];
+  for (const [name, value] of formData.entries()) {
+    if (typeof value === 'string' && !secret.has(name)) draft.push([name, value]);
+  }
+  return draft;
+}
+
+const accepted = (result: unknown) =>
+  typeof result === 'object' &&
+  result !== null &&
+  ((result as { kind?: unknown }).kind === 'ok' || (result as { ok?: unknown }).ok === true);
+
+/**
+ * React resets a form's fields once its action returns, whatever the answer. After a refusal or a failure the
+ * Admin must find what they typed (AC-02), so the sent fields are put back — never a file or a password.
+ */
+export function refillAfterAnswer(form: DraftForm, formData: FormData, result: unknown): void {
+  if (result === undefined || result === SESSION_ENDED || accepted(result)) return;
+  applyDraft(form, draftOf(formData, form));
+}
 
 /** On SESSION_ENDED: keep the draft (best effort) and go to sign-in. Returns whether it handled the result. */
 export function handleActionResult(
@@ -51,15 +81,7 @@ export function handleActionResult(
   },
 ): boolean {
   if (result !== SESSION_ENDED) return false;
-  const secret = new Set(
-    fieldsOf(ctx.form)
-      .filter((f) => f.type === 'password')
-      .map((f) => f.name),
-  );
-  const draft: Draft = [];
-  for (const [name, value] of ctx.formData.entries()) {
-    if (typeof value === 'string' && !secret.has(name)) draft.push([name, value]);
-  }
+  const draft = draftOf(ctx.formData, ctx.form);
   try {
     ctx.storage?.setItem(draftKey(ctx.formKey), JSON.stringify(draft));
   } catch {
@@ -189,8 +211,10 @@ export function AdminForm<T>({ action, formKey, children, className }: AdminForm
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const [notice, setNotice] = useState({ restored: false, hasFile: false });
+  const sent = useRef<FormData | null>(null);
 
   const [state, formAction] = useActionState(async (previous: T | undefined, formData: FormData) => {
+    sent.current = formData;
     const result = await action(previous, formData);
     const form = formRef.current;
     if (
@@ -207,6 +231,12 @@ export function AdminForm<T>({ action, formKey, children, className }: AdminForm
     }
     return result === SESSION_ENDED ? previous : result;
   }, undefined);
+
+  // Runs after React's form reset has committed: put back what the Admin sent unless it was accepted.
+  useEffect(() => {
+    const form = formRef.current;
+    if (form && sent.current) refillAfterAnswer(form, sent.current, state);
+  }, [state]);
 
   useEffect(() => {
     const form = formRef.current;

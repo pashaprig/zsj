@@ -7,6 +7,7 @@ import {
   draftKey,
   handleActionResult,
   hasFileField,
+  refillAfterAnswer,
   signInAddressFor,
   takeDraft,
   uploadAction,
@@ -206,6 +207,58 @@ describe('AdminForm — restore after sign-in (AC-09)', () => {
   it('knows whether the form has a file field', () => {
     expect(hasFileField(issueForm())).toBe(true);
     expect(hasFileField(fakeForm([{ name: 'year', type: 'text', value: '' }]))).toBe(false);
+  });
+
+  it('counts a file field with no name — the CoverPicker keeps its picture in page state (AC-13)', () => {
+    const form = fakeForm([
+      { name: 'year', type: 'text', value: '' },
+      { name: '', type: 'file', value: '' },
+    ]);
+    expect(hasFileField(form)).toBe(true);
+  });
+});
+
+describe('AdminForm — the typed fields survive a refused send (AC-02, issue-create review F1)', () => {
+  /** What React's form reset leaves after the action returns: every field back to its default. */
+  function resetForm() {
+    const form = issueForm();
+    form.fields.find((f) => f.name === 'year')!.value = '2026';
+    return form;
+  }
+  const sent = () => {
+    const fd = new FormData();
+    fd.set('year', '2019');
+    fd.set('number', '7–8');
+    fd.append('lang', 'ru');
+    fd.set('cover', new File([new Uint8Array([1])], 'c.jpg'));
+    fd.set('confirm', 'secret');
+    return fd;
+  };
+
+  it.each([
+    ['a field refusal', { kind: 'invalid', fields: [], covers: [], tooLarge: false }],
+    ['a conflict', { kind: 'conflict', details: {} }],
+    ['a failure', { kind: 'error' }],
+    ['a refused delete', { ok: false, code: 'conflict' }],
+  ])('puts back what was sent after %s — never a file or a password', (_n, result) => {
+    const form = resetForm();
+    refillAfterAnswer(form, sent(), result);
+    const value = (name: string) => form.fields.find((f) => f.name === name)!;
+    expect(value('year').value).toBe('2019');
+    expect(value('number').value).toBe('7–8');
+    expect(form.fields.filter((f) => f.name === 'lang').map((f) => f.checked)).toEqual([false, true]);
+    expect(value('cover').value).toBe('');
+    expect(value('confirm').value).toBe('');
+  });
+
+  it.each([
+    ['an accepted send', { kind: 'ok', body: {} }],
+    ['an accepted delete', { ok: true, issueDeleted: false }],
+    ['no answer yet', undefined],
+  ])('leaves the form alone after %s', (_n, result) => {
+    const form = resetForm();
+    refillAfterAnswer(form, sent(), result);
+    expect(form.fields.find((f) => f.name === 'year')!.value).toBe('2026');
   });
 });
 
