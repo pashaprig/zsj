@@ -22,7 +22,15 @@ vi.mock('@/modules/auth', () => ({
   checkSession: state.check,
 }));
 
-import { SESSION_ENDED, refuseRoute, requireAdminAction, requireAdminPage, requireSameOrigin } from './guard';
+import {
+  SESSION_ENDED,
+  adminAction,
+  adminRoute,
+  refuseRoute,
+  requireAdminAction,
+  requireAdminPage,
+  requireSameOrigin,
+} from './guard';
 
 const VALID = { kind: 'valid', session: { signedInAt: new Date(0), expiresAt: new Date(1) } } as const;
 
@@ -110,5 +118,43 @@ describe('refuseRoute', () => {
     const res = refuseRoute();
     expect(res.status).toBe(401);
     expect(await res.json()).toEqual({ error: { code: 'unauthorized', message: 'Session ended' } });
+  });
+});
+
+describe('adminAction / adminRoute — the body never runs without a session (AC-12, ADR-0002)', () => {
+  it.each(['none', 'expired', 'unavailable'])('adminAction returns SESSION_ENDED for %s without calling the body', async (kind) => {
+    state.check.mockReturnValue({ kind });
+    const body = vi.fn(async () => 'written');
+    expect(await adminAction(body)).toBe(SESSION_ENDED);
+    expect(body).not.toHaveBeenCalled();
+  });
+
+  it('adminAction refuses a cross-site request even with a valid cookie', async () => {
+    state.cookie = 'tok.1';
+    state.check.mockReturnValue(VALID);
+    state.headers.set('origin', 'https://evil.example');
+    const body = vi.fn(async () => 'written');
+    expect(await adminAction(body)).toBe(SESSION_ENDED);
+    expect(body).not.toHaveBeenCalled();
+  });
+
+  it('adminAction runs the body with the session and returns its result', async () => {
+    state.check.mockReturnValue(VALID);
+    expect(await adminAction(async (session) => session)).toEqual(VALID.session);
+  });
+
+  it('adminRoute answers 401 with the fixed envelope without calling the body', async () => {
+    state.check.mockReturnValue({ kind: 'none' });
+    const body = vi.fn(async () => new Response('secret'));
+    const res = await adminRoute(body);
+    expect(res.status).toBe(401);
+    expect(await res.json()).toEqual(await refuseRoute().json());
+    expect(body).not.toHaveBeenCalled();
+  });
+
+  it('adminRoute returns the response of the body for a valid session', async () => {
+    state.check.mockReturnValue(VALID);
+    const res = await adminRoute(async () => new Response('ok', { status: 201 }));
+    expect(res.status).toBe(201);
   });
 });

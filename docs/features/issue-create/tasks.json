@@ -520,7 +520,7 @@
         "src/app/admin/issues/[key]/[lang]/delete/actions.ts"
       ],
       "file": "docs/features/issue-create/tasks/t24-admin-action-and-route-wrappers.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T25",

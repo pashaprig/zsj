@@ -22,8 +22,8 @@ vi.mock('../../../../_lib/guard', () => ({
       throw Object.assign(new Error('NEXT_REDIRECT'), { url: `/admin/sign-in?next=${path}` });
     return { signedInAt: new Date(0), expiresAt: new Date(1) };
   },
-  requireAdminAction: async () =>
-    state.signedIn ? { signedInAt: new Date(0), expiresAt: new Date(1) } : 'session_ended',
+  adminAction: async (body: (s: unknown) => Promise<unknown>) =>
+    state.signedIn ? body({ signedInAt: new Date(0), expiresAt: new Date(1) }) : 'session_ended',
 }));
 vi.mock('@/modules/issues/server', () => ({
   listIssues: state.listIssues,

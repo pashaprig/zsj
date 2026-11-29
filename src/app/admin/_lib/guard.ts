@@ -5,7 +5,7 @@ import { UnauthorizedError, toErrorResponse } from '@/shared/errors';
 
 /**
  * The Admin area lock (feature ADR-0002). Every Admin page calls requireAdminPage first; every
- * Admin action calls requireAdminAction first; the structural test (tests/admin-guard.test.ts)
+ * Admin action returns through adminAction and every route handler through adminRoute; the structural test (tests/admin-guard.test.ts)
  * fails the build when one forgets.
  */
 
@@ -57,4 +57,22 @@ export async function requireAdminAction(): Promise<AdminSession | SessionEnded>
 export function refuseRoute(): Response {
   const { status, body } = toErrorResponse(new UnauthorizedError('Session ended'));
   return Response.json(body, { status });
+}
+
+/**
+ * Run an Admin server action's body only with a valid same-origin session; otherwise SESSION_ENDED and
+ * the body never runs (AC-12). Every Admin action returns through it as its first statement — the
+ * structural test checks — so no branch can be dropped by mistake.
+ */
+export async function adminAction<T>(body: (session: AdminSession) => Promise<T>): Promise<T | SessionEnded> {
+  const session = await requireAdminAction();
+  if (session === SESSION_ENDED) return SESSION_ENDED;
+  return body(session);
+}
+
+/** The same for an Admin route handler: without a session the answer is the 401 envelope and the body never runs. */
+export async function adminRoute(body: (session: AdminSession) => Promise<Response>): Promise<Response> {
+  const session = await requireAdminAction();
+  if (session === SESSION_ENDED) return refuseRoute();
+  return body(session);
 }

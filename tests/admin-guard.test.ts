@@ -5,9 +5,10 @@ import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
 /**
- * Structural guard test (feature ADR-0002): every Admin page calls requireAdminPage and every Admin
- * action / route handler calls requireAdminAction as its first statement. A deliberate exception
- * needs an allow-list entry with a reason.
+ * Structural guard test (feature ADR-0002): every Admin page calls requireAdminPage first; every Admin
+ * server action returns through adminAction(...) and every route handler through adminRoute(...) as its
+ * first statement, so the body cannot run without a session (issue-create review F11). A deliberate
+ * exception needs an allow-list entry with a reason.
  */
 const ALLOW: { file: string; reason: string; mustCall?: string }[] = [
   { file: 'layout.tsx', reason: 'renders no admin data; the session bar checks on its own' },
@@ -43,6 +44,15 @@ function exportedFunctions(sf: ts.SourceFile, onlyDefault: boolean): Fn[] {
 const firstStatementCalls = (fn: Fn, sf: ts.SourceFile, guard: string) =>
   Boolean(fn.body?.statements[0]?.getText(sf).includes(`${guard}(`));
 
+/** The first statement is `return <wrapper>(…)` — the wrapper decides whether the body runs at all. */
+const firstStatementReturns = (fn: Fn, sf: ts.SourceFile, wrapper: string) => {
+  const first = fn.body?.statements[0];
+  if (!first || !ts.isReturnStatement(first) || !first.expression) return false;
+  let e: ts.Expression = first.expression;
+  while (ts.isAwaitExpression(e) || ts.isParenthesizedExpression(e)) e = e.expression;
+  return ts.isCallExpression(e) && e.expression.getText(sf) === wrapper;
+};
+
 /** Problems found under an Admin app directory, as `<relative file>: <problem>`. */
 export function findUnguarded(root: string): string[] {
   const problems: string[] = [];
@@ -66,10 +76,10 @@ export function findUnguarded(root: string): string[] {
         if (!firstStatementCalls(fn, sf, 'requireAdminPage')) problems.push(`${rel}: page does not call requireAdminPage first`);
     } else if (base === 'route.ts') {
       for (const fn of exportedFunctions(sf, false).filter((f) => HTTP.has(f.name)))
-        if (!firstStatementCalls(fn, sf, 'requireAdminAction')) problems.push(`${rel}: ${fn.name} does not call requireAdminAction first`);
+        if (!firstStatementReturns(fn, sf, 'adminRoute')) problems.push(`${rel}: ${fn.name} does not return adminRoute(...) first`);
     } else if (isUseServer) {
       for (const fn of exportedFunctions(sf, false))
-        if (!firstStatementCalls(fn, sf, 'requireAdminAction')) problems.push(`${rel}: action ${fn.name} does not call requireAdminAction first`);
+        if (!firstStatementReturns(fn, sf, 'adminAction')) problems.push(`${rel}: action ${fn.name} does not return adminAction(...) first`);
     }
   }
   return problems;
@@ -109,16 +119,27 @@ describe('Admin area structural guard (AC-04, AC-05, ADR-0002)', () => {
       'api/route.ts': 'export async function POST() { return new Response(); }',
     });
     expect(findUnguarded(dir).sort()).toEqual([
-      'api/route.ts: POST does not call requireAdminAction first',
-      'issues/actions.ts: action save does not call requireAdminAction first',
+      'api/route.ts: POST does not return adminRoute(...) first',
+      'issues/actions.ts: action save does not return adminAction(...) first',
+    ]);
+  });
+
+  it('fails on the bare guard-and-branch form, whose branch can be dropped unnoticed', () => {
+    const dir = fixture({
+      'x/actions.ts': "'use server';\nexport async function del() { const s = await requireAdminAction(); return remove(); }",
+      'x/route.ts': 'export async function POST() { const s = await requireAdminAction(); return new Response(); }',
+    });
+    expect(findUnguarded(dir).sort()).toEqual([
+      'x/actions.ts: action del does not return adminAction(...) first',
+      'x/route.ts: POST does not return adminRoute(...) first',
     ]);
   });
 
   it('accepts guarded pages, actions and routes', () => {
     const dir = fixture({
       'x/page.tsx': "export default async function P() { await requireAdminPage('/admin/x'); return null; }",
-      'x/actions.ts': "'use server';\nexport async function save() { const s = await requireAdminAction(); return s; }",
-      'x/route.ts': 'export async function GET() { if ((await requireAdminAction()) === SESSION_ENDED) return refuseRoute(); }',
+      'x/actions.ts': "'use server';\nexport async function save(p, fd) { return adminAction(async () => write(fd)); }",
+      'x/route.ts': 'export async function GET(req) { return adminRoute(async () => new Response()); }',
     });
     expect(findUnguarded(dir)).toEqual([]);
   });

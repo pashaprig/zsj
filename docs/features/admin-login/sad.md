@@ -146,7 +146,7 @@ tests/admin-guard.test.ts     structural test: every page / action / route under
 | What | Rule |
 |---|---|
 | Every Admin page | First line `await requireAdminPage('/admin/…')`; never reads admin data before it |
-| Every Admin action (server action or route handler) | First line `await requireAdminAction()`; on refusal does nothing else — no write, no file kept, no paid call. A server action returns the fixed result `session_ended`; a route handler returns `toErrorResponse(new UnauthorizedError('Session ended'))` — the same code and message for every action |
+| Every Admin action (server action or route handler) | First line `return adminAction(async (session) => …)` (server action) or `return adminRoute(async (session) => …)` (route handler) — the wrapper calls `requireAdminAction()` and never runs the body on refusal (issue-create review 2026-11-29 F11, admin-login review F2); on refusal does nothing else — no write, no file kept, no paid call. A server action returns the fixed result `session_ended`; a route handler returns `toErrorResponse(new UnauthorizedError('Session ended'))` — the same code and message for every action |
 | Every Admin form that writes | Built on `AdminForm`, which handles `session_ended` (§4 choice 3); file fields are never restored |
 | New Admin route files | Covered automatically by the structural test; a deliberate exception (layout, not-found, the sign-in page, and the sign-in/sign-out actions, which call `requireSameOrigin()` instead) needs an entry in the test's allow-list with a reason |
 
@@ -517,7 +517,7 @@ No new deployment unit: the feature runs inside the existing Next.js process on 
 | Concept | Convention | Where defined |
 |---|---|---|
 | Authentication | Admin session: random 32-byte token in cookie `zsj_admin` (HttpOnly, Secure in production, SameSite=Lax, Path=/admin), value `<token>.<sign-in time>`; server record keyed by HMAC-SHA256(session secret, token); valid for 7 days from sign-in, absolute | ADR-0001, here |
-| Authorization | `requireAdminPage` / `requireAdminAction` first in every Admin page, action and route handler; structural test in CI | ADR-0002 |
+| Authorization | `requireAdminPage` first in every Admin page; every action / route handler returns through `adminAction` / `adminRoute`; structural test in CI | ADR-0002 |
 | Cross-site forgery | Server actions' built-in same-origin check plus `requireSameOrigin()` refusing any non-GET request whose `Origin` (or `Sec-Fetch-Site`) is not the site itself — called inside `requireAdminAction()` for every Admin action, and directly by sign-in and sign-out | here, spec §6.1 |
 | Caching and framing | `/admin/*` responses: `Cache-Control: no-store`, `Content-Security-Policy: frame-ancestors 'none'`, `X-Frame-Options: DENY`, `X-Robots-Tag: noindex`; every Admin route is rendered per request | `next.config.ts`, spec §6.1 |
 | Error handling | A refused server action returns the fixed result `session_ended`; a refused route handler returns `toErrorResponse(new UnauthorizedError('Session ended'))` (401, code `unauthorized`) — identical for every action, no detail; pages redirect to sign-in; unexpected errors map through `toErrorResponse` without stack traces | `src/shared/errors`, CLAUDE.md, here |

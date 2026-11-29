@@ -7,8 +7,8 @@ acs: ["AC-12"]
 files_hint: ["src/app/admin/_lib/guard.ts", "src/app/admin/_lib/guard.test.ts", "tests/admin-guard.test.ts", "src/app/admin/api/issues/route.ts", "src/app/admin/api/issues/[key]/variants/[language]/route.ts", "src/app/admin/api/variants/[variantId]/cover/route.ts", "src/app/admin/covers/[variant]/[size]/route.ts", "src/app/admin/issues/[key]/[lang]/delete/actions.ts"]
 owner: "Pavlo"
 estimate: "M"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 <!-- Follow-up task from review 2026-11-29. The finding text in the review record is the brief; the source wins. -->

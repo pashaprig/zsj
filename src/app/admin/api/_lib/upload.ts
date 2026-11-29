@@ -2,8 +2,8 @@ import { formatIssueKey, type IssueKey, type StoredVariant } from '@/modules/iss
 import { ValidationError, toErrorResponse } from '@/shared/errors';
 
 /**
- * Shared steps of the three upload route handlers (ADR-0005). The handler itself calls
- * requireAdminAction() first; only then does it come here: the 21 MB cap before the body is read,
+ * Shared steps of the three upload route handlers (ADR-0005). The handler itself returns through
+ * adminRoute() first; only then does it come here: the 21 MB cap before the body is read,
  * then the multipart parse.
  */
 
