@@ -38,6 +38,7 @@ erDiagram
         uuid id PK
         uuid issue_id FK
         text language
+        uuid cover_version
         timestamptz published_at
     }
     article {
@@ -66,7 +67,7 @@ The root is `issue`. Each `issue_variant` belongs to exactly one Issue and is cr
 
 **Aggregate root:** root.
 **Access patterns:** issue by key (year + numbers), the issues of one year ordered by `number_high`, and the previous/next Issue across years → `issue_year_number_high_uq`.
-**Constraints:** UNIQUE (`year`, `number_high`). It follows from issue-create AC-04 (no number is held by two Issues of a year) and serves the archive's lookups. It does **not** by itself stop №7 from being created next to №7–8, because their `number_high` values differ. The full «no shared number» rule belongs to issue-create, either in `domain/` or as a DB constraint (its data-model decides).
+**Constraints:** UNIQUE (`year`, `number_high`). It follows from issue-create AC-04 (no number is held by two Issues of a year) and serves the archive's lookups. It does **not** by itself stop №7 from being created next to №7–8, because their `number_high` values differ. The full «no shared number» rule belongs to issue-create, which enforces it with a separate `issue_number` table, PK (`year`, `number`), one row per held number ([its data-model.md](../issue-create/data-model.md)). The archive does not read that table.
 
 **What the archive relies on:**
 - the issue key «2026-07-08» parses to (`year` 2026, `number_low` 7, `number_high` 8) and maps to exactly one row;
@@ -80,7 +81,7 @@ The root is `issue`. Each `issue_variant` belongs to exactly one Issue and is cr
 | `issue_id` | uuid | NOT NULL, FK → `issue(id)` | indexed by `issue_variant_issue_language_uq` (leading column) |
 | `language` | text | NOT NULL, `uk` or `ru` | content language, separate from the UI locale (CLAUDE.md §i18n); the value set is checked in `domain/` |
 | `published_at` | timestamptz | NULL | the publication marker: NULL means not Published. article-search sets it in the same transaction that makes the articles readable (sad.md §5, Flow 7) and never clears it (no unpublish, issue-create §3). It could be a boolean instead; the archive only tests «is not null» |
-| Cover reference | <!-- TBD --> | — | the archive needs a Cover **findable by (language, issue key, size `full` / `thumb`)** and overwritten in place on replace (sad.md §5, Flow 5). Whether that is a stored path column or a fixed path under `COVERS_DIR` is decided by issue-create's design, together with the module that owns Covers (sad.md §11) |
+| `cover_version` | uuid | NOT NULL | the Cover reference, decided by issue-create ([its data-model.md](../issue-create/data-model.md), [ADR-0002](../issue-create/adr/0002-keep-covers-as-version-named-files-on-the-vps-disk.md)): the live files are `COVERS_DIR/<variant id>/<cover_version>-{full,thumb}.webp`, and `cover_version` is the public ETag. A Cover stays **findable by (language, issue key, size `full` / `thumb`)** through the variant row; files are never overwritten in place — a replacement writes a new version (supersedes «overwritten in place», sad.md §5, Flow 5) |
 
 **Aggregate root:** `issue`.
 **Access patterns:**
