@@ -26,7 +26,7 @@
 | T16 | Build the list of Issues (SCR-01) with IssueRow and VariantCell, and the «Номери» link on the Admin start page (SCR-07) | ui | Pavlo | M | T12 | done | COMMIT |
 | T17 | Build the Create Issue form (SCR-02) on AdminForm with two CoverPickers sending to POST /admin/api/issues | ui | Pavlo | M | T13, T15 | done | COMMIT |
 | T18 | Build the Add variant form (SCR-03) and the Replace Cover form (SCR-04) | ui | Pavlo | M | T13, T15 | done | COMMIT |
-| T19 | Build the delete confirmation page (SCR-05) with the guarded deleteVariant server action | ui | Pavlo | S | T12 | todo | — |
+| T19 | Build the delete confirmation page (SCR-05) with the guarded deleteVariant server action | ui | Pavlo | S | T12 | done | COMMIT |
 | T20 | Add the feature integration tests: nothing kept without a session, nothing public before publishing, and the create and list latency targets | tests | Pavlo | M | T13, T14, T16, T19 | todo | — |
 
 **Total:** 20 tasks, ~17.5 person-days (S ≈ ½ day, M ≈ 1 day).

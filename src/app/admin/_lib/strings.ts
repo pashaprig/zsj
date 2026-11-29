@@ -111,6 +111,19 @@ export const ADMIN_STRINGS = {
       `У номера може бути лише одна ${language === 'uk' ? 'українська' : 'російська'} версія.`,
     replaceItsCover: 'Замінити її обкладинку',
   },
+  deleteVariant: {
+    title: 'Видалення — Адмінка ЗСЖ',
+    issueQuestion: (label: string) => `Видалити ${label}?`,
+    variantQuestion: (variant: string, label: string) => `Видалити ${variant} ${label}?`,
+    lastVariant:
+      'Це остання версія номера — номер буде видалено разом з нею та її обкладинкою. Рік і номер звільняться.',
+    oneOfTwo: (other: 'uk' | 'ru') =>
+      `Буде видалено лише цю версію та її обкладинку. ${other === 'uk' ? 'Українська' : 'Російська'} версія не зміниться.`,
+    deleteIssue: 'Так, видалити номер',
+    deleteVariant: 'Так, видалити версію',
+    deleting: 'Видалення…',
+    toList: 'До номерів',
+  },
   covers: {
     choose: 'Обрати файл',
     change: 'Змінити',

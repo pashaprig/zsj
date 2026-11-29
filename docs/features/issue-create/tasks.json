@@ -425,7 +425,7 @@
         "src/app/admin/_lib/strings.ts"
       ],
       "file": "docs/features/issue-create/tasks/t19-delete-confirmation-page.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T20",
