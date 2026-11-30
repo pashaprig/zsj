@@ -21,8 +21,11 @@ describe('migrations on PGlite', () => {
     expect(rows[0]!.d).toBeCloseTo(1);
   });
 
-  it('reverts the last migration with its down pair, then re-applies', async () => {
-    expect(await rollbackLast(t.client)).toBe('0000_init');
+  it('reverts every migration with its down pair, down to 0000_init, then re-applies', async () => {
+    let tag: string | null;
+    let last: string | null = null;
+    while ((tag = await rollbackLast(t.client)) !== null) last = tag;
+    expect(last).toBe('0000_init');
     expect(await hasVector()).toBe(false);
     expect(await rollbackLast(t.client)).toBeNull();
     await t.migrate();

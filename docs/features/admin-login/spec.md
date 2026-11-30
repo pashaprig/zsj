@@ -92,7 +92,7 @@ Traceability:
 
 **Given** the Admin is not signed in and opened the sign-in form
 **When** the Admin enters the correct Admin password
-**Then** the Admin lands in the Admin area — on the page they originally asked for, or its start page — and sees that they are signed in; the place they return to is always an Admin area page, and any other destination (another site, a public page, an unknown address) sends them to the Admin area start page instead
+**Then** the Admin lands in the Admin area — on the page they originally asked for, or its start page — and sees that they are signed in; the place they return to is always an Admin area address, and a destination outside the Admin area (another site, a public page) sends them to the Admin area start page instead; a remembered Admin area address that has no page leads to the Admin not-found page, as in AC-04
 
 ### AC-02 (US-01) — error
 
@@ -194,5 +194,5 @@ Counting rules: only wrong attempts made in the last 15 minutes count (a rolling
 
 ## 8. Open questions
 
-- [ ] Does the app on the chosen VPS see each Visitor's real address? (The shared HS-300M host was ruled out on 2026-11-26; on a VPS our own nginx sits in front of the app.) Default now: nginx passes the real address and overwrites any address the visitor claims, and the app counts attempts only by that; confirm once the VPS tariff is chosen, in particular that the provider puts no extra proxy in front. — owner: Pavlo, due: before `/sdd:design admin-login` (tied to roadmap D2)
+- [ ] Does the app on the chosen VPS see each Visitor's real address? (The shared HS-300M host was ruled out on 2026-11-26; on a VPS our own nginx sits in front of the app.) Default now: nginx passes the real address and overwrites any address the visitor claims, and the app counts attempts only by that; confirm once the VPS tariff is chosen, in particular that the provider puts no extra proxy in front. — owner: Pavlo, due: before deploy (roadmap step 6; tied to roadmap D2). *Originally due before `/sdd:design admin-login`; missed because D2 is still open — design assumes nginx is the only proxy (sad.md §11).*
 - [ ] Should the Admin be notified when sign-in attempts are being paused (someone is guessing)? Default now: no notification, only an application-log entry (address + time, kept 30 days). — owner: Pavlo, due: before `/sdd:tasks admin-login`

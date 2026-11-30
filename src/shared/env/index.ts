@@ -5,8 +5,10 @@ export const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   DATABASE_URL: z.string().url(),
   EMBEDDINGS_API_KEY: z.string().min(1),
-  ADMIN_PASSWORD_HASH: z.string().min(1),
-  SESSION_SECRET: z.string().min(32),
+  // Optional at boot and never defaulted: the auth module judges them «available» or «unavailable»
+  // so a broken value closes sign-in while the public site keeps working (admin-login AC-03).
+  ADMIN_PASSWORD_HASH: z.string().optional(),
+  SESSION_SECRET: z.string().optional(),
   COVERS_DIR: z.string().min(1),
 });
 

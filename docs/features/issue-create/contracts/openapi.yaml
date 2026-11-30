@@ -1,0 +1,531 @@
+# issue-create — Admin upload routes and the Admin Cover route.
+# DERIVED, not hand-written: fields ← data-model.md; error responses ← sad.md §6 flows 1, 3, 4, 5 and the
+# Cross-cutting flow; endpoint list ← spec.md §4 US-01, US-02, US-03, US-04; outcomes ← spec.md §5.
+# Field origins and the drift check: api-sync-report.md (next to this file).
+#
+# Scope. sad.md target_surfaces is [web-frontend]: these routes are called only by the site's own Admin
+# pages (fetch from client components on AdminForm, sad.md §4), never by outside clients. They are still
+# HTTP endpoints with multipart bodies and typed refusals, and sad.md §5 leaves their paths to `api`, so
+# they are written down here as an internal contract. The list of Issues (a server-rendered page) and
+# delete (a server action) are not HTTP endpoints; their shapes are in api-sync-report.md §C.
+#
+# Deviations from the api skill's defaults, by repo convention (CLAUDE.md, admin-login ADR-0001/0002):
+#   - error envelope { error: { code, message, details? } } and the flat codes of src/shared/errors;
+#   - cookie session `zsj_admin` + same-origin check instead of BearerAuth;
+#   - Admin paths under /admin, no /api/v1 versioning (one app, no outside consumers);
+#   - no list endpoint, so no cursor pagination.
+openapi: 3.1.0
+
+info:
+  title: issue-create Admin routes
+  version: 0.1.0
+  description: |
+    Every reading feature of the ЗСЖ site hangs off an Issue: the cover archive lists Issues, search
+    results and article pages show an Issue's number, year and Cover, and articles can be uploaded only
+    into a Language variant that already exists. These routes let the Admin register an Issue by its year
+    and number(s) with one or both Language variants, each with its Cover picture; add the missing variant
+    later; replace a Cover, also after publishing; and see Cover thumbnails of unpublished variants in the
+    Admin list. Every route checks the Admin session before it reads the request body, so a picture sent
+    without a session is never kept (spec AC-12, AC-13; ADR-0005). Nothing written here is visible to
+    Readers until article-search publishes the variant's articles (AC-11).
+
+servers:
+  - url: https://zoj.com.ua
+    description: Production (VPS behind nginx; nginx allows bodies up to 21 MB on /admin/api/ only)
+  - url: http://localhost:3000
+    description: Local
+
+security:
+  - AdminSession: []
+
+tags:
+  - name: issues
+    description: Issues and their Language variants (module `issues`)
+  - name: covers
+    description: Cover pictures (module `issues`)
+
+paths:
+  /admin/api/issues:
+    post:
+      tags: [issues]
+      summary: Create an Issue with one or both Language variants and their Covers
+      description: |
+        US-01, AC-01 … AC-04, AC-12, AC-13; sad.md §6 flow 1.
+        Order of checks: Admin session and same origin (before the body is read) → declared body length
+        ≤ 21 MB → every field and every picture header, all errors collected → «is any of these numbers
+        already held this year» → Covers processed one at a time → one transaction inserting the Issue, its
+        held numbers and its variants. A unique violation in that transaction (a double send, a resend
+        after a slow answer, a second tab) is answered as the same 409, and the Cover copies just written
+        are removed. No Idempotency-Key: the database's unique keys make a repeated send harmless (AC-04).
+      operationId: createIssue
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { $ref: "#/components/schemas/IssueCreate" }
+            encoding:
+              languages: { style: form, explode: true }
+              cover_uk: { contentType: "image/jpeg, image/png, image/webp" }
+              cover_ru: { contentType: "image/jpeg, image/png, image/webp" }
+            example:
+              year: 2026
+              number: "11"
+              languages: [ru]
+              cover_ru: "<binary JPEG, PNG or WebP>"
+      responses:
+        "201":
+          description: Created — the Admin is taken to the list at the new Issue, each variant with «no articles yet» (AC-01)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/IssueCreated" }
+              example:
+                issue:
+                  key: "2026-11"
+                  year: 2026
+                  number_low: 11
+                  number_high: 11
+                  variants:
+                    - id: "01936f3e-0000-7000-8000-000000000001"
+                      language: ru
+                      cover_version: "01936f3e-0000-7000-8000-0000000000c1"
+                      published_at: null
+        "400":
+          $ref: "#/components/responses/IssueInvalid"
+        "401":
+          $ref: "#/components/responses/SessionEnded"
+        "409":
+          description: |
+            A number is already held this year — by the same Issue sent twice, or by an overlapping single or
+            double Issue (AC-04). Nothing is created; the chosen Covers are applied nowhere. `details.holder_key`
+            names the Issue that holds the number, so the page can offer to open it.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ConflictError" }
+              example:
+                error:
+                  code: conflict
+                  message: This Issue already exists
+                  details: { reason: issue_exists, holder_key: "2026-07-08" }
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /admin/api/issues/{key}/variants/{language}:
+    parameters:
+      - $ref: "#/components/parameters/IssueKey"
+      - $ref: "#/components/parameters/Language"
+    post:
+      tags: [issues]
+      summary: Add the missing Language variant of an Issue with its Cover
+      description: |
+        US-02, AC-03, AC-05, AC-06, AC-12; sad.md §6 flow 4.
+        Session first, then ≤ 21 MB, then the picture header, then the Issue and its variants; the Cover is
+        processed only when the language is free. A unique violation on insert (a double send) is answered
+        as the same 409 and the copies just written are removed. A key that does not parse, or an Issue that
+        no longer exists (deleted in another tab), is 404.
+      operationId: addVariant
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { $ref: "#/components/schemas/CoverUpload" }
+            encoding:
+              cover: { contentType: "image/jpeg, image/png, image/webp" }
+            example:
+              cover: "<binary JPEG, PNG or WebP>"
+      responses:
+        "201":
+          description: Added — the list shows both variants; the other variant's state is unchanged (AC-05)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/VariantAdded" }
+              example:
+                issue_key: "2026-11"
+                variant:
+                  id: "01936f3e-0000-7000-8000-000000000002"
+                  language: uk
+                  cover_version: "01936f3e-0000-7000-8000-0000000000c2"
+                  published_at: null
+        "400":
+          $ref: "#/components/responses/CoverInvalid"
+        "401":
+          $ref: "#/components/responses/SessionEnded"
+        "404":
+          $ref: "#/components/responses/IssueGone"
+        "409":
+          description: |
+            This language already has a variant (AC-06), also when a double send won the race. `details.variant_id`
+            lets the page offer to replace that variant's Cover instead (SCR-04).
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ConflictError" }
+              example:
+                error:
+                  code: conflict
+                  message: An Issue has only one variant per language
+                  details: { reason: language_taken, variant_id: "01936f3e-0000-7000-8000-000000000001" }
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /admin/api/variants/{variantId}/cover:
+    parameters:
+      - $ref: "#/components/parameters/VariantId"
+    put:
+      tags: [covers]
+      summary: Replace a Language variant's Cover, also after its articles are published
+      description: |
+        US-04, AC-03, AC-08, AC-12; sad.md §6 flow 3.
+        Addressed by the variant id, not the issue key, so a stale tab can never replace the Cover of a
+        variant recreated under the same key (the same rule as delete and publish, ADR-0006). Session first,
+        then ≤ 21 MB, then the picture header and processing; then the variant row is locked and its
+        `cover_version` set to a new value; then the old copies are removed. On any refusal the current
+        Cover stays. Readers see the new Cover within 60 s at the same public address (new ETag).
+      operationId: replaceCover
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { $ref: "#/components/schemas/CoverUpload" }
+            encoding:
+              cover: { contentType: "image/jpeg, image/png, image/webp" }
+            example:
+              cover: "<binary JPEG, PNG or WebP>"
+      responses:
+        "200":
+          description: Replaced — state, articles and their addresses unchanged (AC-08)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CoverReplaced" }
+              example:
+                variant:
+                  id: "01936f3e-0000-7000-8000-000000000001"
+                  language: ru
+                  cover_version: "01936f3e-0000-7000-8000-0000000000c3"
+                  published_at: "2026-11-20T10:00:00Z"
+        "400":
+          $ref: "#/components/responses/CoverInvalid"
+        "401":
+          $ref: "#/components/responses/SessionEnded"
+        "404":
+          $ref: "#/components/responses/VariantGone"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /admin/covers/{variantId}/{size}:
+    parameters:
+      - $ref: "#/components/parameters/VariantId"
+      - in: path
+        name: size
+        required: true
+        schema: { $ref: "#/components/schemas/CoverSize" }
+    get:
+      tags: [covers]
+      summary: Admin-only Cover copy, also of unpublished variants
+      description: |
+        US-03, AC-07, AC-11, AC-12; sad.md §6 flow 5 and Cross-cutting. Used for the list's thumbnails. Never
+        cached (`Cache-Control: no-store`), never reachable without an Admin session; Readers use the public
+        route `/covers/<lang>/<issue key>/<size>` of cover-archive, which serves Published variants only.
+      operationId: getAdminCover
+      responses:
+        "200":
+          description: The live copy named by the variant's `cover_version`
+          headers:
+            Cache-Control:
+              schema: { type: string, const: no-store }
+          content:
+            image/webp:
+              schema: { type: string, contentMediaType: image/webp }
+        "401":
+          $ref: "#/components/responses/SessionEnded"
+        "404":
+          description: No such variant (deleted, or the id or size does not parse), or its file is missing
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example:
+                error: { code: not_found, message: Cover not found }
+
+components:
+  securitySchemes:
+    AdminSession:
+      type: apiKey
+      in: cookie
+      name: zsj_admin
+      description: |
+        The Admin session cookie (admin-login ADR-0001). Every route calls `requireAdminAction()` first: the
+        request must also come from this site (Origin / Sec-Fetch-Site). Either check failing → 401 from
+        `refuseRoute()`, and the request body is never read (ADR-0005).
+
+  parameters:
+    IssueKey:
+      in: path
+      name: key
+      required: true
+      description: The issue key, «2026-11» or «2026-07-08» (domain `parseIssueKey`); one that does not parse is 404
+      schema: { $ref: "#/components/schemas/IssueKey" }
+    Language:
+      in: path
+      name: language
+      required: true
+      schema: { $ref: "#/components/schemas/Language" }
+    VariantId:
+      in: path
+      name: variantId
+      required: true
+      description: The Language variant's id (`issue_variant.id`); one that does not parse is 404
+      schema: { type: string, format: uuid }
+
+  responses:
+    SessionEnded:
+      description: |
+        No valid Admin session, or a request from another site (AC-12, AC-13). Nothing changes, nothing is kept;
+        AdminForm treats it as `session_ended`, keeps the typed fields and asks for the pictures again after sign-in.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example:
+            error: { code: unauthorized, message: Session ended }
+    IssueInvalid:
+      description: |
+        A field or a picture breaks its rule (AC-02, AC-03), or the declared body is over 21 MB. Every wrong
+        field and every rejected picture is listed together; nothing is created; the page keeps the form and
+        the good pictures.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ValidationError" }
+          example:
+            error:
+              code: validation_error
+              message: Some fields are invalid
+              details:
+                fields:
+                  - { field: number, rule: number_format }
+                covers:
+                  - { language: uk, reason: side_too_short }
+    CoverInvalid:
+      description: The picture breaks a Cover rule (AC-03), or the declared body is over 21 MB; nothing is added or changed, the current Cover stays
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ValidationError" }
+          example:
+            error:
+              code: validation_error
+              message: The Cover is not accepted
+              details:
+                covers:
+                  - { reason: unsupported_type }
+    IssueGone:
+      description: The key does not parse, or the Issue no longer exists, e.g. deleted in another tab (sad.md flow 4)
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example:
+            error: { code: not_found, message: The Issue no longer exists }
+    VariantGone:
+      description: The variant no longer exists — deleted meanwhile or from another tab; the new copies are removed (sad.md flow 3)
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example:
+            error: { code: not_found, message: The variant no longer exists }
+    InternalError:
+      description: Unexpected failure (e.g. the image library fails); nothing is kept, no stack trace or file name is returned
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example:
+            error: { code: internal_error, message: Internal error }
+
+  schemas:
+    # ── Error envelope (src/shared/errors ErrorEnvelope + an optional `details`) ──────────────────────
+    Error:
+      type: object
+      required: [error]
+      additionalProperties: false
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          additionalProperties: false
+          properties:
+            code:
+              type: string
+              description: A code from src/shared/errors; `conflict` comes with the new ConflictError (sad.md §2)
+              enum: [validation_error, unauthorized, not_found, conflict, internal_error]
+            message: { type: string }
+            details:
+              type: object
+              description: Structured context; present on validation_error and conflict only
+    ValidationError:
+      allOf:
+        - $ref: "#/components/schemas/Error"
+        - type: object
+          properties:
+            error:
+              type: object
+              properties:
+                code: { const: validation_error }
+                details:
+                  type: object
+                  additionalProperties: false
+                  properties:
+                    fields:
+                      type: array
+                      items: { $ref: "#/components/schemas/FieldError" }
+                    covers:
+                      type: array
+                      items: { $ref: "#/components/schemas/CoverError" }
+                    body:
+                      type: string
+                      enum: [body_too_large, malformed]
+                      description: |
+                        body_too_large — the declared body length is over 21 MB; nothing else was read.
+                        malformed — the body is not a readable multipart form (wrong boundary or content type, cut off); nothing was stored.
+    FieldError:
+      type: object
+      required: [field, rule]
+      additionalProperties: false
+      properties:
+        field: { type: string, enum: [year, number, languages] }
+        rule:
+          type: string
+          description: |
+            year_required, year_range (2002 to next calendar year); number_required, number_format (a whole
+            number 1–24, or two consecutive numbers within 1–24, «7-8»); language_required (no Language variant chosen)
+          enum: [year_required, year_range, number_required, number_format, language_required]
+    CoverError:
+      type: object
+      required: [reason]
+      additionalProperties: false
+      properties:
+        language:
+          description: Which variant's picture; absent on add-variant and replace (one picture)
+          $ref: "#/components/schemas/Language"
+        reason:
+          type: string
+          description: |
+            cover_required (a chosen language without a picture); unsupported_type (not JPEG, PNG or WebP by
+            content — the file name is ignored); unreadable; file_too_large (> 10 MB); side_too_short (longer
+            side < 600 px); side_too_long (longer side > 6 000 px or over 36 megapixels) — AC-03, ADR-0003
+          enum: [cover_required, unsupported_type, unreadable, file_too_large, side_too_short, side_too_long]
+    ConflictError:
+      allOf:
+        - $ref: "#/components/schemas/Error"
+        - type: object
+          properties:
+            error:
+              type: object
+              properties:
+                code: { const: conflict }
+                details:
+                  type: object
+                  required: [reason]
+                  additionalProperties: false
+                  properties:
+                    reason: { type: string, enum: [issue_exists, language_taken] }
+                    holder_key:
+                      description: On issue_exists — the Issue that holds the number (AC-04)
+                      $ref: "#/components/schemas/IssueKey"
+                    variant_id:
+                      type: string
+                      format: uuid
+                      description: On language_taken — the existing variant, to offer replacing its Cover (AC-06)
+
+    # ── Domain values ────────────────────────────────────────────────────────────────────────────────
+    IssueKey:
+      type: string
+      description: year + two-digit number(s); a double issue's numbers are consecutive (checked in domain)
+      pattern: "^\\d{4}-\\d{2}(-\\d{2})?$"
+      examples: ["2026-11", "2026-07-08"]
+    Language:
+      type: string
+      enum: [uk, ru]
+      description: Content language of a Language variant (issue_variant.language), separate from the UI locale
+    CoverSize:
+      type: string
+      enum: [full, thumb]
+      description: full ≤ 1 600 px / ≤ 300 KB, thumb ≤ 560 px / ≤ 60 KB, both WebP (ADR-0004)
+
+    # ── Requests ─────────────────────────────────────────────────────────────────────────────────────
+    IssueCreate:
+      type: object
+      required: [year, number, languages]
+      properties:
+        year:
+          type: integer
+          minimum: 2002
+          description: issue.year — 2002 to next calendar year (the upper bound moves with the clock, checked in domain)
+        number:
+          type: string
+          pattern: "^\\d{1,2}([-–]\\d{1,2})?$"
+          description: |
+            «11» or «7-8» (an en dash is accepted). Parsed into issue.number_low / number_high: 1–24, a double
+            issue's numbers consecutive — the range and the step are domain rules reported as number_format
+        languages:
+          type: array
+          minItems: 1
+          maxItems: 2
+          uniqueItems: true
+          items: { $ref: "#/components/schemas/Language" }
+        cover_uk:
+          type: string
+          contentMediaType: application/octet-stream
+          description: The uk Cover picture; required when languages has uk. JPEG, PNG or WebP by content, ≤ 10 MB
+        cover_ru:
+          type: string
+          contentMediaType: application/octet-stream
+          description: The ru Cover picture; required when languages has ru. Same rules
+    CoverUpload:
+      type: object
+      required: [cover]
+      properties:
+        cover:
+          type: string
+          contentMediaType: application/octet-stream
+          description: JPEG, PNG or WebP by content, ≤ 10 MB, longer side 600–6 000 px (AC-03)
+
+    # ── Responses ────────────────────────────────────────────────────────────────────────────────────
+    Variant:
+      type: object
+      required: [id, language, cover_version, published_at]
+      additionalProperties: false
+      properties:
+        id: { type: string, format: uuid, description: issue_variant.id }
+        language: { $ref: "#/components/schemas/Language" }
+        cover_version: { type: string, format: uuid, description: issue_variant.cover_version — names the live copies }
+        published_at:
+          type: [string, "null"]
+          format: date-time
+          description: issue_variant.published_at — null until article-search publishes (always null on create and add)
+    Issue:
+      type: object
+      required: [key, year, number_low, number_high, variants]
+      additionalProperties: false
+      properties:
+        key: { $ref: "#/components/schemas/IssueKey" }
+        year: { type: integer, minimum: 2002, description: issue.year }
+        number_low: { type: integer, minimum: 1, maximum: 24, description: issue.number_low }
+        number_high: { type: integer, minimum: 1, maximum: 24, description: issue.number_high }
+        variants:
+          type: array
+          minItems: 1
+          maxItems: 2
+          items: { $ref: "#/components/schemas/Variant" }
+    IssueCreated:
+      type: object
+      required: [issue]
+      additionalProperties: false
+      properties:
+        issue: { $ref: "#/components/schemas/Issue" }
+    VariantAdded:
+      type: object
+      required: [issue_key, variant]
+      additionalProperties: false
+      properties:
+        issue_key: { $ref: "#/components/schemas/IssueKey" }
+        variant: { $ref: "#/components/schemas/Variant" }
+    CoverReplaced:
+      type: object
+      required: [variant]
+      additionalProperties: false
+      properties:
+        variant: { $ref: "#/components/schemas/Variant" }

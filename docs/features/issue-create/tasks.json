@@ -1,0 +1,713 @@
+{
+  "slug": "issue-create",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Declare the Issue tables in Drizzle, promote the staged create_issue migration with its down, add the seed helpers",
+      "layer": "migration",
+      "deps": [],
+      "acs": [
+        "AC-04",
+        "AC-06"
+      ],
+      "dod": "The promoted create_issue migration applies and reverts cleanly on createTestDb(), and an integration test shows the held-number PK and the per-language unique key reject duplicates.",
+      "files_hint": [
+        "docs/features/issue-create/migrations/01_create_issue.up.sql",
+        "docs/features/issue-create/migrations/01_create_issue.down.sql",
+        "src/modules/issues/infra/schema.ts",
+        "src/shared/db/schema.ts",
+        "drizzle/",
+        "tests/helpers/seed-issues.ts",
+        "src/modules/issues/infra/schema.int.test.ts"
+      ],
+      "file": "docs/features/issue-create/tasks/t1-issue-tables-migration.md",
+      "status": "done"
+    },
+    {
+      "id": "T2",
+      "title": "Add the Issue draft rules and the Cover input and output rules to issues/domain",
+      "layer": "domain",
+      "deps": [],
+      "acs": [
+        "AC-02",
+        "AC-03"
+      ],
+      "dod": "Unit tests show parseIssueDraft returns every wrong field with its rule code and checkCoverHeader returns the AC-03 reason for each rejected picture header.",
+      "files_hint": [
+        "src/modules/issues/domain/issue-draft.ts",
+        "src/modules/issues/domain/issue-draft.test.ts",
+        "src/modules/issues/domain/cover-rules.ts",
+        "src/modules/issues/domain/cover-rules.test.ts"
+      ],
+      "file": "docs/features/issue-create/tasks/t2-issue-draft-and-cover-rules.md",
+      "status": "done"
+    },
+    {
+      "id": "T3",
+      "title": "Add ConflictError with details to the shared errors and define the Admin ports of issues with in-memory fakes",
+      "layer": "app",
+      "deps": [],
+      "acs": [
+        "AC-04",
+        "AC-06",
+        "AC-10"
+      ],
+      "dod": "toErrorResponse maps ConflictError to 409 with code conflict and copies details, and unit tests show the in-memory IssueStore fake refuses a held number and a taken language like the database does.",
+      "files_hint": [
+        "src/shared/errors/index.ts",
+        "src/shared/errors/index.test.ts",
+        "src/modules/issues/application/admin-ports.ts",
+        "src/modules/issues/application/admin-fakes.test-helpers.ts",
+        "src/modules/issues/application/admin-fakes.test.ts"
+      ],
+      "file": "docs/features/issue-create/tasks/t3-conflict-error-and-admin-ports.md",
+      "status": "done"
+    },
+    {
+      "id": "T4",
+      "title": "Process Covers with sharp one at a time: header check by content, then upright sRGB WebP copies within the byte caps",
+      "layer": "infra",
+      "deps": [
+        "T2",
+        "T3"
+      ],
+      "acs": [
+        "AC-03"
+      ],
+      "dod": "Tests with the real sharp on the sample pictures show each rejected header's reason, upright sRGB metadata-free WebP copies within 1600 px/300 KB and 560 px/60 KB, and that the queue never runs two Covers at once.",
+      "files_hint": [
+        "package.json",
+        "package-lock.json",
+        "src/modules/issues/infra/sharp-cover-processor.ts",
+        "src/modules/issues/infra/sharp-cover-processor.test.ts",
+        "tests/fixtures/covers/"
+      ],
+      "file": "docs/features/issue-create/tasks/t4-sharp-cover-processor.md",
+      "status": "done"
+    },
+    {
+      "id": "T5",
+      "title": "Keep Cover copies as version-named files under COVERS_DIR with atomic writes, removal and a startup sweep",
+      "layer": "infra",
+      "deps": [
+        "T3"
+      ],
+      "acs": [
+        "AC-08",
+        "AC-09"
+      ],
+      "dod": "Integration tests on a temporary COVERS_DIR show atomic version-named writes, reads by variant id and version, removal of a version and of a variant, and a sweep that removes only unreferenced files; cover-archive's cover-file-reader task is re-pointed at this store.",
+      "files_hint": [
+        "src/modules/issues/infra/disk-cover-store.ts",
+        "src/modules/issues/infra/disk-cover-store.int.test.ts",
+        "docs/features/cover-archive/tasks/cover-file-reader.md",
+        "docs/features/cover-archive/tasks.json"
+      ],
+      "file": "docs/features/issue-create/tasks/t5-disk-cover-store.md",
+      "status": "done"
+    },
+    {
+      "id": "T6",
+      "title": "Implement the Drizzle IssueStore writes with held-number and per-language uniqueness and the variant row lock",
+      "layer": "infra",
+      "deps": [
+        "T1",
+        "T3"
+      ],
+      "acs": [
+        "AC-04",
+        "AC-06",
+        "AC-09",
+        "AC-10",
+        "AC-10b"
+      ],
+      "dod": "Integration tests on createTestDb() show a double create yields one Issue and a 409 naming the holder, a second variant of one language is refused, a published variant cannot be deleted, deleting the last variant removes the Issue and frees its numbers, and withLockedVariant on a deleted id is NotFound.",
+      "files_hint": [
+        "src/modules/issues/infra/issue-store.ts",
+        "src/modules/issues/infra/issue-store.int.test.ts"
+      ],
+      "file": "docs/features/issue-create/tasks/t6-issue-store-repository.md",
+      "status": "done"
+    },
+    {
+      "id": "T7",
+      "title": "Implement the Drizzle IssueListReader: year headings, the open year's Issues with variants, a variant by id and the live Cover refs",
+      "layer": "infra",
+      "deps": [
+        "T1",
+        "T3"
+      ],
+      "acs": [
+        "AC-07"
+      ],
+      "dod": "Integration tests on createTestDb() show the year headings newest first, the open year's Issues ordered by number_high descending with their variants, variantById, and liveCovers listing every (variant id, cover_version).",
+      "files_hint": [
+        "src/modules/issues/infra/issue-list-reader.ts",
+        "src/modules/issues/infra/issue-list-reader.int.test.ts"
+      ],
+      "file": "docs/features/issue-create/tasks/t7-issue-list-reader.md",
+      "status": "done"
+    },
+    {
+      "id": "T8",
+      "title": "Add the createIssue use case: collect every field and picture error, pre-check held numbers, process Covers, insert in one transaction",
+      "layer": "app",
+      "deps": [
+        "T2",
+        "T3"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-02",
+        "AC-03",
+        "AC-04"
+      ],
+      "dod": "Unit tests with the in-memory fakes show createIssue returns all field and picture errors together and writes nothing, answers a held number with issue_exists and the holder key without processing, and on a lost race removes the copies it wrote.",
+      "files_hint": [
+        "src/modules/issues/application/create-issue.ts",
+        "src/modules/issues/application/create-issue.test.ts"
+      ],
+      "file": "docs/features/issue-create/tasks/t8-create-issue-use-case.md",
+      "status": "done"
+    },
+    {
+      "id": "T9",
+      "title": "Add the addVariant and replaceCover use cases with the files-then-database order and cleanup on refusal",
+      "layer": "app",
+      "deps": [
+        "T2",
+        "T3"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-05",
+        "AC-06",
+        "AC-08"
+      ],
+      "dod": "Unit tests with the in-memory fakes show addVariant refuses a taken language with language_taken before processing and on a lost race, and replaceCover keeps the current Cover on any refusal and removes the old version only after the new one is committed.",
+      "files_hint": [
+        "src/modules/issues/application/add-variant.ts",
+        "src/modules/issues/application/add-variant.test.ts",
+        "src/modules/issues/application/replace-cover.ts",
+        "src/modules/issues/application/replace-cover.test.ts"
+      ],
+      "file": "docs/features/issue-create/tasks/t9-add-variant-and-replace-cover-use-cases.md",
+      "status": "done"
+    },
+    {
+      "id": "T10",
+      "title": "Add the delete rule to issues/domain and the deleteVariant use case that removes the Cover files after commit",
+      "layer": "app",
+      "deps": [
+        "T3"
+      ],
+      "acs": [
+        "AC-09",
+        "AC-10"
+      ],
+      "dod": "Unit tests show deleteVariant returns issueDeleted true for the last variant, refuses a published variant with variant_published, answers a missing variant with not_found, and removes the Cover directory only after the store commits.",
+      "files_hint": [
+        "src/modules/issues/domain/delete-rule.ts",
+        "src/modules/issues/domain/delete-rule.test.ts",
+        "src/modules/issues/application/delete-variant.ts",
+        "src/modules/issues/application/delete-variant.test.ts"
+      ],
+      "file": "docs/features/issue-create/tasks/t10-delete-variant-use-case.md",
+      "status": "done"
+    },
+    {
+      "id": "T11",
+      "title": "Add the variant state to issues/domain and the listIssues use case producing the IssueList view",
+      "layer": "app",
+      "deps": [
+        "T3"
+      ],
+      "acs": [
+        "AC-05",
+        "AC-07"
+      ],
+      "dod": "Unit tests show listIssues returns years newest first, the requested year open when it has Issues (else the newest), rows by higher number newest first, and per language none, no_articles or published with its count.",
+      "files_hint": [
+        "src/modules/issues/domain/variant-state.ts",
+        "src/modules/issues/domain/variant-state.test.ts",
+        "src/modules/issues/application/list-issues.ts",
+        "src/modules/issues/application/list-issues.test.ts"
+      ],
+      "file": "docs/features/issue-create/tasks/t11-list-issues-use-case.md",
+      "status": "done"
+    },
+    {
+      "id": "T12",
+      "title": "Wire the Admin use cases and the publish lock helper into the issues public API, run the Cover sweep at startup and log the Issue events",
+      "layer": "wiring",
+      "deps": [
+        "T4",
+        "T5",
+        "T6",
+        "T7",
+        "T8",
+        "T9",
+        "T10",
+        "T11"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-10b"
+      ],
+      "dod": "An integration test on createTestDb() and a temporary COVERS_DIR creates an Issue through the composed public API and finds it in listIssues with its thumbnail readable, withLockedVariant is exported, and the startup sweep removes an orphan file.",
+      "files_hint": [
+        "src/modules/issues/index.ts",
+        "src/modules/issues/infra/compose.ts",
+        "src/instrumentation.ts",
+        "src/modules/issues/issues-admin.int.test.ts"
+      ],
+      "file": "docs/features/issue-create/tasks/t12-wire-admin-issues-api.md",
+      "status": "done"
+    },
+    {
+      "id": "T13",
+      "title": "Add the three upload route handlers that check the Admin session before reading the body and map results to the contract",
+      "layer": "ports",
+      "deps": [
+        "T12"
+      ],
+      "acs": [
+        "AC-04",
+        "AC-06",
+        "AC-12",
+        "AC-13"
+      ],
+      "dod": "Route tests show each handler answers 401 without reading the body when the session or origin fails, 400 body_too_large on a declared length over 21 MB, and 201/200/400/404/409 with the contract's envelope otherwise.",
+      "files_hint": [
+        "src/app/admin/api/_lib/upload.ts",
+        "src/app/admin/api/issues/route.ts",
+        "src/app/admin/api/issues/[key]/variants/[language]/route.ts",
+        "src/app/admin/api/variants/[variantId]/cover/route.ts",
+        "src/app/admin/api/upload-routes.int.test.ts"
+      ],
+      "file": "docs/features/issue-create/tasks/t13-upload-route-handlers.md",
+      "status": "done"
+    },
+    {
+      "id": "T14",
+      "title": "Add the guarded, never-cached Admin Cover route for list thumbnails of any variant",
+      "layer": "ports",
+      "deps": [
+        "T12"
+      ],
+      "acs": [
+        "AC-07",
+        "AC-11",
+        "AC-12"
+      ],
+      "dod": "Route tests show the Admin Cover route answers 401 without a session, 404 for an unknown variant, bad size or missing file, and 200 image/webp with Cache-Control no-store for a signed-in Admin, also for an unpublished variant.",
+      "files_hint": [
+        "src/app/admin/covers/[variant]/[size]/route.ts",
+        "src/app/admin/covers/admin-cover-route.int.test.ts"
+      ],
+      "file": "docs/features/issue-create/tasks/t14-admin-cover-route.md",
+      "status": "done"
+    },
+    {
+      "id": "T15",
+      "title": "Extend AdminForm to send to upload routes with fetch and build the CoverPicker that keeps a chosen picture across refusals",
+      "layer": "ui",
+      "deps": [],
+      "acs": [
+        "AC-02",
+        "AC-03",
+        "AC-13"
+      ],
+      "dod": "Component tests show AdminForm maps an upload route's 401 to session_ended keeping typed fields but no file, maps 400 details onto fields and pictures, and CoverPicker keeps its picture across a refusal and shows the browser pre-check reason.",
+      "files_hint": [
+        "src/app/admin/_components/admin-form.tsx",
+        "src/app/admin/_components/admin-form.test.tsx",
+        "src/app/admin/issues/_components/cover-picker.tsx",
+        "src/app/admin/issues/_components/cover-picker.test.tsx",
+        "src/app/admin/_lib/strings.ts"
+      ],
+      "file": "docs/features/issue-create/tasks/t15-admin-form-upload-and-cover-picker.md",
+      "status": "done"
+    },
+    {
+      "id": "T16",
+      "title": "Build the list of Issues (SCR-01) with IssueRow and VariantCell, and the «Номери» link on the Admin start page (SCR-07)",
+      "layer": "ui",
+      "deps": [
+        "T12"
+      ],
+      "acs": [
+        "AC-05",
+        "AC-07",
+        "AC-12"
+      ],
+      "dod": "Render tests show SCR-01 in its default, empty, success, error, thumbnail-missing and redirect states per the manifest, with no delete action on a published cell and closed years rendered as links without Covers.",
+      "files_hint": [
+        "src/app/admin/issues/page.tsx",
+        "src/app/admin/issues/_components/issue-row.tsx",
+        "src/app/admin/issues/_components/variant-cell.tsx",
+        "src/app/admin/issues/issue-list.test.tsx",
+        "src/app/admin/page.tsx",
+        "src/app/admin/_lib/strings.ts"
+      ],
+      "file": "docs/features/issue-create/tasks/t16-issue-list-page.md",
+      "status": "done"
+    },
+    {
+      "id": "T17",
+      "title": "Build the Create Issue form (SCR-02) on AdminForm with two CoverPickers sending to POST /admin/api/issues",
+      "layer": "ui",
+      "deps": [
+        "T13",
+        "T15"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-02",
+        "AC-03",
+        "AC-04",
+        "AC-13"
+      ],
+      "dod": "Component tests show SCR-02 in its default, picture chosen, pending, validation fields, validation picture, conflict, error, session ended and success states per the manifest.",
+      "files_hint": [
+        "src/app/admin/issues/new/page.tsx",
+        "src/app/admin/issues/new/create-issue-form.tsx",
+        "src/app/admin/issues/new/create-issue-form.test.tsx",
+        "src/app/admin/_lib/strings.ts"
+      ],
+      "file": "docs/features/issue-create/tasks/t17-create-issue-page.md",
+      "status": "done"
+    },
+    {
+      "id": "T18",
+      "title": "Build the Add variant form (SCR-03) and the Replace Cover form (SCR-04)",
+      "layer": "ui",
+      "deps": [
+        "T13",
+        "T15"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-05",
+        "AC-06",
+        "AC-08",
+        "AC-13"
+      ],
+      "dod": "Component tests show SCR-03 and SCR-04 in every state of the manifest, including the conflict state that offers replacing the existing variant's Cover and the replace form keeping the current Cover on refusal.",
+      "files_hint": [
+        "src/app/admin/issues/[key]/[lang]/add/page.tsx",
+        "src/app/admin/issues/[key]/[lang]/add/add-variant-form.tsx",
+        "src/app/admin/issues/[key]/[lang]/cover/page.tsx",
+        "src/app/admin/issues/[key]/[lang]/cover/replace-cover-form.tsx",
+        "src/app/admin/issues/[key]/[lang]/single-cover-forms.test.tsx",
+        "src/app/admin/_lib/strings.ts"
+      ],
+      "file": "docs/features/issue-create/tasks/t18-add-variant-and-replace-cover-pages.md",
+      "status": "done"
+    },
+    {
+      "id": "T19",
+      "title": "Build the delete confirmation page (SCR-05) with the guarded deleteVariant server action",
+      "layer": "ui",
+      "deps": [
+        "T12"
+      ],
+      "acs": [
+        "AC-09",
+        "AC-10",
+        "AC-12"
+      ],
+      "dod": "Tests show the server action refuses without a session, returns the DeleteVariantResult shapes, and the page renders the only-variant, one-of-two and refused-published states per the manifest.",
+      "files_hint": [
+        "src/app/admin/issues/[key]/[lang]/delete/page.tsx",
+        "src/app/admin/issues/[key]/[lang]/delete/actions.ts",
+        "src/app/admin/issues/[key]/[lang]/delete/delete-page.test.tsx",
+        "src/app/admin/_lib/strings.ts"
+      ],
+      "file": "docs/features/issue-create/tasks/t19-delete-confirmation-page.md",
+      "status": "done"
+    },
+    {
+      "id": "T20",
+      "title": "Add the feature integration tests: nothing kept without a session, nothing public before publishing, and the create and list latency targets",
+      "layer": "tests",
+      "deps": [
+        "T13",
+        "T14",
+        "T16",
+        "T19"
+      ],
+      "acs": [
+        "AC-11",
+        "AC-12"
+      ],
+      "dod": "Integration tests show every Issue action without a session leaves the database and COVERS_DIR unchanged, a created variant is unpublished and reachable only through the guarded Admin Cover route, create with a 10 MB Cover stays under 5 s and the list with 600 Issues under 1 s.",
+      "files_hint": [
+        "tests/issue-create.int.test.ts",
+        "tests/issue-create-latency.int.test.ts",
+        "tests/helpers/seed-issues.ts"
+      ],
+      "file": "docs/features/issue-create/tasks/t20-issue-create-feature-tests.md",
+      "status": "done"
+    },
+    {
+      "id": "T21",
+      "title": "Accept a phone JPEG with data after its end marker and flatten transparent PNGs onto white",
+      "layer": "infra",
+      "deps": [],
+      "acs": [
+        "AC-01",
+        "AC-03"
+      ],
+      "dod": "A JPEG with an appended block (Samsung SEFH/SEFT, Motion Photo MP4) after FF D9 is read and processed; a truncated JPEG is still refused as unreadable; an RGBA PNG with transparent pixels yields copies whose transparent areas are white, not black.",
+      "files_hint": [
+        "src/modules/issues/infra/sharp-cover-processor.ts",
+        "src/modules/issues/infra/sharp-cover-processor.test.ts",
+        "tests/fixtures/covers/index.ts"
+      ],
+      "file": "docs/features/issue-create/tasks/t21-cover-processor-phone-jpeg-and-white-background.md",
+      "status": "done"
+    },
+    {
+      "id": "T22",
+      "title": "Make the startup Cover sweep refuse to empty COVERS_DIR and touch only variant-id folders",
+      "layer": "infra",
+      "deps": [],
+      "acs": [],
+      "dod": "With an empty live set the sweep removes nothing and the startup logs issues.cover.sweep.skipped; root entries whose names are not UUIDs are never removed; the normal sweep of unreferenced versions and variant folders still works.",
+      "files_hint": [
+        "src/modules/issues/infra/disk-cover-store.ts",
+        "src/modules/issues/infra/disk-cover-store.int.test.ts",
+        "src/modules/issues/infra/compose.ts",
+        "src/modules/issues/issues-admin.int.test.ts"
+      ],
+      "file": "docs/features/issue-create/tasks/t22-safe-startup-cover-sweep.md",
+      "status": "done"
+    },
+    {
+      "id": "T23",
+      "title": "Pin the FOR UPDATE row locks of delete and the publish lock with a test",
+      "layer": "tests",
+      "deps": [],
+      "acs": [
+        "AC-10",
+        "AC-10b"
+      ],
+      "dod": "A test fails when .for('update') is removed from the Issue-row lock in deleteVariant or from lockVariant (delete and withLockedVariant).",
+      "files_hint": [
+        "src/modules/issues/infra/issue-store.int.test.ts"
+      ],
+      "file": "docs/features/issue-create/tasks/t23-row-lock-sql-test.md",
+      "status": "done"
+    },
+    {
+      "id": "T24",
+      "title": "Add adminAction and adminRoute wrappers that never run the body without a session, and require them structurally",
+      "layer": "ports",
+      "deps": [],
+      "acs": [
+        "AC-12"
+      ],
+      "dod": "adminAction(fn) returns SESSION_ENDED and adminRoute(fn) returns the 401 envelope without calling fn when there is no valid same-origin session; every Admin server action and route handler returns through them as its first statement; the structural test fails on a guard-and-branch entry point that does not use the wrapper.",
+      "files_hint": [
+        "src/app/admin/_lib/guard.ts",
+        "src/app/admin/_lib/guard.test.ts",
+        "tests/admin-guard.test.ts",
+        "src/app/admin/api/issues/route.ts",
+        "src/app/admin/api/issues/[key]/variants/[language]/route.ts",
+        "src/app/admin/api/variants/[variantId]/cover/route.ts",
+        "src/app/admin/covers/[variant]/[size]/route.ts",
+        "src/app/admin/issues/[key]/[lang]/delete/actions.ts"
+      ],
+      "file": "docs/features/issue-create/tasks/t24-admin-action-and-route-wrappers.md",
+      "status": "done"
+    },
+    {
+      "id": "T25",
+      "title": "Answer a malformed multipart body with the contract's 400, not a 500",
+      "layer": "ports",
+      "deps": [
+        "T24"
+      ],
+      "acs": [
+        "AC-02"
+      ],
+      "dod": "A body that is not parseable multipart (wrong boundary, cut off, wrong content type) gets 400 with the IssueInvalid envelope and nothing is stored or logged as issues.upload.failed.",
+      "files_hint": [
+        "src/app/admin/api/_lib/upload.ts",
+        "src/app/admin/api/upload-routes.int.test.ts"
+      ],
+      "file": "docs/features/issue-create/tasks/t25-malformed-multipart-400.md",
+      "status": "done"
+    },
+    {
+      "id": "T26",
+      "title": "Keep the typed fields after a refused send and show «choose the file again» on forms with a CoverPicker",
+      "layer": "ui",
+      "deps": [],
+      "acs": [
+        "AC-02",
+        "AC-13"
+      ],
+      "dod": "After any answer that is not ok, the fields the Admin sent (year, number, ticked languages) are put back after React's form reset; hasFileField counts a file input with no name, so the restored notice on SCR-02/03/04 includes form.chooseFileAgain.",
+      "files_hint": [
+        "src/app/admin/_components/admin-form.tsx",
+        "src/app/admin/_components/admin-form.test.tsx"
+      ],
+      "file": "docs/features/issue-create/tasks/t26-admin-form-keeps-fields-and-file-notice.md",
+      "status": "done"
+    },
+    {
+      "id": "T27",
+      "title": "Forget the server's picture reason on a new choice, focus the error summary and tie the picker buttons to their label",
+      "layer": "ui",
+      "deps": [
+        "T26"
+      ],
+      "acs": [
+        "AC-02",
+        "AC-03"
+      ],
+      "dod": "Choosing or removing a picture hides the previous send's server reason until the next answer; on a non-ok answer focus moves to the error summary / conflict / failure alert (tabIndex -1) and the per-picker message is not a second live alert; the hidden file input is out of the tab order and the visible picker buttons carry the picker label and the reason.",
+      "files_hint": [
+        "src/app/admin/issues/_components/cover-picker.tsx",
+        "src/app/admin/issues/_components/cover-picker.test.tsx",
+        "src/app/admin/issues/_components/form-bits.tsx",
+        "src/app/admin/issues/new/create-issue-form.tsx",
+        "src/app/admin/issues/[key]/[lang]/add/add-variant-form.tsx",
+        "src/app/admin/issues/[key]/[lang]/cover/replace-cover-form.tsx"
+      ],
+      "file": "docs/features/issue-create/tasks/t27-cover-picker-reason-focus-a11y.md",
+      "status": "done"
+    },
+    {
+      "id": "T28",
+      "title": "Disable «Скасувати» while deleting and refuse a delete whose last-variant warning no longer matches",
+      "layer": "ui",
+      "deps": [
+        "T24",
+        "T27"
+      ],
+      "acs": [
+        "AC-09"
+      ],
+      "dod": "While the delete runs both «Видалити» and «Скасувати» are disabled; the form sends what the Admin confirmed (one variant vs the whole Issue) and the store refuses with conflict reason issue_changed, deleting nothing, when that no longer matches; the page then shows the current question again.",
+      "files_hint": [
+        "src/app/admin/issues/_components/form-bits.tsx",
+        "src/app/admin/issues/[key]/[lang]/delete/delete-form.tsx",
+        "src/app/admin/issues/[key]/[lang]/delete/actions.ts",
+        "src/app/admin/issues/[key]/[lang]/delete/delete-page.test.tsx",
+        "src/modules/issues/application/admin-ports.ts",
+        "src/modules/issues/application/delete-variant.ts",
+        "src/modules/issues/application/delete-variant.test.ts",
+        "src/modules/issues/application/admin-fakes.test-helpers.ts",
+        "src/modules/issues/infra/issue-store.ts",
+        "src/modules/issues/infra/issue-store.int.test.ts",
+        "src/modules/issues/server.ts",
+        "src/app/admin/_lib/strings.ts",
+        "docs/features/issue-create/contracts/api-sync-report.md"
+      ],
+      "file": "docs/features/issue-create/tasks/t28-delete-page-pending-and-changed-guard.md",
+      "status": "done"
+    },
+    {
+      "id": "T29",
+      "title": "Render the «Номери» link on the Admin start page with the Button link primitive",
+      "layer": "ui",
+      "deps": [],
+      "acs": [],
+      "dod": "The start page link to /admin/issues is Button asChild variant=link around next/link, like every other Admin link.",
+      "files_hint": [
+        "src/app/admin/page.tsx",
+        "src/app/admin/admin-shell.test.tsx"
+      ],
+      "file": "docs/features/issue-create/tasks/t29-start-page-link-button.md",
+      "status": "done"
+    },
+    {
+      "id": "T30",
+      "title": "Keep server-owned hidden fields on refill, and document and test the changed-meanwhile delete state",
+      "layer": "ui",
+      "deps": [],
+      "acs": [
+        "AC-09"
+      ],
+      "dod": "applyDraft never writes a hidden field (refill after a refusal and the sign-in draft restore), so after issue_changed the delete page posts the refreshed lastVariant and the new question can be confirmed; screens.md SCR-05 has the conflict / issue_changed state and the deleteVariant(variantId, lastVariant) signature; sad.md §6 flow 2 has the issue_changed alt branch; a component test renders the S.changed Alert with the refreshed question.",
+      "files_hint": [
+        "src/app/admin/_components/admin-form.tsx",
+        "src/app/admin/_components/admin-form.test.tsx",
+        "src/app/admin/issues/[key]/[lang]/delete/delete-form.tsx",
+        "src/app/admin/issues/[key]/[lang]/delete/delete-page.test.tsx",
+        "docs/features/issue-create/screens.md",
+        "docs/features/issue-create/sad.md"
+      ],
+      "file": "docs/features/issue-create/tasks/t30-delete-page-keeps-server-question.md",
+      "status": "done"
+    },
+    {
+      "id": "T31",
+      "title": "Make the structural guard test see every export form of an Admin entry point",
+      "layer": "tests",
+      "deps": [],
+      "acs": [
+        "AC-12"
+      ],
+      "dod": "tests/admin-guard.test.ts collects exported function declarations, exported variable statements, export { … } lists and default exports; detects 'use server' from the parsed prologue (comments allowed before it) and flags function bodies with their own 'use server'; fails on an Admin route.ts or 'use server' file with no recognised export; one fixture per form proves each is caught. All current entry points still pass.",
+      "files_hint": [
+        "tests/admin-guard.test.ts"
+      ],
+      "file": "docs/features/issue-create/tasks/t31-guard-test-sees-every-export.md",
+      "status": "done"
+    },
+    {
+      "id": "T32",
+      "title": "Announce a picture-only refusal on the Add variant and Replace Cover forms and give focus a target",
+      "layer": "ui",
+      "deps": [],
+      "acs": [
+        "AC-03"
+      ],
+      "dod": "On SCR-03 and SCR-04 an answer carrying only a cover reason renders a destructive Alert with the reason text inside FocusOnAnswer, so the focus target is not empty and the reason is announced; a test pins that a cover-only answer gives a non-empty focus target.",
+      "files_hint": [
+        "src/app/admin/issues/_components/form-bits.tsx",
+        "src/app/admin/issues/_components/form-bits.test.tsx",
+        "src/app/admin/issues/[key]/[lang]/add/add-variant-form.tsx",
+        "src/app/admin/issues/[key]/[lang]/cover/replace-cover-form.tsx"
+      ],
+      "file": "docs/features/issue-create/tasks/t32-single-cover-refusal-announced.md",
+      "status": "done"
+    },
+    {
+      "id": "T33",
+      "title": "Pin AdminForm's refill wiring with a structural test",
+      "layer": "tests",
+      "deps": [
+        "T30"
+      ],
+      "acs": [
+        "AC-02"
+      ],
+      "dod": "A test fails if admin-form.tsx stops calling refillAfterAnswer from an effect keyed on the action state; no new test environment.",
+      "files_hint": [
+        "src/app/admin/_components/admin-form.test.tsx"
+      ],
+      "file": "docs/features/issue-create/tasks/t33-admin-form-refill-wiring-test.md",
+      "status": "done"
+    },
+    {
+      "id": "T34",
+      "title": "Bring creating an Issue with a ~10 MB Cover under the 5 s target",
+      "layer": "infra",
+      "deps": [],
+      "acs": [],
+      "dod": "Measured where the ~7 s goes (Cover processing vs database / disk); the product path is sped up where it is slow, or the test measures only the product's part if the harness dominates; tests/issue-create-latency.int.test.ts is green against the unchanged 5 s target from spec §6, and the full npm test is green.",
+      "files_hint": [
+        "src/modules/issues/infra/sharp-cover-processor.ts",
+        "src/modules/issues/infra/sharp-cover-processor.test.ts",
+        "tests/issue-create-latency.int.test.ts"
+      ],
+      "file": "docs/features/issue-create/tasks/t34-cover-create-latency.md",
+      "status": "done"
+    }
+  ]
+}

@@ -27,5 +27,14 @@
     "serviceUrls": {
       "ukrposhta": "https://example.com/subscribe-placeholder"
     }
+  },
+  "NotFound": {
+    "title": "Сторінку не знайдено",
+    "body": "Такої сторінки на сайті немає. Номери газети можна переглянути в архіві.",
+    "toArchive": "До архіву"
+  },
+  "Archive": {
+    "years": "Роки",
+    "subscribe": "Оформити передплату"
   }
 }

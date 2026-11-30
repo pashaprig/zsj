@@ -1,6 +1,6 @@
 ---
 status: living
-updated_at: "2026-11-28"
+updated_at: "2026-11-29"
 ---
 
 # Roadmap — zsj
@@ -20,9 +20,9 @@ Readers of ЗСЖ in Ukrainian and Russian browse the cover archive on `zoj.com.
 | # | Step | Source | Size | Status |
 |---|---|---|:---:|---|
 | 1 | Project skeleton with bilingual layout, language switcher and placeholder Advertising / Subscription pages (one paragraph and a placeholder link each; their content is step 7) — via `/sdd:scaffold` | `docs/architecture-map.md` §Stack; `docs/idea-brief.md` §7 Recommendation | S | shipped |
-| 2 | Admin sign-in: one password, session, `/admin` closed to everyone else → [`features/admin-login/`](features/admin-login/) | `docs/idea-brief.md` §5 Out of scope (password-protected admin) | S | spec'd |
-| 3 | Admin creates an Issue (year + number, double issues «№7–8», no month) and its Language variants (UA, RU — Russian only before 2022), each with its Cover; replaces a Cover; deletes while unpublished → [`features/issue-create/`](features/issue-create/) | `docs/idea-brief.md` §3 Users (Адмін) | M | spec'd |
-| 4 | Reader browses the cover archive by language, one year at a time, and opens an Issue page (Cover, article titles in paper order, previous / next issue); the language switch leads to the other language's Archive, never to the same Issue's other variant → [`features/cover-archive/`](features/cover-archive/) | `docs/idea-brief.md` §7 Recommendation (public part) | S | spec'd |
+| 2 | Admin sign-in: one password, session, `/admin` closed to everyone else → [`features/admin-login/`](features/admin-login/) | `docs/idea-brief.md` §5 Out of scope (password-protected admin) | S | shipped |
+| 3 | Admin creates an Issue (year + number, double issues «№7–8», no month) and its Language variants (UA, RU — Russian only before 2022), each with its Cover; replaces a Cover; deletes while unpublished → [`features/issue-create/`](features/issue-create/) | `docs/idea-brief.md` §3 Users (Адмін) | M | shipped |
+| 4 | Reader browses the cover archive by language, one year at a time, and opens an Issue page (Cover, article titles in paper order, previous / next issue); the language switch leads to the other language's Archive, never to the same Issue's other variant → [`features/cover-archive/`](features/cover-archive/) | `docs/idea-brief.md` §7 Recommendation (public part) | S | building |
 | 5 | Article indexing and semantic search: admin uploads a Language variant's Word file, corrects the proposed split, tags every article and publishes; a reader's natural-language query returns excerpt + issue with cover + subscribe call (UA→RU fallback), each article has a public page with similar articles; also closes cover-archive AC-09 (article pages) and AC-10 → [`features/article-search/`](features/article-search/) | `docs/idea-brief.md` §2 Problem; §5 Out of scope (search language rule) | L | spec'd |
 | 6 | Deploy to `zoj.com.ua`: GitHub Actions builds standalone, applies migrations, ships over SSH, restarts the app's service on the VPS (nginx in front) | `docs/idea-brief.md` §5 Out of scope (domain and hosting); `docs/architecture-map.md` §Constraints & known tech-debt | S | idea |
 | 7 | Info pages and home page (`site-pages`): Subscription (subscription indexes for each language, the Ukrposhta link), Advertising (contact for advertisers) and Contacts (editorial office), with real content in both languages; the home page shows the latest issue, the search box and the subscribe call. Texts live in the UI messages and are changed by a developer | `docs/idea-brief.md` §3 Users (Рекламодавець); §7 Recommendation (public part); old site `zoj.com.ua` menu (Подписка, Реклама, Контакты) | S | idea |
@@ -100,3 +100,5 @@ The path is a single lane: every step builds on the one before. Step 7's info pa
 | Step | Shipped | Link |
 |---|---|---|
 | 1 · Project skeleton | 2026-11-25 | commit `71c6ad6` (scaffold: materialize skeleton) |
+| 2 · Admin sign-in | 2026-11-29 | [changelog](features/admin-login/_ship/changelog.md) · [PR #1](https://github.com/pashaprig/zsj/pull/1) (with issue-create) |
+| 3 · Issue create | 2026-11-29 | [changelog](features/issue-create/_ship/changelog.md) · [PR #1](https://github.com/pashaprig/zsj/pull/1) (with admin-login) |

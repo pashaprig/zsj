@@ -4,18 +4,23 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Link, usePathname } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { cn } from '@/lib/utils';
+import { switchTarget } from './language-switch-target';
 
-/** Switches the UI locale while keeping the current path. */
+/**
+ * Switches the UI locale. Issue, article and archive year pages lead to the other language's
+ * archive with a year hint (ADR-0003); other pages keep their path.
+ */
 export function LanguageSwitcher() {
   const pathname = usePathname();
   const current = useLocale();
   const t = useTranslations('Nav');
+  const other = switchTarget(pathname, new Date());
   return (
     <nav aria-label={t('language')} className="flex gap-1 text-sm">
       {routing.locales.map((locale) => (
         <Link
           key={locale}
-          href={pathname}
+          href={locale === current ? pathname : other}
           locale={locale}
           aria-current={locale === current ? 'true' : undefined}
           className={cn(
