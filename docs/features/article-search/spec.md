@@ -2,7 +2,7 @@
 status: Draft
 owner: "Pavlo"
 reviewers: ["Tech Lead", "Security Lead"]
-updated_at: "2026-11-28"
+updated_at: "2026-12-04"
 feature_size: "L"
 ---
 
@@ -30,6 +30,8 @@ Traceability and owner decisions recorded during this specify run:
 - **Decision: a Subscribe call on the search page too** — once on the results and «nothing found» pages, not on every card (owner decision 2026-11-27, keeps brief §7 / roadmap D4).
 - **Decision: the language switch on an article page** leads to the other language's Archive, never to the same article or Issue in the other variant, and article pages carry no other-language counterpart for search engines — see [cover-archive](../cover-archive/spec.md) AC-09, AC-11 (owner, 2026-11-28).
 - **Decision: Word only.** PDF stays out (owner decision 2026-11-27; D1 — PDFs do carry a text layer, but are not needed).
+- **Decision: order the whole issue by phone.** The article page offers, next to the Subscribe call, to order the whole issue of the newspaper by phone; the issue number on an article page is not a link to read on in the Issue page (owner decision 2026-12-04, during ux-flows).
+- **Decision: link previews show the cover.** A shared article's link preview shows the cover of its Language variant together with its search-engine title and description (owner decision 2026-12-04, during ux-flows).
 
 ## 2. Goals
 
@@ -153,7 +155,7 @@ Query rule (all of US-01): the question is part of the results page's address, s
 
 **Given** an article of a published Language variant
 **When** a Reader opens it from a search result
-**Then** the Reader sees the article title, its full text with its paragraphs and sub-headings, the cover of its Language variant, the issue number and year, and the Subscribe call at the end of the text
+**Then** the Reader sees the article title, its full text with its paragraphs and sub-headings, the cover of its Language variant, the issue number and year, and at the end of the text the Subscribe call together with an offer to order the whole issue by phone, showing the editorial office's phone number
 
 ### AC-07 (US-04) — error
 
@@ -243,7 +245,7 @@ Query rule (all of US-01): the question is part of the results page's address, s
 
 **Given** the Admin's preview of a Language variant
 **When** the Admin opens an article in the preview
-**Then** the article already has a search-engine title (from its title and the paper's name) and a description (from its first sentences), both prefilled within the limits of AC-20 — cut at a whole word, and for the title the paper's name is dropped first — so the site's own prefill never blocks publishing; the Admin can edit both, and once published they are what search engines and link previews show for the article page
+**Then** the article already has a search-engine title (from its title and the paper's name) and a description (from its first sentences), both prefilled within the limits of AC-20 — cut at a whole word, and for the title the paper's name is dropped first — so the site's own prefill never blocks publishing; the Admin can edit both, and once published they are what search engines and link previews show for the article page; a link preview also shows the cover of the article's Language variant
 
 ### AC-20 (US-10) — error (description limits)
 
@@ -290,4 +292,5 @@ The owner decided not to measure Reader behaviour on the site (roadmap D4); the 
 ## 8. Open questions
 
 - [ ] What is the exact address of the Ukrposhta subscription page the Subscribe call leads to? Decided (owner, 2026-11-27): the Subscribe call leads to Ukrposhta's subscription page for the newspaper; the owner gives the exact address after implementation. Default now: the site's «Subscription» info page until the address is set, and setting it must not need a code change. — owner: Pavlo, due: before roadmap step 6 (deploy)
+- [ ] What phone number does the «order the whole issue by phone» offer show (AC-06)? Default now: the owner gives the number before launch; setting or changing it must not need a code change, like the subscription address. — owner: Pavlo, due: before roadmap step 6 (deploy)
 - [ ] The «close enough» bar for search results is not known until it is tried on real articles. Default now: tuned on the owner's 20 test questions (§6 Search relevance). — owner: Pavlo, due: before `/sdd:tasks article-search`
