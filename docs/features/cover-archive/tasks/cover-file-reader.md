@@ -9,8 +9,8 @@ files_hint: ["src/modules/issues/infra/cover-files.ts", "src/modules/issues/infr
 owner: "Pavlo"
 estimate: "S"
 context_budget: "S"
-status: "blocked"
-step: "external — needs issue-create T5 (disk Cover store) and T7 (variant lookup) committed; then set todo"
+status: "done"
+step: "COMMIT"
 ---
 
 <!-- To the executing agent: work from what is inlined here. If a slice is insufficient, ambiguous,
@@ -74,8 +74,8 @@ Internal — no API surface. Implements `CoverFiles` (T4): `version(lang, key, s
 
 ## Checklist
 
-- [ ] `src/modules/issues/infra/cover-files.ts` — `createCoverFiles(db, coverStore)`: (language, issue key) → the Published variant's id and `cover_version` (one query over `issue_year_number_high_uq` + `issue_variant_issue_language_uq`), then `coverStore.read(variantId, version, size)`; `version()` returns `cover_version`.
-- [ ] `cover-files.int.test.ts` — `createTestDb()` + `seedIssue` + a `mkdtemp` COVERS_DIR: a replaced Cover gives a new version tag; an unpublished or missing variant gives `null`; a missing file gives `null`.
+- [x] `src/modules/issues/infra/cover-files.ts` — `createCoverFiles(db, coverStore)`: (language, issue key) → the Published variant's id and `cover_version` (one query over `issue_year_number_high_uq` + `issue_variant_issue_language_uq`), then `coverStore.read(variantId, version, size)`; `version()` returns `cover_version`.
+- [x] `cover-files.int.test.ts` — `createTestDb()` + `seedIssue` + a `mkdtemp` COVERS_DIR: a replaced Cover gives a new version tag; an unpublished or missing variant gives `null`; a missing file gives `null`.
 
 ## Edge cases
 
@@ -88,5 +88,5 @@ Internal — no API surface. Implements `CoverFiles` (T4): `version(lang, key, s
 
 ## Definition of Done
 
-- [ ] integration test: replaced Cover → new version tag; unpublished / missing variant and missing file → `null`
-- [ ] lint + typecheck + test + build clean
+- [x] integration test: replaced Cover → new version tag; unpublished / missing variant and missing file → `null`
+- [x] lint + typecheck + test + build clean
