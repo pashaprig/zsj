@@ -330,7 +330,288 @@ sequenceDiagram
     end
 ```
 
-The `sequences` stage adds the remaining flows (article page and address resolution, upload and preview, corrections and re-upload matching, link previews) and maps every AC to a flow or branch.
+### Flow 3: open an article by its address (US-04, US-09 — AC-05, AC-06, AC-07, AC-15b, AC-18)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as user (Reader)
+    participant UI as ui
+    participant S as service
+    participant D as data-store
+    Note over U,UI: Precondition: the Reader opens an article address from a search card, an Issue page, a shared link, a bookmark or a search engine (SCR-02)
+    U->>UI: opens the Russian article address «2026-11/bronhit»
+    UI->>S: get article page (ru, issue key 2026-11, slug bronhit)
+    S->>S: parses the issue key and the slug strictly
+    alt malformed key or slug
+        S-->>UI: not found
+        UI-->>U: «page not found» in the site's language with search and the archive (SCR-03)
+    else well-formed
+        S->>D: finds the Published ru variant of 2026-11 and the address register row for the slug
+        Note over S,D: read hint for data-model: register lookup by variant and slug, variant by language and issue key with publication state
+        D-->>S: register row or nothing
+        alt no Published variant, unknown slug, or the slug's article was removed
+            S-->>UI: not found
+            UI-->>U: «page not found» with search and the archive, never another article
+        else the slug is an older address of a live article
+            S-->>UI: moved to the article's current slug
+            UI-->>U: permanent redirect to the current address
+        else the slug is the article's current address
+            S->>D: reads the article title, body blocks, search-engine fields, issue number and year, Cover address
+            D-->>S: article
+            S-->>UI: article page view
+            UI-->>U: title, full text with paragraphs and sub-headings, Cover, issue number and year, at the end the Subscribe call and the offer to order the whole issue by phone (when a number is configured)
+            Note over UI: the page carries the Russian interface, an indexable canonical address and no other-language counterpart
+        end
+    end
+    Note over U,S: Postcondition: one public address per article on its variant's language version, never an id, the same article for anyone
+```
+
+### Flow 4: keep reading the newspaper (US-05 — AC-08, AC-09)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as user (Reader)
+    participant UI as ui
+    participant S as service
+    participant D as data-store
+    Note over U,UI: Precondition: the Reader reads an article of the ru variant of Issue №11, 2026, tagged «Бронхит» (Flow 3)
+    UI->>S: get the end block for the article
+    S->>D: reads the other articles of the same variant in paper order
+    Note over S,D: read hint for data-model: articles by variant ordered by position
+    D-->>S: titles, positions, current addresses
+    S->>S: orders every other article from the one after this, wrapping to the variant's start, never the article itself
+    S->>D: reads ru articles of other Published variants sharing at least one tag
+    Note over S,D: read hint for data-model: article tags by tag, tags by article, limited to one language
+    D-->>S: candidates with shared-tag counts and issue year and number
+    S->>S: orders by most shared tags, then newer issue, keeps 5
+    S-->>UI: «More from this issue» list, «Similar articles» list
+    alt a list is empty
+        UI-->>U: that list is left out, the Subscribe call still shown
+    else lists have articles
+        UI-->>U: Subscribe call, «More from this issue» (10 following) with «show all», «Similar articles» (up to 5)
+    end
+    opt the Reader taps «show all»
+        UI-->>U: the list expands in place to every other article of the variant in paper order, no new request for another page
+    end
+    Note over U,S: Postcondition: every listed article is of the same variant language as the page, Tags are never shown to the Reader
+```
+
+### Flow 5: upload a Language variant's Word file and see the preview (US-06 — AC-10, AC-12, AC-16, AC-17)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor A as user (Admin)
+    participant UI as ui
+    participant S as service
+    participant D as data-store
+    Note over A,UI: Precondition: the Admin chose «upload articles» for the ru variant of Issue №11, 2026 on the list of Issues (SCR-07)
+    A->>UI: opens the upload page of the variant
+    UI->>S: checks the Admin session, finds the variant by issue key and language
+    alt no valid Admin session
+        S-->>UI: refused
+        UI-->>A: sign-in page, nothing uploaded (SCR-12)
+    else the Issue or this variant does not exist
+        S-->>UI: no variant
+        UI-->>A: «create the Issue and its variant with a cover first», no upload accepted (SCR-08)
+    else this session already has a preview of the variant
+        S->>D: reads this session's preview of the variant
+        D-->>S: preview document
+        S-->>UI: preview
+        UI-->>A: the preview reopens (SCR-09)
+    else variant exists, no preview
+        S-->>UI: upload form, with a replace warning if the variant is already published
+        UI-->>A: upload page (SCR-08)
+        A->>UI: chooses a Word file and sends it
+        UI->>S: sends the file, the session is checked before the file is read
+        alt session ended, or a request without a session sent directly
+            S-->>UI: refused, the file is not read
+            UI-->>A: sign-in page, nothing changes
+        else over 10 MB, not a .docx (an older .doc, .rtf or .odt is named), unreadable, or no article titles found
+            S->>S: checks size, signature, capped unzip and parse, proposes the split
+            S-->>UI: refused with the reason
+            UI-->>A: the reason on the upload page, nothing changes in the variant
+        else readable file with titles
+            Note over S: reads one file at a time, parsing in slices so public pages keep answering, up to 30 s
+            S->>S: proposes articles in paper order, rubric labels as first tags, prefilled search-engine title and description
+            S->>D: replaces any preview of this variant with the new one, tied to this Admin session
+            Note over S,D: persists the preview (one per variant, linked to the Admin session, deleted with it)
+            D-->>S: ok
+            S-->>UI: preview
+            UI-->>A: found articles in paper order, each with title, beginning of text, length and tags (SCR-09)
+        end
+    end
+    Note over A,S: Postcondition: nothing of the preview is visible to Readers, the variant's published articles are unchanged
+```
+
+### Flow 6: correct the preview, tag the articles and describe them for search engines (US-06, US-07, US-10 — AC-11, AC-13b, AC-19, AC-20)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor A as user (Admin)
+    participant UI as ui
+    participant S as service
+    participant D as data-store
+    Note over A,UI: Precondition: this Admin session holds the preview of the ru variant of Issue №11, 2026 (Flow 5, SCR-09)
+    A->>UI: opens an article of the preview
+    UI->>S: get the preview article
+    S->>D: reads this session's preview of the variant
+    D-->>S: preview document
+    S-->>UI: title, full text, tags (the rubric label «БРОНХИТ» already the first tag), prefilled search-engine title and description within 70 and 160 characters
+    UI-->>A: preview article (SCR-10)
+    opt the Admin types a tag
+        UI->>S: suggest tags (ru, typed text)
+        S->>D: reads tags used on ru articles matching the text, ignoring case and spaces
+        Note over S,D: read hint for data-model: tags by language and normalized name
+        D-->>S: tags in their first saved spelling
+        S-->>UI: suggestions, never a Ukrainian-variant tag
+    end
+    A->>UI: saves a correction (join to the previous article, split at a paragraph, edit title or text, exclude a fragment, tags, search-engine fields)
+    UI->>S: apply the correction with the preview version the page was opened on
+    alt session ended, or a request without a session sent directly
+        S-->>UI: refused, nothing changes
+        UI-->>A: sign-in page, the preview is lost with the session (SCR-12)
+    else the variant was deleted meanwhile
+        S-->>UI: variant gone
+        UI-->>A: «this variant no longer exists», back to the list of Issues (SCR-07)
+    else the preview changed since this page was opened (another tab, a new file)
+        S-->>UI: stale, nothing changes
+        UI-->>A: «the preview has changed», the current preview reopens
+    else a search-engine title empty or over 70 characters, or a description empty or over 160
+        S-->>UI: field out of limits, the rest of the correction saved
+        UI-->>A: names the article and the field that must be 1 to 70 or 1 to 160 characters
+    else valid
+        S->>S: applies the correction, a tag matching an existing ru tag by case and spaces takes its first saved spelling, the issue number is refused as a tag
+        S->>D: writes the corrected preview with a new version
+        Note over S,D: persists the preview (whole document per variant and session, version bumped on every write)
+        D-->>S: ok
+        S-->>UI: corrected preview
+        UI-->>A: the corrected list of articles, only it will be published (SCR-09)
+    end
+    Note over A,S: Postcondition: Readers still see nothing of the preview, publishing is Flow 2
+```
+
+### Flow 7: replace a published variant's articles after a fix (US-08 — AC-15, AC-15b)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor A as user (Admin)
+    participant UI as ui
+    participant S as service
+    participant D as data-store
+    Note over A,UI: Precondition: the ru variant of Issue №11, 2026 has 78 published articles, the Admin chose «replace articles» and sent a corrected Word file past the replace warning (Flow 5)
+    S->>D: reads the variant's published articles with titles, positions, tags, search-engine fields and current addresses
+    Note over S,D: read hint for data-model: articles by variant ordered by position, with tags and search-engine fields
+    D-->>S: published articles
+    S->>S: matches each new article to an earlier one, first by the same title, then by place in the paper
+    S->>S: a matched article keeps its tags and search-engine fields, takes title and text from the file, marks a changed text and a changed address
+    S->>D: writes the preview with the matches and the old articles to be removed
+    Note over S,D: persists the preview (with the match per article)
+    S-->>UI: preview of the replacement
+    UI-->>A: new articles with their match, changed texts and changed titles marked, the old articles to be removed (SCR-09)
+    opt the Admin corrects a match on an article (SCR-10)
+        A->>UI: picks another earlier article, or none
+        UI->>S: change the match, with the preview version
+        alt the earlier article is already matched to another new article
+            S-->>UI: refused, one earlier article per new article
+            UI-->>A: names the article that already holds the match
+        else valid
+            S->>S: takes the earlier article's tags and search-engine fields, recomputes the marks, an unmatched earlier article goes to the removal list
+            S->>D: writes the preview with a new version
+            S-->>UI: corrected preview
+            UI-->>A: the matches as corrected (SCR-09)
+        end
+    end
+    A->>UI: publish
+    UI->>S: counts for the confirmation (Flow 2 checks the rules first)
+    S->>S: counts replaced articles, removed articles and articles whose address changes
+    S-->>UI: counts
+    UI-->>A: «78 published articles will be replaced, N removed, M addresses change, this cannot be undone» (SCR-11)
+    alt the Admin cancels
+        UI-->>A: back to the preview, nothing changes (SCR-09)
+    else the Admin confirms
+        Note over UI,D: publishing runs as Flow 2, in one transaction, a changed address keeps its old one leading to the article, a removed article's addresses stay «page not found», a new title's address gets a free suffix if ever used in the variant
+    end
+    Note over A,S: Postcondition: until the commit Readers see the 78 old articles, after it only the new set, and no old article stays in search
+```
+
+### Flow 8: share a link and let search engines find the articles (US-09, US-10 — AC-18, AC-19)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor C as client (a messenger, a social network or a search engine fetching on behalf of a Reader)
+    participant UI as ui
+    participant S as service
+    participant D as data-store
+    Note over C,UI: Precondition: a Reader shared the address of a published ru article, or a search engine follows a link to the site
+    C->>UI: fetches an address of the site
+    alt an article address
+        UI->>S: get article page (ru, issue key, slug), resolved as in Flow 3
+        S->>D: reads the article, its search-engine title and description, the variant's Cover address
+        D-->>S: article
+        S-->>UI: article page view
+        UI-->>C: indexable page with its one canonical address, the search-engine title and description, the Cover of the variant as the preview image, no other-language counterpart
+    else a search results address
+        UI-->>C: a page that asks search engines not to list it and is never cached, its title never repeats the question
+    else an address with nothing behind it
+        UI-->>C: «page not found», not listed (Flow 3)
+    end
+    Note over C,S: Postcondition: a link preview shows the Admin's search-engine title and description and the Cover, search engines list article pages but never search pages
+```
+
+**Coverage: user stories → flows**
+
+| User story | Flows |
+|---|---|
+| US-01 Search articles by meaning | Flow 1 |
+| US-02 Know honestly when nothing matches | Flow 1 («nothing close enough» branch) |
+| US-03 Get Russian articles when no Ukrainian ones match | Flow 1 (ru fallback), Flow 3 (the ru article on the Russian version) |
+| US-04 Read the full article | Flow 3 |
+| US-05 Keep reading the newspaper | Flow 4 |
+| US-06 Upload a Language variant and check its split | Flow 5, Flow 6 |
+| US-07 Tag the articles and publish the variant at once | Flow 6 (tagging), Flow 2 (publish) |
+| US-08 Replace a variant's articles after a fix | Flow 7, Flow 2 |
+| US-09 Share and find articles from outside the site | Flow 3, Flow 8 |
+| US-10 Describe each article for search engines | Flow 6 (prefill and edit), Flow 8 (what is shown), Flow 2 (limits block publishing) |
+
+**Coverage: acceptance criteria → flow or branch**
+
+| AC | Where it is shown |
+|---|---|
+| AC-01 | Flow 1 — «articles found» branch |
+| AC-02 | Flow 1 — «question empty, only punctuation or over 200 characters» branch |
+| AC-03 | Flow 1 — «monthly limit reached» and «provider fails» branches |
+| AC-03b | Flow 1 — «20 searches from this address» branch; the closing note (the question never stored, cached or logged) |
+| AC-04 | Flow 1 — «nothing close enough» branch |
+| AC-05 | Flow 1 — the ru fallback `opt`; Flow 3 — the ru article on the Russian version |
+| AC-06 | Flow 3 — «current address» branch |
+| AC-07 | Flow 3 — «malformed» and «no Published variant, unknown slug or removed» branches |
+| AC-08 | Flow 4 — the lists, «show all» |
+| AC-09 | Flow 4 — one-language reads and the postcondition; Flow 3 — no other-language counterpart |
+| AC-10 | Flow 5 — «readable file» branch and «this session already has a preview» branch; Flow 2 — preview kept on failure |
+| AC-11 | Flow 6 — «valid» branch |
+| AC-12 | Flow 5 — «over 10 MB, not a .docx, unreadable, no titles» branch |
+| AC-13 | Flow 2 — «an article without a tag» branch |
+| AC-13b | Flow 6 — the opening view (rubric label as first tag), tag suggestions, spelling rule in the «valid» branch |
+| AC-14 | Flow 2 — «committed» branch and the «provider fails», «variant gone», «commit fails» branches |
+| AC-15 | Flow 7 — matching, marks, corrected matches, confirmation counts; Flow 2 — the replacing transaction |
+| AC-15b | Flow 3 — older address redirects, removed stays not found; Flow 7 — the confirmation note on free suffixes; Flow 2 — register rows |
+| AC-16 | Flow 5 and Flow 6 — «no valid Admin session» / «session ended or a direct request» branches; Flow 2 — the session is checked before publishing. Non-runtime part: previews never reach Readers because every public read goes through a Published variant and previews never enter the article tables (ADR-0001, ADR-0002) — held by a structural test, not a flow |
+| AC-17 | Flow 5 — «the Issue or this variant does not exist» branch |
+| AC-18 | Flow 3 — one readable address; Flow 8 — article pages indexable, search pages not listed |
+| AC-19 | Flow 6 — prefilled fields within the limits; Flow 8 — what search engines and link previews show, the Cover |
+| AC-20 | Flow 6 — «out of limits» branch on edit; Flow 2 — «a search-engine field out of limits» blocks publishing |
+
+**Flagged for later stages** (not decisions of this stage):
+
+- Flow 6 introduces a version on the preview, bumped on every write, so a correction from a stale tab is refused — `data-model` adds the column to the preview record of ADR-0002.
+- Flow 7 keeps the match per new article inside the preview and allows one earlier article per new article — `data-model` shapes it inside the preview document.
+- Read hints for `data-model`: the address register by (variant, slug); variants by language and issue key with publication state; articles by variant ordered by position; article tags by tag and tags by article within one language; tags by language and normalized name.
 
 ## 7. Deployment view
 
