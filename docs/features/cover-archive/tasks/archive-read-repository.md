@@ -10,7 +10,7 @@ owner: "Pavlo"
 estimate: "M"
 context_budget: "M"
 status: "blocked"
-step: "external — needs issue/issue_variant (issue-create) and article + published_at (article-search) tables in drizzle/"
+step: "external — needs the article table (article-search); issue, issue_variant.published_at and publishedIn() exist"
 ---
 
 <!-- To the executing agent: work from what is inlined here. If a slice is insufficient, ambiguous,
