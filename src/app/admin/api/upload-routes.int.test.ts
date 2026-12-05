@@ -1,3 +1,4 @@
+import { strToU8, zipSync } from 'fflate';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ConflictError, NotFoundError, ValidationError } from '@/shared/errors';
 
@@ -8,6 +9,7 @@ const state = vi.hoisted(() => ({
   createIssue: vi.fn(),
   addVariant: vi.fn(),
   replaceCover: vi.fn(),
+  uploadVariantFile: vi.fn(),
 }));
 
 vi.mock('next/headers', () => ({
@@ -21,7 +23,7 @@ vi.mock('@/modules/auth', () => ({
   SESSION_COOKIE_NAME: 'zsj_admin',
   checkSession: () =>
     state.valid && state.cookie
-      ? { kind: 'valid', session: { signedInAt: new Date(0), expiresAt: new Date(1) } }
+      ? { kind: 'valid', session: { id: 'sess-1', signedInAt: new Date(0), expiresAt: new Date(1) } }
       : { kind: 'missing' },
 }));
 vi.mock('@/modules/issues/server', () => ({
@@ -30,6 +32,9 @@ vi.mock('@/modules/issues/server', () => ({
   replaceCover: state.replaceCover,
 }));
 
+vi.mock('@/modules/ingest/server', () => ({ uploadVariantFile: state.uploadVariantFile }));
+
+import { POST as uploadRoute } from './variants/[variantId]/articles/route';
 import { POST as createRoute } from './issues/route';
 import { POST as addRoute } from './issues/[key]/variants/[language]/route';
 import { PUT as replaceRoute } from './variants/[variantId]/cover/route';
@@ -88,7 +93,7 @@ beforeEach(() => {
     ['host', 'zoj.com.ua'],
     ['origin', ORIGIN],
   ]);
-  for (const fn of [state.createIssue, state.addVariant, state.replaceCover]) fn.mockReset();
+  for (const fn of [state.createIssue, state.addVariant, state.replaceCover, state.uploadVariantFile]) fn.mockReset();
 });
 
 const json = async (res: Response) => ({ status: res.status, body: await res.json() });
@@ -329,5 +334,160 @@ describe('PUT /admin/api/variants/{variantId}/cover (replaceCover)', () => {
     );
     expect(res.status).toBe(404);
     expect(state.replaceCover.mock.calls[0]![0].cover).toBeUndefined();
+  });
+});
+
+/** A minimal synthetic .docx (a zip with one paragraph) — the use case is mocked, so only the bytes' identity matters. */
+const docx = () =>
+  zipSync({
+    '[Content_Types].xml': strToU8('<Types/>'),
+    'word/document.xml': strToU8(
+      '<w:document xmlns:w="w"><w:body><w:p><w:r><w:t>Synthetic title</w:t></w:r></w:p></w:body></w:document>',
+    ),
+  });
+const DOCX_TYPE = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+const wordForm = (bytes: Uint8Array<ArrayBuffer> = docx() as Uint8Array<ArrayBuffer>) => {
+  const f = new FormData();
+  f.set('file', new File([bytes], 'sample.docx', { type: DOCX_TYPE }));
+  return f;
+};
+const ARTICLES_URL = `/admin/api/variants/${VARIANT_ID}/articles`;
+const callUpload = (req: Request, variantId: string = VARIANT_ID) => uploadRoute(req, params({ variantId }));
+const fileRefusal = (file: Record<string, string>) => ({
+  status: 400,
+  body: { error: { code: 'validation_error', message: expect.any(String), details: { file } } },
+});
+
+describe('POST /admin/api/variants/{variantId}/articles (uploadVariantFile, T16)', () => {
+  it('200 PreviewCreated in the contract shape with no-store; the use case gets the session, variant and bytes', async () => {
+    const PREVIEW_VERSION = '0193a3c0-0000-7000-8000-000000000003';
+    state.uploadVariantFile.mockResolvedValue({
+      variantId: VARIANT_ID,
+      version: PREVIEW_VERSION,
+      articleCount: 3,
+      replaces: null,
+    });
+    const bytes = docx() as Uint8Array<ArrayBuffer>;
+    const res = await callUpload(upload(ARTICLES_URL, wordForm(bytes)).req);
+    expect(res.headers.get('cache-control')).toBe('no-store');
+    expect(await json(res)).toEqual({
+      status: 200,
+      body: { preview: { variant_id: VARIANT_ID, version: PREVIEW_VERSION, article_count: 3, replaces: null } },
+    });
+    expect(state.uploadVariantFile).toHaveBeenCalledTimes(1);
+    const input = state.uploadVariantFile.mock.calls[0]![0];
+    expect(input).toMatchObject({ variantId: VARIANT_ID, sessionId: 'sess-1' });
+    expect(input.bytes).toEqual(new Uint8Array(bytes));
+  });
+
+  it('200 reports how many published articles a replacement covers', async () => {
+    state.uploadVariantFile.mockResolvedValue({ variantId: VARIANT_ID, version: VERSION, articleCount: 5, replaces: 4 });
+    const { body } = await json(await callUpload(upload(ARTICLES_URL, wordForm()).req));
+    expect(body.preview).toEqual({ variant_id: VARIANT_ID, version: VERSION, article_count: 5, replaces: 4 });
+  });
+
+  it('no session → 401 «Session ended», body never read, nothing uploaded (AC-16)', async () => {
+    state.cookie = undefined;
+    const { req, probe } = upload(ARTICLES_URL, wordForm());
+    expect(await json(await callUpload(req))).toEqual({ status: 401, body: SESSION_ENDED_BODY });
+    expect(probe.read).toBe(false);
+    expect(state.uploadVariantFile).not.toHaveBeenCalled();
+  });
+
+  it('a request from another site → 401, body never read', async () => {
+    state.headers.set('origin', 'https://evil.example');
+    const { req, probe } = upload(ARTICLES_URL, wordForm());
+    expect((await callUpload(req)).status).toBe(401);
+    expect(probe.read).toBe(false);
+    expect(state.uploadVariantFile).not.toHaveBeenCalled();
+  });
+
+  it('declared body over 10 MB → 400 file_too_large without reading it (AC-12)', async () => {
+    const { req, probe } = upload(ARTICLES_URL, wordForm(), { length: 10 * MB + 1 });
+    const big = new Proxy(req, { get: (t, p) => (p === 'headers' ? Object.assign(new Headers(), { get: () => String(10 * MB + 1) }) : Reflect.get(t, p, t)) });
+    expect(await json(await callUpload(big))).toEqual(fileRefusal({ reason: 'file_too_large' }));
+    expect(probe.read).toBe(false);
+    expect(state.uploadVariantFile).not.toHaveBeenCalled();
+  });
+
+  it('a chunked body over 10 MB is refused while counting, well before 21 MB', async () => {
+    let sent = 0;
+    const body = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        if (sent > 20) return controller.close();
+        sent++;
+        controller.enqueue(new Uint8Array(MB));
+      },
+    });
+    const req = new Request(`${ORIGIN}${ARTICLES_URL}`, {
+      method: 'POST',
+      headers: { 'content-type': 'multipart/form-data; boundary=x' },
+      body,
+      duplex: 'half',
+    } as RequestInit);
+    expect(await json(await callUpload(req))).toEqual(fileRefusal({ reason: 'file_too_large' }));
+    expect(sent).toBeLessThanOrEqual(12);
+    expect(state.uploadVariantFile).not.toHaveBeenCalled();
+  });
+
+  it('a form without a file field, or with an empty one → 400 file_required', async () => {
+    expect(await json(await callUpload(upload(ARTICLES_URL, new FormData()).req))).toEqual(
+      fileRefusal({ reason: 'file_required' }),
+    );
+    const empty = new FormData();
+    empty.set('file', new File([], 'empty.docx'));
+    expect((await json(await callUpload(upload(ARTICLES_URL, empty).req))).body).toEqual(
+      fileRefusal({ reason: 'file_required' }).body,
+    );
+    expect(state.uploadVariantFile).not.toHaveBeenCalled();
+  });
+
+  it('a body that is not a readable form → 400 malformed', async () => {
+    const req = new Request(`${ORIGIN}${ARTICLES_URL}`, {
+      method: 'POST',
+      headers: { 'content-type': 'text/plain' },
+      body: 'not a form',
+    });
+    expect(await json(await callUpload(req))).toEqual({
+      status: 400,
+      body: { error: { code: 'validation_error', message: expect.any(String), details: { body: 'malformed' } } },
+    });
+    expect(state.uploadVariantFile).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['legacy_format with its format', { reason: 'legacy_format', format: 'rtf' }],
+    ['not_docx', { reason: 'not_docx' }],
+    ['unreadable', { reason: 'unreadable' }],
+    ['no_titles', { reason: 'no_titles' }],
+  ])('%s from the use case → 400 with details.file passed through (AC-12)', async (_n, file) => {
+    state.uploadVariantFile.mockRejectedValue(new ValidationError('The file cannot be used', { file }));
+    expect(await json(await callUpload(upload(ARTICLES_URL, wordForm()).req))).toEqual(fileRefusal(file));
+  });
+
+  it('an unparsable variant id → 404 without calling the use case; a missing variant → 404 (AC-17)', async () => {
+    const bad = await json(await callUpload(upload('/admin/api/variants/abc/articles', wordForm()).req, 'abc'));
+    expect(bad.status).toBe(404);
+    expect(bad.body.error.code).toBe('not_found');
+    expect(state.uploadVariantFile).not.toHaveBeenCalled();
+
+    state.uploadVariantFile.mockRejectedValue(new NotFoundError('The variant does not exist'));
+    const gone = await json(await callUpload(upload(ARTICLES_URL, wordForm()).req));
+    expect(gone.status).toBe(404);
+    expect(gone.body.error.code).toBe('not_found');
+  });
+
+  it('500 without detail, a stack trace or the file name on an unexpected failure', async () => {
+    state.uploadVariantFile.mockRejectedValue(new Error('zip exploded on sample.docx at /srv/tmp'));
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    try {
+      expect(await json(await callUpload(upload(ARTICLES_URL, wordForm()).req))).toEqual({
+        status: 500,
+        body: { error: { code: 'internal_error', message: 'Internal error' } },
+      });
+      expect(JSON.stringify(errors.mock.calls)).not.toContain('sample.docx');
+    } finally {
+      errors.mockRestore();
+    }
   });
 });

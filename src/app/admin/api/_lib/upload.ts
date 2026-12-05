@@ -10,7 +10,26 @@ import { ValidationError, toErrorResponse } from '@/shared/errors';
 /** Two 10 MB Covers plus the fields (nginx allows the same on these paths). */
 export const UPLOAD_MAX_BYTES = 21 * 1024 * 1024;
 
-const tooLarge = () => new ValidationError('Body too large', { body: 'body_too_large' });
+/** A Word file is capped at 10 MB. */
+export const WORD_UPLOAD_MAX_BYTES = 10 * 1024 * 1024;
+
+export interface UploadLimit {
+  /** The cap in bytes. */
+  maxBytes: number;
+  /** The details of the refusal when the body is over the cap. */
+  tooLargeDetails: Record<string, unknown>;
+}
+
+const COVER_LIMIT: UploadLimit = { maxBytes: UPLOAD_MAX_BYTES, tooLargeDetails: { body: 'body_too_large' } };
+
+/** The Word file route's cap: over it, details.file.reason is file_too_large. */
+export const WORD_LIMIT: UploadLimit = {
+  maxBytes: WORD_UPLOAD_MAX_BYTES,
+  tooLargeDetails: { file: { reason: 'file_too_large' } },
+};
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const isUuid = (value: string) => UUID_RE.test(value);
 
 /** A body that is not a readable multipart form is the sender's mistake: 400, not a server failure. */
 async function parseForm(read: () => Promise<FormData>): Promise<FormData> {
@@ -22,7 +41,10 @@ async function parseForm(read: () => Promise<FormData>): Promise<FormData> {
 }
 
 /** Reads a body of unknown length, giving up once it passes the cap. */
-async function readCapped(body: ReadableStream<Uint8Array>): Promise<Uint8Array<ArrayBuffer> | null> {
+async function readCapped(
+  body: ReadableStream<Uint8Array>,
+  maxBytes: number,
+): Promise<Uint8Array<ArrayBuffer> | null> {
   const reader = body.getReader();
   const chunks: Uint8Array[] = [];
   let total = 0;
@@ -30,7 +52,7 @@ async function readCapped(body: ReadableStream<Uint8Array>): Promise<Uint8Array<
     const { done, value } = await reader.read();
     if (done) break;
     total += value.byteLength;
-    if (total > UPLOAD_MAX_BYTES) {
+    if (total > maxBytes) {
       await reader.cancel();
       return null;
     }
@@ -45,15 +67,16 @@ async function readCapped(body: ReadableStream<Uint8Array>): Promise<Uint8Array<
   return out;
 }
 
-/** The multipart form; a ValidationError body_too_large without reading a declared oversize body, or malformed. */
-export async function readUpload(req: Request): Promise<FormData> {
+/** The multipart form; a ValidationError (the limit's too-large details) without reading a declared oversize body, or malformed. */
+export async function readUpload(req: Request, limit: UploadLimit = COVER_LIMIT): Promise<FormData> {
+  const tooLarge = () => new ValidationError('Body too large', limit.tooLargeDetails);
   const declared = req.headers.get('content-length');
   if (declared !== null) {
-    if (Number(declared) > UPLOAD_MAX_BYTES) throw tooLarge();
+    if (Number(declared) > limit.maxBytes) throw tooLarge();
     return parseForm(() => req.formData());
   }
   if (!req.body) return new FormData();
-  const bytes = await readCapped(req.body);
+  const bytes = await readCapped(req.body, limit.maxBytes);
   if (!bytes) throw tooLarge();
   return parseForm(() =>
     new Response(bytes, { headers: { 'content-type': req.headers.get('content-type') ?? '' } }).formData(),

@@ -376,7 +376,7 @@
         "src/app/admin/api/upload-routes.int.test.ts"
       ],
       "file": "docs/features/article-search/tasks/upload-route.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T17",

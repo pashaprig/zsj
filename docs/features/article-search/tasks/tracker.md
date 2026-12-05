@@ -23,7 +23,7 @@
 | T13 | Upload a Word file into this session's preview and read the preview views | app | Pavlo | M | T1, T5, T6, T7, T8, T9 | done | COMMIT |
 | T14 | Apply preview corrections and suggest tags through ingest use cases | app | Pavlo | S | T9, T13 | done | COMMIT |
 | T15 | Publish a variant all-or-nothing under the variant lock, with the publish check | app | Pavlo | M | T9, T12, T13 | done | COMMIT |
-| T16 | Receive the Word file in the guarded upload route handler | ports | Pavlo | S | T13 | todo | — |
+| T16 | Receive the Word file in the guarded upload route handler | ports | Pavlo | S | T13 | done | COMMIT |
 | T17 | Add the search link to the header, the configurable Subscribe call, the phone-order offer and search on «page not found» | ui | Pavlo | S | T4 | todo | — |
 | T18 | Build the search page (SCR-01) with ArticleCard | ui | Pavlo | M | T10, T12, T17 | todo | — |
 | T19 | Build the article page (SCR-02) with ArticleLinkList and its search-engine metadata | ui | Pavlo | M | T10, T17 | todo | — |
