@@ -80,7 +80,7 @@
         ".env.example"
       ],
       "file": "docs/features/article-search/tasks/embedder-adapter-and-config.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T5",

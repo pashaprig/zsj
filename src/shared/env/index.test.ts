@@ -7,6 +7,50 @@ const base = {
   COVERS_DIR: './covers',
 };
 
+describe('parseEnv — article-search configuration', () => {
+  it('applies the documented defaults when nothing is set', () => {
+    const env = parseEnv(base);
+    expect(env.SEARCH_MONTHLY_LIMIT).toBe(50000);
+    expect(env.SEARCH_MIN_SIMILARITY).toBe(0.35);
+    expect(env.SUBSCRIPTION_URL).toBeUndefined();
+    expect(env.ORDER_PHONE).toBeUndefined();
+  });
+
+  it('parses explicit values from strings', () => {
+    const env = parseEnv({
+      ...base,
+      SEARCH_MONTHLY_LIMIT: '1200',
+      SEARCH_MIN_SIMILARITY: '0.5',
+      SUBSCRIPTION_URL: 'https://example.com/subscribe',
+      ORDER_PHONE: '+380 44 123 45 67',
+    });
+    expect(env.SEARCH_MONTHLY_LIMIT).toBe(1200);
+    expect(env.SEARCH_MIN_SIMILARITY).toBe(0.5);
+    expect(env.SUBSCRIPTION_URL).toBe('https://example.com/subscribe');
+    expect(env.ORDER_PHONE).toBe('+380 44 123 45 67');
+  });
+
+  it('turns empty SUBSCRIPTION_URL and ORDER_PHONE into undefined', () => {
+    const env = parseEnv({ ...base, SUBSCRIPTION_URL: '', ORDER_PHONE: '' });
+    expect(env.SUBSCRIPTION_URL).toBeUndefined();
+    expect(env.ORDER_PHONE).toBeUndefined();
+  });
+
+  it('throws naming SEARCH_MONTHLY_LIMIT when it is not a positive integer', () => {
+    expect(() => parseEnv({ ...base, SEARCH_MONTHLY_LIMIT: 'abc' })).toThrow(/SEARCH_MONTHLY_LIMIT/);
+    expect(() => parseEnv({ ...base, SEARCH_MONTHLY_LIMIT: '0' })).toThrow(/SEARCH_MONTHLY_LIMIT/);
+  });
+
+  it('throws naming SEARCH_MIN_SIMILARITY when it is outside 0..1', () => {
+    expect(() => parseEnv({ ...base, SEARCH_MIN_SIMILARITY: '1.5' })).toThrow(/SEARCH_MIN_SIMILARITY/);
+    expect(() => parseEnv({ ...base, SEARCH_MIN_SIMILARITY: 'abc' })).toThrow(/SEARCH_MIN_SIMILARITY/);
+  });
+
+  it('throws naming SUBSCRIPTION_URL when it is not a URL', () => {
+    expect(() => parseEnv({ ...base, SUBSCRIPTION_URL: 'not a url' })).toThrow(/SUBSCRIPTION_URL/);
+  });
+});
+
 describe('parseEnv — auth configuration is optional at boot (admin-login AC-03)', () => {
   it('parses with neither ADMIN_PASSWORD_HASH nor SESSION_SECRET set, substituting nothing', () => {
     const env = parseEnv(base);
