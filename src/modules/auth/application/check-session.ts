@@ -9,7 +9,7 @@ export type CheckSessionDeps = {
 };
 
 export type SessionCheck =
-  | { kind: 'valid'; session: { signedInAt: Date; expiresAt: Date } }
+  | { kind: 'valid'; session: { id: string; signedInAt: Date; expiresAt: Date } }
   | { kind: 'none' }
   | { kind: 'expired' }
   | { kind: 'unavailable' };
@@ -37,7 +37,7 @@ function decide(cookieValue: string | undefined, { config, sessions, clock }: Ch
     now: clock.now(),
   });
   if (status === 'valid' && record) {
-    return { kind: 'valid', session: { signedInAt: record.signedInAt, expiresAt: record.expiresAt } };
+    return { kind: 'valid', session: { id: record.id, signedInAt: record.signedInAt, expiresAt: record.expiresAt } };
   }
   return { kind: status === 'expired' ? 'expired' : 'none' };
 }

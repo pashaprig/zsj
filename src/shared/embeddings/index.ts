@@ -10,3 +10,11 @@ export interface Embedder {
   /** Embed a batch of texts; returns one vector per input, in order. */
   embed(texts: string[]): Promise<number[][]>;
 }
+
+/** The embeddings provider could not answer (HTTP error, network, timeout, malformed reply). Never carries input text. */
+export class EmbedderUnavailable extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'EmbedderUnavailable';
+  }
+}

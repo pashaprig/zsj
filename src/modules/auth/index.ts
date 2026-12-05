@@ -8,6 +8,7 @@ import type { SignInInput, SignInResult } from './application/sign-in';
 import { getAuth } from './infra/compose';
 import { createScryptHasher } from './infra/scrypt-hasher';
 
+export { addressKey } from './domain/address-key';
 export { ADMIN_START_PATH, safeReturnTarget } from './domain/return-target';
 export { SESSION_COOKIE_GRACE_MS, SESSION_COOKIE_NAME, SESSION_TTL_MS } from './domain/session';
 export { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from './domain/password';

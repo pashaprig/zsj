@@ -1,5 +1,16 @@
 import { sql } from 'drizzle-orm';
-import { index, pgTable, primaryKey, smallint, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import {
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  primaryKey,
+  smallint,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from 'drizzle-orm/pg-core';
 
 /** One Issue of the newspaper: year + number(s) (data-model.md). */
 export const issue = pgTable(
@@ -44,4 +55,61 @@ export const issueVariant = pgTable(
       .on(t.language, t.issueId)
       .where(sql`${t.publishedAt} is not null`),
   ],
+);
+
+/** One published article of a Language variant, in the order of the paper (data-model.md). */
+export const article = pgTable(
+  'article',
+  {
+    id: uuid('id').primaryKey(),
+    variantId: uuid('variant_id')
+      .notNull()
+      .references(() => issueVariant.id),
+    position: integer('position').notNull(),
+    title: text('title').notNull(),
+    slug: text('slug').notNull(),
+    body: jsonb('body').notNull(),
+    seoTitle: text('seo_title').notNull(),
+    seoDescription: text('seo_description').notNull(),
+  },
+  (t) => [uniqueIndex('article_variant_position_uq').on(t.variantId, t.position)],
+);
+
+/** A tag in one content language. */
+export const tag = pgTable(
+  'tag',
+  {
+    id: uuid('id').primaryKey(),
+    language: text('language').notNull(),
+    key: text('key').notNull(),
+    name: text('name').notNull(),
+  },
+  (t) => [uniqueIndex('tag_language_key_uq').on(t.language, t.key)],
+);
+
+/** Article-to-tag link. */
+export const articleTag = pgTable(
+  'article_tag',
+  {
+    articleId: uuid('article_id')
+      .notNull()
+      .references(() => article.id, { onDelete: 'cascade' }),
+    tagId: uuid('tag_id')
+      .notNull()
+      .references(() => tag.id),
+  },
+  (t) => [primaryKey({ columns: [t.articleId, t.tagId] }), index('article_tag_tag_id_idx').on(t.tagId, t.articleId)],
+);
+
+/** The address register: an address ever published is never reused (AC-15b, ADR-0006). */
+export const articleAddress = pgTable(
+  'article_address',
+  {
+    variantId: uuid('variant_id')
+      .notNull()
+      .references(() => issueVariant.id),
+    slug: text('slug').notNull(),
+    articleId: uuid('article_id').references(() => article.id, { onDelete: 'set null' }),
+  },
+  (t) => [primaryKey({ columns: [t.variantId, t.slug] }), index('article_address_article_id_idx').on(t.articleId)],
 );

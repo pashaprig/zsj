@@ -4,9 +4,11 @@
 import type { StoredIssue, StoredVariant } from './application/admin-ports';
 import type { AddVariantInput } from './application/add-variant';
 import type { CreateIssueInput } from './application/create-issue';
+import type { Language } from './domain/language';
 import type { IssueList } from './application/list-issues';
 import type { ReplaceCoverInput } from './application/replace-cover';
-import { getIssuesAdmin } from './infra/compose';
+import type { ArticleCard, ArticlePageInput, ArticlePageResult } from './application/article-page';
+import { getArticlePublic, getIssuesAdmin } from './infra/compose';
 import type { IssueTx } from './infra/issue-store';
 
 export type { IssueTx };
@@ -36,5 +38,35 @@ export const readAdminCover = (variantId: string, size: string) => getIssuesAdmi
 export const withLockedVariant = <T>(variantId: string, fn: (variant: StoredVariant, tx: IssueTx) => Promise<T>) =>
   getIssuesAdmin().withLockedVariant(variantId, fn);
 
+/** Replaces a variant's article set inside the caller's publish transaction (AC-14, AC-15, AC-15b). */
+export { replaceArticleSet } from './infra/article-set-writer';
+export type {
+  ArticleWriteInput,
+  PublishedArticle,
+  ReplaceArticleSetInput,
+  ReplaceArticleSetResult,
+} from './application/article-ports';
+
+/** A variant by id (any state), for the ingest upload; null when unknown or malformed. */
+export const variantById = (variantId: string) => getIssuesAdmin().variantById(variantId);
+
+/** The variant's published articles in paper order, for re-upload matching. */
+export const publishedArticlesOf = (variantId: string) => getIssuesAdmin().articleReads.publishedArticlesOf(variantId);
+
+/** tag key -> first-saved name within one language. */
+export const existingTagNames = (language: Language, keys: readonly string[]) =>
+  getIssuesAdmin().articleReads.existingTagNames(language, keys);
+
+/** At most 10 used tag names of one language that start like the typed text. */
+export const tagSuggestions = (language: Language, text: string) =>
+  getIssuesAdmin().articleReads.tagSuggestions(language, text);
+
 /** Startup sweep of Cover files the database does not refer to (ADR-0002). */
 export const sweepCovers = (): Promise<number> => getIssuesAdmin().sweepCovers();
+
+/** The article page: resolve an address, read the article with its «more» and «similar» lists (AC-06–AC-09, AC-18). */
+export const getArticlePage = (input: ArticlePageInput): Promise<ArticlePageResult> =>
+  getArticlePublic().getArticlePage(input);
+
+/** Search cards for article ids, in the given order; removed or unpublished articles are left out. */
+export const cardsFor = (articleIds: readonly string[]): Promise<ArticleCard[]> => getArticlePublic().cardsFor(articleIds);

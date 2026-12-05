@@ -15,12 +15,15 @@ import type {
   IssueLog,
   StoredVariant,
 } from '../application/admin-ports';
+import { getArticlePage, type ArticlePageInput } from '../application/article-page';
 import { createIssue, type CreateIssueInput } from '../application/create-issue';
 import { deleteVariant } from '../application/delete-variant';
-import { listIssues, zeroArticleCounts } from '../application/list-issues';
+import { listIssues } from '../application/list-issues';
 import { replaceCover, type ReplaceCoverInput } from '../application/replace-cover';
 import { formatIssueKey } from '../domain/issue-key';
 import { parseCoverSize } from '../domain/language';
+import { createArticlePageReader } from './article-page-reader';
+import { createArticleAdminReads } from './article-admin-reads';
 import { createDiskCoverStore } from './disk-cover-store';
 import { createIssueListReader } from './issue-list-reader';
 import { createIssueStore, type IssueDb, type IssueTx } from './issue-store';
@@ -73,7 +76,8 @@ export function createIssuesAdmin(opts: IssuesAdminOptions) {
   const coverStore = createDiskCoverStore(opts.coversDir);
   const processor = loggedProcessor(opts.processor ?? createSharpCoverProcessor(), log);
   const clock = opts.clock ?? systemClock;
-  const articleCounts = opts.articleCounts ?? zeroArticleCounts;
+  const articleReads = createArticleAdminReads(opts.db);
+  const articleCounts = opts.articleCounts ?? articleReads;
 
   async function logged<T>(run: () => Promise<T>): Promise<T> {
     try {
@@ -130,6 +134,12 @@ export function createIssuesAdmin(opts: IssuesAdminOptions) {
     withLockedVariant: <T>(variantId: string, fn: (variant: StoredVariant, tx: IssueTx) => Promise<T>) =>
       store.withLockedVariant(variantId, fn),
 
+    /** Reads about the published article set (re-upload matching, tag names and suggestions). */
+    articleReads,
+
+    /** A variant by id (any state); null when unknown or malformed. */
+    variantById: (variantId: string) => reader.variantById(variantId),
+
     /** Startup sweep: removes every Cover file the database does not refer to (ADR-0002) — skipped when none is live. */
     async sweepCovers(): Promise<number> {
       const live = await reader.liveCovers();
@@ -144,6 +154,15 @@ export function createIssuesAdmin(opts: IssuesAdminOptions) {
   };
 }
 
+/** The public article reads: page, end lists and search cards. */
+export function createArticlePublic(db: IssueDb) {
+  const reader = createArticlePageReader(db);
+  return {
+    getArticlePage: (input: ArticlePageInput) => getArticlePage(reader, input),
+    cardsFor: (articleIds: readonly string[]) => reader.cardsFor(articleIds),
+  };
+}
+
 export type IssuesAdmin = ReturnType<typeof createIssuesAdmin>;
 
 const GLOBAL_KEY = Symbol.for('zsj.issues.admin');
@@ -153,4 +172,13 @@ type WithIssues = typeof globalThis & { [GLOBAL_KEY]?: IssuesAdmin };
 export function getIssuesAdmin(): IssuesAdmin {
   const g = globalThis as WithIssues;
   return (g[GLOBAL_KEY] ??= createIssuesAdmin({ db: getDb(), coversDir: getEnv().COVERS_DIR }));
+}
+
+const PUBLIC_KEY = Symbol.for('zsj.issues.articles');
+type WithPublic = typeof globalThis & { [PUBLIC_KEY]?: ReturnType<typeof createArticlePublic> };
+
+/** The process-wide public article reads, built lazily on first use. */
+export function getArticlePublic() {
+  const g = globalThis as WithPublic;
+  return (g[PUBLIC_KEY] ??= createArticlePublic(getDb()));
 }

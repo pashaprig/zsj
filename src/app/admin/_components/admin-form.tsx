@@ -209,9 +209,11 @@ type AdminFormProps<T> = {
   formKey: string;
   children: React.ReactNode | ((state: T | undefined) => React.ReactNode);
   className?: string;
+  /** Lets fields outside the form's element belong to it (`form="<id>"`). */
+  id?: string;
 };
 
-export function AdminForm<T>({ action, formKey, children, className }: AdminFormProps<T>) {
+export function AdminForm<T>({ action, formKey, children, className, id }: AdminFormProps<T>) {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const [notice, setNotice] = useState({ restored: false, hasFile: false });
@@ -252,7 +254,7 @@ export function AdminForm<T>({ action, formKey, children, className }: AdminForm
   }, [formKey]);
 
   return (
-    <form ref={formRef} action={formAction} className={className}>
+    <form ref={formRef} id={id} action={formAction} className={className}>
       <AdminFormNotice {...notice} />
       {typeof children === 'function' ? children(state) : children}
     </form>

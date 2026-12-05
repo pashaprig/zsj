@@ -1,0 +1,604 @@
+{
+  "slug": "article-search",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Promote the three staged migrations and declare the seven tables in the issues, search and ingest schemas",
+      "layer": "migration",
+      "deps": [],
+      "acs": [
+        "AC-10",
+        "AC-15b"
+      ],
+      "dod": "The three generated migrations match the staged SQL, apply and revert on PGlite, and a schema int test asserts the seven tables, their indexes and the cascade / set-null rules.",
+      "files_hint": [
+        "docs/features/article-search/migrations/",
+        "src/modules/issues/infra/schema.ts",
+        "src/modules/search/infra/schema.ts",
+        "src/modules/ingest/infra/schema.ts",
+        "src/shared/db/schema.ts",
+        "drizzle/"
+      ],
+      "file": "docs/features/article-search/tasks/create-article-search-tables.md",
+      "status": "done"
+    },
+    {
+      "id": "T2",
+      "title": "Add slug, tag key, article body and reading-order rules to issues/domain",
+      "layer": "domain",
+      "deps": [],
+      "acs": [
+        "AC-08",
+        "AC-09",
+        "AC-13b",
+        "AC-15b",
+        "AC-18"
+      ],
+      "dod": "Unit tests pin the slug (per-language transliteration, ≤ 60 at a whole word, free -2/-3 suffix), the tag key, body-block validation and the «More from this issue» / «Similar articles» orders; issues/domain imports no next/*, Drizzle or fs.",
+      "files_hint": [
+        "src/modules/issues/domain/slug.ts",
+        "src/modules/issues/domain/tag-key.ts",
+        "src/modules/issues/domain/article-body.ts",
+        "src/modules/issues/domain/reading-order.ts",
+        "src/modules/issues/index.ts"
+      ],
+      "file": "docs/features/article-search/tasks/article-rules-domain.md",
+      "status": "done"
+    },
+    {
+      "id": "T3",
+      "title": "Add the question rule, passage cutting, result shaping and the Kyiv month to search/domain",
+      "layer": "domain",
+      "deps": [],
+      "acs": [
+        "AC-01",
+        "AC-02",
+        "AC-04",
+        "AC-05"
+      ],
+      "dod": "Unit tests pin the 1–200-characters-of-text question rule, passage cutting along paragraphs, best-passage-per-article with the bar and the 10 cap, the uk-only fallback decision and the Europe/Kyiv month key.",
+      "files_hint": [
+        "src/modules/search/domain/",
+        "src/modules/search/index.ts"
+      ],
+      "file": "docs/features/article-search/tasks/search-rules-domain.md",
+      "status": "done"
+    },
+    {
+      "id": "T4",
+      "title": "Add the OpenAI Embedder adapter and the feature's configuration values to env",
+      "layer": "infra",
+      "deps": [],
+      "acs": [
+        "AC-03"
+      ],
+      "dod": "Unit tests with an injected fetch show the adapter batches inputs, returns 512-dimension vectors in order, turns an error status or a timeout into an unavailable error without input text, and the four new env values parse with their defaults.",
+      "files_hint": [
+        "src/shared/embeddings/openai.ts",
+        "src/shared/embeddings/index.ts",
+        "src/shared/env/index.ts",
+        ".env.example"
+      ],
+      "file": "docs/features/article-search/tasks/embedder-adapter-and-config.md",
+      "status": "done"
+    },
+    {
+      "id": "T5",
+      "title": "Read a .docx into a paragraph list with a capped unzip and an entity-free streaming XML parse",
+      "layer": "infra",
+      "deps": [],
+      "acs": [
+        "AC-12"
+      ],
+      "dod": "Unit tests on in-test-built files show a .docx becomes its paragraph list with style and formatting, and that an oversize expansion, a DTD, a broken archive, a legacy .doc/.rtf/.odt and a non-Word file each give their named refusal; files are read one at a time.",
+      "files_hint": [
+        "src/modules/ingest/infra/docx-reader.ts",
+        "src/modules/ingest/domain/paragraph.ts",
+        "package.json",
+        "package-lock.json"
+      ],
+      "file": "docs/features/article-search/tasks/docx-reader.md",
+      "status": "done"
+    },
+    {
+      "id": "T6",
+      "title": "Propose the split of a variant into articles from paragraph styles and formatting",
+      "layer": "domain",
+      "deps": [
+        "T5"
+      ],
+      "acs": [
+        "AC-12",
+        "AC-13b"
+      ],
+      "dod": "Unit tests on synthetic paragraph lists pin titles, two-paragraph titles, rubric labels as first tags, fragments and the no-titles refusal, and the fixture test matches ≥ 90% of the owner-confirmed titles of the sample Russian variant of Issue №11.",
+      "files_hint": [
+        "src/modules/ingest/domain/split-proposal.ts",
+        "src/modules/ingest/infra/split-sample.test.ts",
+        "tests/fixtures/docx/"
+      ],
+      "file": "docs/features/article-search/tasks/split-proposal.md",
+      "status": "done"
+    },
+    {
+      "id": "T7",
+      "title": "Model the preview document with its corrections, search-engine prefill and publish rules",
+      "layer": "domain",
+      "deps": [
+        "T2",
+        "T6"
+      ],
+      "acs": [
+        "AC-11",
+        "AC-13",
+        "AC-13b",
+        "AC-19",
+        "AC-20"
+      ],
+      "dod": "Unit tests show each correction op gives the corrected list, tags dedupe by key and refuse an issue number, the search-engine title and description are prefilled within 70 / 160 at a whole word, and the publish rules name every untagged article and every out-of-limit field.",
+      "files_hint": [
+        "src/modules/ingest/domain/preview-document.ts",
+        "src/modules/ingest/domain/corrections.ts",
+        "src/modules/ingest/domain/seo-prefill.ts",
+        "src/modules/ingest/domain/publish-rules.ts",
+        "src/modules/ingest/index.ts"
+      ],
+      "file": "docs/features/article-search/tasks/preview-document-domain.md",
+      "status": "done"
+    },
+    {
+      "id": "T8",
+      "title": "Match a re-upload's articles to the published ones and count what publishing will replace",
+      "layer": "domain",
+      "deps": [
+        "T7"
+      ],
+      "acs": [
+        "AC-15"
+      ],
+      "dod": "Unit tests show new articles are matched first by title then by place in the paper, a match keeps the earlier tags and search-engine fields, text and address changes are marked, a held earlier article is refused as match_taken, and the confirmation counts are right.",
+      "files_hint": [
+        "src/modules/ingest/domain/matching.ts",
+        "src/modules/ingest/domain/preview-document.ts"
+      ],
+      "file": "docs/features/article-search/tasks/reupload-matching-domain.md",
+      "status": "done"
+    },
+    {
+      "id": "T9",
+      "title": "Write a variant's article set in the publish transaction and read published articles, tags and counts",
+      "layer": "infra",
+      "deps": [
+        "T1",
+        "T2"
+      ],
+      "acs": [
+        "AC-13b",
+        "AC-14",
+        "AC-15",
+        "AC-15b"
+      ],
+      "dod": "Integration tests on PGlite show replaceArticleSet writes a first set, replaces one keeping matched ids, tags and seo fields, registers renamed and suffixed addresses, marks removed ones, sets published_at once, and leaves nothing when the transaction throws; tag lookups, suggestions and ArticleCounts return real data.",
+      "files_hint": [
+        "src/modules/issues/application/article-ports.ts",
+        "src/modules/issues/infra/article-set-writer.ts",
+        "src/modules/issues/infra/article-admin-reads.ts",
+        "src/modules/issues/infra/compose.ts",
+        "src/modules/issues/server.ts"
+      ],
+      "file": "docs/features/article-search/tasks/article-set-writer.md",
+      "status": "done"
+    },
+    {
+      "id": "T10",
+      "title": "Resolve article addresses and read the article page, its end lists and search cards",
+      "layer": "infra",
+      "deps": [
+        "T1",
+        "T2"
+      ],
+      "acs": [
+        "AC-06",
+        "AC-07",
+        "AC-08",
+        "AC-09",
+        "AC-15b",
+        "AC-18"
+      ],
+      "dod": "Integration tests on PGlite show getArticlePage answers page / moved / not_found for current, renamed, removed, unknown, malformed and other-language addresses, builds «More from this issue» and «Similar articles» in the spec'd order within one language, and cardsFor returns cards in the given order from Published variants only.",
+      "files_hint": [
+        "src/modules/issues/application/article-page.ts",
+        "src/modules/issues/infra/article-page-reader.ts",
+        "src/modules/issues/infra/compose.ts",
+        "src/modules/issues/server.ts",
+        "src/modules/issues/index.ts",
+        "tests/helpers/seed-articles.ts"
+      ],
+      "file": "docs/features/article-search/tasks/article-page-reads.md",
+      "status": "done"
+    },
+    {
+      "id": "T11",
+      "title": "Store passages, count monthly searches and keep the per-address minute window",
+      "layer": "infra",
+      "deps": [
+        "T1",
+        "T3"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-03b"
+      ],
+      "dod": "Integration tests on PGlite show the passage writer replaces a variant's passages inside a given transaction, the nearest-passages read returns the best passage per article of one language with its similarity, and the monthly count increments only below the limit; unit tests show the minute window allows 20 per address per minute.",
+      "files_hint": [
+        "src/modules/search/application/ports.ts",
+        "src/modules/search/infra/passage-store.ts",
+        "src/modules/search/infra/monthly-count.ts",
+        "src/modules/search/infra/minute-window.ts"
+      ],
+      "file": "docs/features/article-search/tasks/search-store.md",
+      "status": "done"
+    },
+    {
+      "id": "T12",
+      "title": "Search by meaning and build passages through the search module, recording the question nowhere",
+      "layer": "app",
+      "deps": [
+        "T3",
+        "T4",
+        "T10",
+        "T11"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-02",
+        "AC-03",
+        "AC-03b",
+        "AC-04",
+        "AC-05"
+      ],
+      "dod": "Unit tests with fakes show the order of checks and that every refusal makes no provider call; integration tests on PGlite show found / nothing / uk→ru fallback / no ru fallback, the bar and the 10 cap; a marker question appears in no table, jsonb column or captured log after a search; building passages never touches the monthly count.",
+      "files_hint": [
+        "src/modules/search/application/search-articles.ts",
+        "src/modules/search/application/build-passages.ts",
+        "src/modules/search/infra/compose.ts",
+        "src/modules/search/server.ts",
+        "src/modules/search/index.ts",
+        "src/modules/auth/index.ts",
+        "tests/helpers/seed-articles.ts",
+        "tests/search-privacy.int.test.ts"
+      ],
+      "file": "docs/features/article-search/tasks/search-use-cases.md",
+      "status": "done"
+    },
+    {
+      "id": "T13",
+      "title": "Upload a Word file into this session's preview and read the preview views",
+      "layer": "app",
+      "deps": [
+        "T1",
+        "T5",
+        "T6",
+        "T7",
+        "T8",
+        "T9"
+      ],
+      "acs": [
+        "AC-10",
+        "AC-12",
+        "AC-15",
+        "AC-17"
+      ],
+      "dod": "Integration tests on PGlite show an upload stores one preview per variant tied to the session with a new version, replaces an earlier one, refuses each bad file and a missing variant with nothing changed, matches a re-upload to the published articles, and the PreviewView / PreviewArticleView read only this session's preview; the sample file previews within 30 s when present.",
+      "files_hint": [
+        "src/modules/ingest/application/upload-variant-file.ts",
+        "src/modules/ingest/application/get-preview.ts",
+        "src/modules/ingest/application/ports.ts",
+        "src/modules/ingest/infra/preview-store.ts",
+        "src/modules/ingest/infra/compose.ts",
+        "src/modules/ingest/server.ts",
+        "src/modules/auth/application/check-session.ts",
+        "src/app/admin/_lib/guard.ts",
+        "tests/helpers/seed-preview.ts"
+      ],
+      "file": "docs/features/article-search/tasks/upload-and-preview-use-cases.md",
+      "status": "done"
+    },
+    {
+      "id": "T14",
+      "title": "Apply preview corrections and suggest tags through ingest use cases",
+      "layer": "app",
+      "deps": [
+        "T9",
+        "T13"
+      ],
+      "acs": [
+        "AC-11",
+        "AC-13b",
+        "AC-15",
+        "AC-19",
+        "AC-20"
+      ],
+      "dod": "Integration tests on PGlite show a correction with the current version is applied and bumps the version, a stale or missing preview gives conflict preview_changed, a deleted variant gives not_found, field errors keep the rest saved, set_match refuses a held article, and tag suggestions list only same-language used tags in their first spelling.",
+      "files_hint": [
+        "src/modules/ingest/application/correct-preview.ts",
+        "src/modules/ingest/application/suggest-tags.ts",
+        "src/modules/ingest/server.ts",
+        "src/modules/ingest/infra/compose.ts"
+      ],
+      "file": "docs/features/article-search/tasks/correction-use-cases.md",
+      "status": "done"
+    },
+    {
+      "id": "T15",
+      "title": "Publish a variant all-or-nothing under the variant lock, with the publish check",
+      "layer": "app",
+      "deps": [
+        "T9",
+        "T12",
+        "T13"
+      ],
+      "acs": [
+        "AC-13",
+        "AC-14",
+        "AC-15",
+        "AC-15b",
+        "AC-16",
+        "AC-20"
+      ],
+      "dod": "Integration tests on PGlite show checkPublish answers no_preview / blocked / ready with counts, publishVariant publishes all articles with passages and published_at at once, a failure injected after each write step or in the provider leaves Readers' view and the preview unchanged, a stale version gives conflict, a gone variant gives not_found, and preview articles never appear in search, article pages or lists.",
+      "files_hint": [
+        "src/modules/ingest/application/publish-variant.ts",
+        "src/modules/ingest/application/check-publish.ts",
+        "src/modules/ingest/server.ts",
+        "src/modules/ingest/infra/compose.ts",
+        "tests/article-search-visibility.int.test.ts"
+      ],
+      "file": "docs/features/article-search/tasks/publish-use-case.md",
+      "status": "done"
+    },
+    {
+      "id": "T16",
+      "title": "Receive the Word file in the guarded upload route handler",
+      "layer": "ports",
+      "deps": [
+        "T13"
+      ],
+      "acs": [
+        "AC-12",
+        "AC-16",
+        "AC-17"
+      ],
+      "dod": "Route tests show POST returns 200 PreviewCreated, 401 without a session before reading the body, 400 with each file reason (oversize refused from the declared length), 404 for an unparsable or missing variant, and 500 without detail; the structural admin-guard test covers the new file.",
+      "files_hint": [
+        "src/app/admin/api/variants/[variantId]/articles/route.ts",
+        "src/app/admin/api/_lib/upload.ts",
+        "src/app/admin/api/upload-routes.int.test.ts"
+      ],
+      "file": "docs/features/article-search/tasks/upload-route.md",
+      "status": "done"
+    },
+    {
+      "id": "T17",
+      "title": "Add the search link to the header, the configurable Subscribe call, the phone-order offer and search on «page not found»",
+      "layer": "ui",
+      "deps": [
+        "T4"
+      ],
+      "acs": [
+        "AC-06",
+        "AC-07"
+      ],
+      "dod": "Component tests show the header links to the locale's search page, SubscribeCall leads to SUBSCRIPTION_URL when set and to the Subscription page otherwise, PhoneOrderCall renders a tel: button only when ORDER_PHONE is set, and «page not found» offers search and the archive.",
+      "files_hint": [
+        "src/components/site-header.tsx",
+        "src/components/subscribe-call.tsx",
+        "src/components/phone-order-call.tsx",
+        "src/app/[locale]/not-found.tsx",
+        "messages/uk.json",
+        "messages/ru.json"
+      ],
+      "file": "docs/features/article-search/tasks/public-calls.md",
+      "status": "done"
+    },
+    {
+      "id": "T18",
+      "title": "Build the search page (SCR-01) with ArticleCard",
+      "layer": "ui",
+      "deps": [
+        "T10",
+        "T12",
+        "T17"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-02",
+        "AC-03",
+        "AC-03b",
+        "AC-04",
+        "AC-05",
+        "AC-18"
+      ],
+      "dod": "Component tests render every SCR-01 state from a SearchOutcome (default, found, ru fallback, nothing, validation, too many, unavailable) with the question kept, one Subscribe call on found and nothing, ru cards linking to /ru/archive/…, a constant title, no-store and noindex.",
+      "files_hint": [
+        "src/app/[locale]/search/page.tsx",
+        "src/components/article-card.tsx",
+        "messages/uk.json",
+        "messages/ru.json"
+      ],
+      "file": "docs/features/article-search/tasks/search-page.md",
+      "status": "done"
+    },
+    {
+      "id": "T19",
+      "title": "Build the article page (SCR-02) with ArticleLinkList and its search-engine metadata",
+      "layer": "ui",
+      "deps": [
+        "T10",
+        "T17"
+      ],
+      "acs": [
+        "AC-05",
+        "AC-06",
+        "AC-07",
+        "AC-08",
+        "AC-09",
+        "AC-18",
+        "AC-19"
+      ],
+      "dod": "Component tests render the article with its blocks as text, the Cover thumbnail and «№11, 2026» as plain text, the Subscribe call and phone offer, «More from this issue» (10 + details) and «Similar articles» left out when empty; moved gives a 308 and not_found gives SCR-03; metadata carries the seo title, description, full Cover og:image, canonical and no alternates.",
+      "files_hint": [
+        "src/app/[locale]/archive/[key]/[slug]/page.tsx",
+        "src/components/article-link-list.tsx",
+        "messages/uk.json",
+        "messages/ru.json"
+      ],
+      "file": "docs/features/article-search/tasks/article-page.md",
+      "status": "done"
+    },
+    {
+      "id": "T20",
+      "title": "Build the upload page (SCR-08) and link it from the list of Issues",
+      "layer": "ui",
+      "deps": [
+        "T9",
+        "T16"
+      ],
+      "acs": [
+        "AC-10",
+        "AC-12",
+        "AC-15",
+        "AC-16",
+        "AC-17"
+      ],
+      "dod": "Component tests render SCR-08's default, replace warning with the published count, pending, each refusal reason, no-variant, error and session-ended states; the list of Issues links «Завантажити статті» / «Замінити статті» to the page and shows the real count; the admin-guard test covers the new page.",
+      "files_hint": [
+        "src/app/admin/issues/[key]/[lang]/articles/page.tsx",
+        "src/app/admin/issues/[key]/[lang]/articles/upload-form.tsx",
+        "src/app/admin/issues/_components/variant-cell.tsx",
+        "src/app/admin/_lib/strings.ts"
+      ],
+      "file": "docs/features/article-search/tasks/upload-page.md",
+      "status": "done"
+    },
+    {
+      "id": "T21",
+      "title": "Build the preview page (SCR-09) with PreviewRow and its join / exclude actions",
+      "layer": "ui",
+      "deps": [
+        "T14",
+        "T20"
+      ],
+      "acs": [
+        "AC-10",
+        "AC-11",
+        "AC-13",
+        "AC-15",
+        "AC-16"
+      ],
+      "dod": "Component tests render SCR-09's default, fragment / excluded, replace, pending, blocked, preview-changed and publishing-failed states from a PreviewView; the correctPreview server action returns through adminAction first and carries the page version; the admin-guard test covers the new files.",
+      "files_hint": [
+        "src/app/admin/issues/[key]/[lang]/articles/page.tsx",
+        "src/app/admin/issues/[key]/[lang]/articles/_components/preview-row.tsx",
+        "src/app/admin/issues/[key]/[lang]/articles/actions.ts",
+        "src/components/ui/badge.tsx",
+        "src/app/admin/_lib/strings.ts"
+      ],
+      "file": "docs/features/article-search/tasks/preview-page.md",
+      "status": "done"
+    },
+    {
+      "id": "T22",
+      "title": "Build the preview article page (SCR-10) with TagInput and the match select",
+      "layer": "ui",
+      "deps": [
+        "T21"
+      ],
+      "acs": [
+        "AC-11",
+        "AC-13b",
+        "AC-15",
+        "AC-19",
+        "AC-20"
+      ],
+      "dod": "Component tests render SCR-10's default, tag suggestions, replace (match select), excluded, saved, pending, seo validation, issue-number tag, match-taken and redirect states; suggestTags and the per-block correctPreview calls return through adminAction; the admin-guard test covers the new files.",
+      "files_hint": [
+        "src/app/admin/issues/[key]/[lang]/articles/[ref]/page.tsx",
+        "src/app/admin/issues/[key]/[lang]/articles/_components/tag-input.tsx",
+        "src/app/admin/issues/[key]/[lang]/articles/actions.ts",
+        "src/components/ui/textarea.tsx",
+        "src/app/admin/_lib/strings.ts"
+      ],
+      "file": "docs/features/article-search/tasks/preview-article-page.md",
+      "status": "done"
+    },
+    {
+      "id": "T23",
+      "title": "Build the publish confirmation (SCR-11) and the publish notices on the list of Issues",
+      "layer": "ui",
+      "deps": [
+        "T15",
+        "T21"
+      ],
+      "acs": [
+        "AC-13",
+        "AC-14",
+        "AC-15",
+        "AC-16"
+      ],
+      "dod": "Component tests render SCR-11's first-publish and replace confirmations with their counts, pending, cancel and every redirect (blocked, no preview, success, validation, conflict, failed, gone, session ended); the publishVariant action returns through adminAction with the page version; the list of Issues shows the success and gone notices.",
+      "files_hint": [
+        "src/app/admin/issues/[key]/[lang]/articles/publish/page.tsx",
+        "src/app/admin/issues/[key]/[lang]/articles/publish/publish-form.tsx",
+        "src/app/admin/issues/[key]/[lang]/articles/actions.ts",
+        "src/app/admin/issues/page.tsx",
+        "src/app/admin/_lib/strings.ts"
+      ],
+      "file": "docs/features/article-search/tasks/publish-confirmation-page.md",
+      "status": "done"
+    },
+    {
+      "id": "T24",
+      "title": "Recompute the re-upload match marks and the removed list after every preview correction",
+      "layer": "domain",
+      "deps": [
+        "T8",
+        "T14"
+      ],
+      "acs": [
+        "AC-15"
+      ],
+      "dod": "After exclude, join_previous, split, edit_title and edit_text on a re-upload, the preview drops the match of excluded articles, rebuilds removed and recomputes addressChanged / textChanged against the published article; correctPreview passes the published articles for every correction; an integration test excludes a matched article and sees it in removed and checkPublish().removed grow by 1. Review F1.",
+      "files_hint": [
+        "src/modules/ingest/domain/corrections.ts",
+        "src/modules/ingest/domain/matching.ts",
+        "src/modules/ingest/application/correct-preview.ts",
+        "tests/ingest-correct-preview.int.test.ts"
+      ],
+      "file": "docs/features/article-search/tasks/review-fix-reupload-marks.md",
+      "status": "done"
+    },
+    {
+      "id": "T25",
+      "title": "Evict stale addresses from the minute window and read empty search limits as not set",
+      "layer": "infra",
+      "deps": [
+        "T4",
+        "T11"
+      ],
+      "acs": [
+        "AC-03b",
+        "AC-04"
+      ],
+      "dod": "The minute window deletes addresses whose newest search is older than a minute (sweep at most once a minute) — unit test evicts a stale address; SEARCH_MIN_SIMILARITY= and SEARCH_MONTHLY_LIMIT= parse to their defaults — env unit test. Review F2 + F3.",
+      "files_hint": [
+        "src/modules/search/infra/minute-window.ts",
+        "src/modules/search/infra/minute-window.test.ts",
+        "src/shared/env/index.ts",
+        "src/shared/env/index.test.ts"
+      ],
+      "file": "docs/features/article-search/tasks/review-fix-window-and-env.md",
+      "status": "done"
+    }
+  ]
+}

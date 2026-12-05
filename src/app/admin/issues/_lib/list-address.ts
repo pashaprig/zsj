@@ -6,12 +6,12 @@ import { ADMIN_STRINGS } from '../../_lib/strings';
  * «error — refused or gone»): `/admin/issues?year=2026&done=created&at=2026-11#2026-11`.
  */
 
-export const DONE = ['created', 'added', 'replaced', 'deleted_issue', 'deleted_variant'] as const;
-export const ERRORS = ['variant_published', 'variant_gone', 'issue_gone'] as const;
+export const DONE = ['created', 'added', 'replaced', 'deleted_issue', 'deleted_variant', 'published'] as const;
+export const ERRORS = ['variant_published', 'variant_gone', 'issue_gone', 'publish_gone'] as const;
 export type Done = (typeof DONE)[number];
 export type ListError = (typeof ERRORS)[number];
 
-export type ListNotice = { done?: Done; at?: string; lang?: Language; error?: ListError };
+export type ListNotice = { done?: Done; at?: string; lang?: Language; error?: ListError; count?: number };
 
 export const LIST_PATH = '/admin/issues';
 
@@ -24,6 +24,7 @@ export function listAddress(notice: ListNotice & { year?: number } = {}): string
   if (notice.done) q.set('done', notice.done);
   if (key && notice.at && notice.done) q.set('at', notice.at);
   if (notice.lang) q.set('lang', notice.lang);
+  if (notice.count !== undefined) q.set('count', String(notice.count));
   if (notice.error) q.set('error', notice.error);
   const query = q.toString();
   return `${LIST_PATH}${query ? `?${query}` : ''}${key && notice.at ? `#${notice.at}` : ''}`;
@@ -62,6 +63,9 @@ export function noticeOf(params: Params): { kind: 'status' | 'alert'; text: stri
   if (done === 'created') return { kind: 'status', text: S.done.created(label) };
   if (done === 'deleted_issue') return { kind: 'status', text: S.done.deletedIssue(label) };
   if (done === 'added' && variant) return { kind: 'status', text: S.done.added(variant, label) };
+  const count = one(params.count);
+  if (done === 'published' && lang && isLanguage(lang) && count && /^\d+$/.test(count))
+    return { kind: 'status', text: S.done.published(Number(count), label, lang) };
   if (done === 'deleted_variant' && variant)
     return { kind: 'status', text: S.done.deletedVariant(variant, label) };
   return null;

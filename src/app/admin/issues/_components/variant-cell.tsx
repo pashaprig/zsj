@@ -9,7 +9,7 @@ const S = ADMIN_STRINGS.issues;
  * VariantCell (screens.md SCR-01): one language of an Issue in one of three states — no variant (neutral),
  * no articles yet, published (never a delete action, AC-10). The thumbnail sits in a fixed box and comes
  * through the guarded Admin Cover route, so an unpublished Cover never leaves the Admin area (AC-11).
- * Article upload belongs to article-search; until it exists its button is shown disabled.
+ * The article upload link leads to SCR-08 (or SCR-09 when this session holds a preview).
  */
 export function VariantCell({
   issueKey,
@@ -57,8 +57,8 @@ export function VariantCell({
       <div className="flex min-w-0 flex-col gap-2">
         <span className="text-sm">{published ? S.published(variant.articleCount) : S.noArticles}</span>
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" size="sm" disabled title={S.articlesLater}>
-            {published ? S.replaceArticles : S.uploadArticles}
+          <Button asChild variant="outline" size="sm">
+            <Link href={`${base}/articles`}>{published ? S.replaceArticles : S.uploadArticles}</Link>
           </Button>
           <Button asChild variant="outline" size="sm">
             <Link href={`${base}/cover`}>{S.replaceCover}</Link>
