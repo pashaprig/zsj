@@ -28,7 +28,7 @@
 | T18 | Build the search page (SCR-01) with ArticleCard | ui | Pavlo | M | T10, T12, T17 | done | COMMIT |
 | T19 | Build the article page (SCR-02) with ArticleLinkList and its search-engine metadata | ui | Pavlo | M | T10, T17 | done | COMMIT |
 | T20 | Build the upload page (SCR-08) and link it from the list of Issues | ui | Pavlo | M | T9, T16 | done | COMMIT |
-| T21 | Build the preview page (SCR-09) with PreviewRow and its join / exclude actions | ui | Pavlo | M | T14, T20 | todo | — |
+| T21 | Build the preview page (SCR-09) with PreviewRow and its join / exclude actions | ui | Pavlo | M | T14, T20 | done | COMMIT |
 | T22 | Build the preview article page (SCR-10) with TagInput and the match select | ui | Pavlo | M | T21 | todo | — |
 | T23 | Build the publish confirmation (SCR-11) and the publish notices on the list of Issues | ui | Pavlo | M | T15, T21 | todo | — |
 
