@@ -77,6 +77,56 @@ export async function seedIssueScale(db: SeedDb): Promise<void> {
 
   const CHUNK = 200;
   for (let i = 0; i < issues.length; i += CHUNK) await db.insert(issue).values(issues.slice(i, i + CHUNK));
-  for (let i = 0; i < numbers.length; i += CHUNK) await db.insert(issueNumber).values(numbers.slice(i, i + CHUNK));
-  for (let i = 0; i < variants.length; i += CHUNK) await db.insert(issueVariant).values(variants.slice(i, i + CHUNK));
+  for (let i = 0; i < numbers.length; i += CHUNK)
+    await db.insert(issueNumber).values(numbers.slice(i, i + CHUNK));
+  for (let i = 0; i < variants.length; i += CHUNK)
+    await db.insert(issueVariant).values(variants.slice(i, i + CHUNK));
+}
+
+export type VisibilityMix = Record<
+  'r9' | 'r10' | 'r78' | 'r11' | 'r12' | 'r13' | 'r2025_24' | 'r2021_3' | 'u2024_5',
+  SeededIssue
+>;
+
+/**
+ * QG-1 visibility mix (cover-archive data-model.md §Test fixtures, AC-01, AC-07, AC-08): Published, unpublished
+ * and other-language variants of the same years and numbers. Each Published ru variant of 2026 gets 3 articles.
+ * - 2026: ru №7–8, №9, №10, №11, №13 Published; ru №12 unpublished; uk №11 unpublished; uk №13 Published
+ * - 2025: ru №24 Published; 2024: uk №5 unpublished only (a year filled only by an unpublished variant)
+ * - 2021: ru №3 Published (Russian only)
+ */
+export async function seedVisibilityMix(db: SeedDb): Promise<VisibilityMix> {
+  const { seedArticles } = await import('./seed-articles');
+  const ru = (published: boolean): SeedVariant => ({ language: 'ru', published });
+  const mix = {
+    r78: await seedIssue(db, { year: 2026, numbers: [7, 8], variants: [ru(true)] }),
+    r9: await seedIssue(db, { year: 2026, numbers: [9], variants: [ru(true)] }),
+    r10: await seedIssue(db, { year: 2026, numbers: [10], variants: [ru(true)] }),
+    r11: await seedIssue(db, {
+      year: 2026,
+      numbers: [11],
+      variants: [ru(true), { language: 'uk', published: false }],
+    }),
+    r12: await seedIssue(db, { year: 2026, numbers: [12], variants: [ru(false)] }),
+    r13: await seedIssue(db, {
+      year: 2026,
+      numbers: [13],
+      variants: [ru(true), { language: 'uk', published: true }],
+    }),
+    r2025_24: await seedIssue(db, { year: 2025, numbers: [24], variants: [ru(true)] }),
+    r2021_3: await seedIssue(db, { year: 2021, numbers: [3], variants: [ru(true)] }),
+    u2024_5: await seedIssue(db, {
+      year: 2024,
+      numbers: [5],
+      variants: [{ language: 'uk', published: false }],
+    }),
+  };
+  for (const s of [mix.r78, mix.r9, mix.r10, mix.r11, mix.r13]) {
+    await seedArticles(db, {
+      variantId: s.variantIds.ru!,
+      language: 'ru',
+      articles: [{ title: 'Test article 1' }, { title: 'Test article 2' }, { title: 'Test article 3' }],
+    });
+  }
+  return mix;
 }

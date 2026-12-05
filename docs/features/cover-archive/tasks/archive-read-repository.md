@@ -9,8 +9,8 @@ files_hint: ["src/modules/issues/infra/published-in.ts", "src/modules/issues/inf
 owner: "Pavlo"
 estimate: "M"
 context_budget: "M"
-status: "blocked"
-step: "external — needs the article table (article-search); issue, issue_variant.published_at and publishedIn() exist"
+status: "done"
+step: "COMMIT"
 ---
 
 <!-- To the executing agent: work from what is inlined here. If a slice is insufficient, ambiguous,

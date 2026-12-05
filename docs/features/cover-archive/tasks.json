@@ -54,7 +54,7 @@
       "dod": "QG-1 integration test on createTestDb() passes: tiles, years and previous/next show only Published variants of the language; published_at is referenced only in published-in.ts.",
       "files_hint": ["src/modules/issues/infra/published-in.ts", "src/modules/issues/infra/archive-repository.ts", "src/modules/issues/infra/archive-repository.int.test.ts", "tests/helpers/seed-issues.ts"],
       "file": "docs/features/cover-archive/tasks/archive-read-repository.md",
-      "status": "blocked"
+      "status": "done"
     },
     {
       "id": "T6",
