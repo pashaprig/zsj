@@ -47,6 +47,9 @@ export type {
   ReplaceArticleSetResult,
 } from './application/article-ports';
 
+/** A variant by id (any state), for the ingest upload; null when unknown or malformed. */
+export const variantById = (variantId: string) => getIssuesAdmin().variantById(variantId);
+
 /** The variant's published articles in paper order, for re-upload matching. */
 export const publishedArticlesOf = (variantId: string) => getIssuesAdmin().articleReads.publishedArticlesOf(variantId);
 

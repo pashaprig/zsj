@@ -137,6 +137,9 @@ export function createIssuesAdmin(opts: IssuesAdminOptions) {
     /** Reads about the published article set (re-upload matching, tag names and suggestions). */
     articleReads,
 
+    /** A variant by id (any state); null when unknown or malformed. */
+    variantById: (variantId: string) => reader.variantById(variantId),
+
     /** Startup sweep: removes every Cover file the database does not refer to (ADR-0002) — skipped when none is live. */
     async sweepCovers(): Promise<number> {
       const live = await reader.liveCovers();

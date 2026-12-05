@@ -40,8 +40,14 @@ describe('checkSession — flow 3', () => {
     const signedInAt = new Date(clock.now().getTime() - 7 * DAY + 1000);
     expect(check(seed('a', signedInAt))).toEqual({
       kind: 'valid',
-      session: { signedInAt, expiresAt: new Date(signedInAt.getTime() + SESSION_TTL_MS) },
+      session: { id: 'id-a', signedInAt, expiresAt: new Date(signedInAt.getTime() + SESSION_TTL_MS) },
     });
+  });
+
+  it("returns the stored session's id so a preview can be tied to it (F-1)", () => {
+    const { clock, seed, check } = setup();
+    const result = check(seed('b', clock.now()));
+    expect(result.kind === 'valid' && result.session.id).toBe('id-b');
   });
 
   it('refuses every session while the configuration is unavailable (AC-03)', () => {

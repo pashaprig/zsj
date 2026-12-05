@@ -302,7 +302,7 @@
         "tests/helpers/seed-preview.ts"
       ],
       "file": "docs/features/article-search/tasks/upload-and-preview-use-cases.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T14",

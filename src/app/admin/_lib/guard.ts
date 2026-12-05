@@ -13,7 +13,7 @@ import { SESSION_ENDED, type SessionEnded } from './session-ended';
 
 export { SESSION_ENDED, type SessionEnded };
 
-export type AdminSession = { signedInAt: Date; expiresAt: Date };
+export type AdminSession = { id: string; signedInAt: Date; expiresAt: Date };
 
 async function sessionCookie(): Promise<string | undefined> {
   return (await cookies()).get(SESSION_COOKIE_NAME)?.value;
