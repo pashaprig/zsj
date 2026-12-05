@@ -237,7 +237,7 @@
         "src/modules/search/infra/minute-window.ts"
       ],
       "file": "docs/features/article-search/tasks/search-store.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T12",
