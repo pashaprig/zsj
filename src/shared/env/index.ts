@@ -15,8 +15,8 @@ export const envSchema = z.object({
   SESSION_SECRET: z.string().optional(),
   COVERS_DIR: z.string().min(1),
   // Article search (sad.md §7). Strings from the environment are coerced; an empty string means «not set».
-  SEARCH_MONTHLY_LIMIT: z.coerce.number().int().positive().default(50000),
-  SEARCH_MIN_SIMILARITY: z.coerce.number().min(0).max(1).default(0.35),
+  SEARCH_MONTHLY_LIMIT: z.preprocess(emptyToUndefined, z.coerce.number().int().positive().default(50000)),
+  SEARCH_MIN_SIMILARITY: z.preprocess(emptyToUndefined, z.coerce.number().min(0).max(1).default(0.35)),
   SUBSCRIPTION_URL: z.preprocess(emptyToUndefined, z.string().url().optional()),
   ORDER_PHONE: z.preprocess(emptyToUndefined, z.string().optional()),
 });

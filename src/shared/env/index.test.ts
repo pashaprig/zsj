@@ -36,6 +36,12 @@ describe('parseEnv — article-search configuration', () => {
     expect(env.ORDER_PHONE).toBeUndefined();
   });
 
+  it('reads empty SEARCH_MONTHLY_LIMIT and SEARCH_MIN_SIMILARITY as not set: the defaults apply (review F3)', () => {
+    const env = parseEnv({ ...base, SEARCH_MONTHLY_LIMIT: '', SEARCH_MIN_SIMILARITY: '' });
+    expect(env.SEARCH_MONTHLY_LIMIT).toBe(50000);
+    expect(env.SEARCH_MIN_SIMILARITY).toBe(0.35);
+  });
+
   it('throws naming SEARCH_MONTHLY_LIMIT when it is not a positive integer', () => {
     expect(() => parseEnv({ ...base, SEARCH_MONTHLY_LIMIT: 'abc' })).toThrow(/SEARCH_MONTHLY_LIMIT/);
     expect(() => parseEnv({ ...base, SEARCH_MONTHLY_LIMIT: '0' })).toThrow(/SEARCH_MONTHLY_LIMIT/);

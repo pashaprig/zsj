@@ -9,8 +9,8 @@ files_hint: ["src/modules/search/infra/minute-window.ts", "src/modules/search/in
 owner: "Pavlo"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T25 — Evict stale addresses from the minute window and read empty search limits as not set

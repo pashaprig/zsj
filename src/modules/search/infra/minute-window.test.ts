@@ -45,4 +45,13 @@ describe('minute window', () => {
     for (let i = 0; i < 50; i++) expect(w.allow('addr-1', T0 + 1_000)).toBe(false);
     expect(w.allow('addr-1', T0 + 61_000)).toBe(true);
   });
+
+  it('forgets an address whose last search is over a minute old when another address searches (review F2)', () => {
+    const seen = new Map<string, number[]>();
+    const w = createMinuteWindow(seen);
+    w.allow('addr-old', T0);
+    w.allow('addr-recent', T0 + 30_000);
+    w.allow('addr-new', T0 + 61_000);
+    expect([...seen.keys()].sort()).toEqual(['addr-new', 'addr-recent']);
+  });
 });

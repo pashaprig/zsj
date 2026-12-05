@@ -598,7 +598,7 @@
         "src/shared/env/index.test.ts"
       ],
       "file": "docs/features/article-search/tasks/review-fix-window-and-env.md",
-      "status": "todo"
+      "status": "done"
     }
   ]
 }
