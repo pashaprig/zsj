@@ -1,0 +1,285 @@
+# article-search — the Admin Word upload route.
+# DERIVED, not hand-written: fields ← data-model.md (variant_preview, issue_variant); error responses ← sad.md §6
+# flow 5 (the upload branches); endpoint ← spec.md §4 US-06, US-08; outcomes ← spec.md §5 AC-10, AC-12, AC-15,
+# AC-16, AC-17. Field origins and the drift check: api-sync-report.md (next to this file).
+#
+# Scope. sad.md target_surfaces is [web-frontend]: everything this feature adds is HTML served by the one
+# Next.js app (sad.md §4). The only HTTP endpoint that is not a page is this upload route handler — server
+# actions accept at most 1 MB, so the Word file goes to a guarded route (issue-create ADR-0005, sad.md §2, §5).
+# It is called only by the site's own upload page (SCR-08), never by outside clients, and is written down
+# here as an internal contract. The search page, the article page, the Admin preview pages and the
+# correction / tag-suggestion / publish server actions are not HTTP endpoints of their own; their shapes
+# are in api-sync-report.md §C.
+#
+# Deviations from the api skill's defaults, by repo convention (CLAUDE.md, admin-login ADR-0001/0002,
+# as in issue-create's contract):
+#   - error envelope { error: { code, message, details? } } and the flat codes of src/shared/errors;
+#   - cookie session `zsj_admin` + same-origin check instead of BearerAuth;
+#   - Admin paths under /admin/api, no /api/v1 versioning (one app, no outside consumers);
+#   - no list endpoint, so no cursor pagination; no Idempotency-Key (a resend replaces the same preview).
+openapi: 3.1.0
+
+info:
+  title: article-search Admin upload route
+  version: 0.1.0
+  description: |
+    Readers of «Здоровий спосіб життя» should find the paper's articles by what they are about, and the
+    Admin must turn each Language variant's Word file into published, searchable, tagged articles in one
+    sitting without publishing a wrong split (spec §1, §2). This route receives that Word file for one
+    Language variant and turns it into a preview: the site reads the .docx, proposes the split into articles
+    in paper order (rubric labels as first tags, prefilled search-engine title and description) and keeps the
+    preview for the Admin's current session only. Nothing of it is visible to Readers until the Admin
+    publishes (a server action, api-sync-report.md §C). The Admin session is checked before the file is read,
+    so a file sent without a session is never read or kept (AC-16; issue-create ADR-0005).
+
+servers:
+  - url: https://zoj.com.ua
+    description: Production (VPS behind nginx; nginx allows a body slightly above 10 MB on this route only, sad.md §7)
+  - url: http://localhost:3000
+    description: Local
+
+security:
+  - AdminSession: []
+
+tags:
+  - name: ingest
+    description: Word upload and the article preview (module `ingest`)
+
+paths:
+  /admin/api/variants/{variantId}/articles:
+    parameters:
+      - $ref: "#/components/parameters/VariantId"
+    post:
+      tags: [ingest]
+      summary: Upload a Language variant's Word file and get its article preview
+      description: |
+        US-06, US-08; AC-10, AC-12, AC-15, AC-16, AC-17; sad.md §6 flow 5 (and flow 7 for a published variant).
+        Order of checks: Admin session and same origin through `adminRoute()` (before the body is read) →
+        declared body length (a file over 10 MB is refused without reading it) → the variant exists (AC-17) →
+        the file is a .docx by its signature (an older .doc, .rtf or .odt is named) → capped unzip and
+        entity-free streaming parse, one file at a time per process (ADR-0003) → the split proposal (no title
+        found → refused) → for a Published variant, each new article matched to an earlier one (flow 7) → the
+        preview row of this variant replaced, tied to this Admin session, with a new `version` (ADR-0002).
+        On any refusal nothing changes in the variant and its published articles stay as they are (AC-12).
+        Addressed by the variant id, not the issue key, so a stale tab never uploads into a variant recreated
+        under the same key (issue-create ADR-0006). A resend replaces the same one preview (AC-10), so no
+        Idempotency-Key is needed. The uploaded file is never stored and its name is never logged (sad.md §8).
+      operationId: uploadVariantFile
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { $ref: "#/components/schemas/WordUpload" }
+            encoding:
+              file: { contentType: application/vnd.openxmlformats-officedocument.wordprocessingml.document }
+            example:
+              file: "<binary .docx, at most 10 MB>"
+      responses:
+        "200":
+          description: |
+            The preview is ready (AC-10) — the page goes to the preview of the variant (SCR-09), which lists the
+            articles in paper order. For a Published variant the preview is a replacement: `replaces` is the
+            number of published articles publishing will replace (AC-15).
+          headers:
+            Cache-Control:
+              schema: { type: string, const: no-store }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PreviewCreated" }
+              examples:
+                first_upload:
+                  summary: A variant without published articles
+                  value:
+                    preview:
+                      variant_id: "01936f3e-0000-7000-8000-000000000001"
+                      version: "01936f3e-0000-7000-8000-0000000000a1"
+                      article_count: 80
+                      replaces: null
+                replacement:
+                  summary: A re-upload for a variant with 78 published articles (AC-15)
+                  value:
+                    preview:
+                      variant_id: "01936f3e-0000-7000-8000-000000000001"
+                      version: "01936f3e-0000-7000-8000-0000000000a2"
+                      article_count: 79
+                      replaces: 78
+        "400":
+          $ref: "#/components/responses/FileInvalid"
+        "401":
+          $ref: "#/components/responses/SessionEnded"
+        "404":
+          $ref: "#/components/responses/VariantMissing"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+components:
+  securitySchemes:
+    AdminSession:
+      type: apiKey
+      in: cookie
+      name: zsj_admin
+      description: |
+        The Admin session cookie (admin-login ADR-0001). The route returns through `adminRoute()` first: the
+        request must also come from this site (Origin / Sec-Fetch-Site). Either check failing → 401 from
+        `refuseRoute()`, and the request body is never read (AC-16, issue-create ADR-0005).
+
+  parameters:
+    VariantId:
+      in: path
+      name: variantId
+      required: true
+      description: The Language variant's id (`issue_variant.id`); one that does not parse is 404
+      schema: { type: string, format: uuid }
+
+  responses:
+    SessionEnded:
+      description: |
+        No valid Admin session, or a request from another site (AC-16). The file is not read, nothing changes;
+        the upload form on AdminForm treats it as `session_ended` and sends the Admin to sign-in (SCR-12).
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example:
+            error: { code: unauthorized, message: Session ended }
+    FileInvalid:
+      description: |
+        The file is refused and the reason is named (AC-12); nothing changes in the variant, an existing preview
+        of it is kept, and its published articles stay as they are.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/FileValidationError" }
+          examples:
+            legacy_format:
+              summary: An older Word file — the Admin is asked to re-save it as .docx
+              value:
+                error:
+                  code: validation_error
+                  message: The file is not accepted
+                  details: { file: { reason: legacy_format, format: doc } }
+            no_titles:
+              summary: A readable .docx in which no article title was found
+              value:
+                error:
+                  code: validation_error
+                  message: The file is not accepted
+                  details: { file: { reason: no_titles } }
+    VariantMissing:
+      description: |
+        The variant id does not parse, or the Issue or this Language variant does not exist (never created, or
+        deleted meanwhile in another tab) — the page tells the Admin to create the Issue and its variant with a
+        Cover first (AC-17, sad.md flow 5). Nothing is kept.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example:
+            error: { code: not_found, message: The variant does not exist }
+    InternalError:
+      description: Unexpected failure; nothing is kept, no stack trace, file name or file content is returned or logged
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example:
+            error: { code: internal_error, message: Internal error }
+
+  schemas:
+    # ── Error envelope (src/shared/errors ErrorEnvelope) ─────────────────────────────────────────────────
+    Error:
+      type: object
+      required: [error]
+      additionalProperties: false
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          additionalProperties: false
+          properties:
+            code:
+              type: string
+              description: A code from src/shared/errors
+              enum: [validation_error, unauthorized, not_found, internal_error]
+            message: { type: string }
+            details:
+              type: object
+              description: Structured context; present on validation_error only
+    FileValidationError:
+      allOf:
+        - $ref: "#/components/schemas/Error"
+        - type: object
+          properties:
+            error:
+              type: object
+              properties:
+                code: { const: validation_error }
+                details:
+                  type: object
+                  additionalProperties: false
+                  properties:
+                    file: { $ref: "#/components/schemas/FileError" }
+                    body:
+                      type: string
+                      enum: [malformed]
+                      description: The body is not a readable multipart form (wrong boundary or content type, cut off); nothing was read
+    FileError:
+      type: object
+      required: [reason]
+      additionalProperties: false
+      properties:
+        reason:
+          type: string
+          description: |
+            AC-12, ADR-0003, in the order they are checked:
+            file_required — no file in the form;
+            file_too_large — over 10 MB (the declared body is refused before it is read);
+            legacy_format — an older Word, rich-text or OpenDocument file, named in `format`, to be re-saved as .docx;
+            not_docx — not a .docx by its signature (the file name is ignored);
+            unreadable — a .docx that cannot be read: a broken archive, a missing part, an expanded-size cap hit,
+              or XML that does not parse or declares a DTD;
+            no_titles — readable, but the split proposal finds no article title.
+          enum: [file_required, file_too_large, legacy_format, not_docx, unreadable, no_titles]
+        format:
+          type: string
+          description: On legacy_format only — which older format was recognised (AC-12 names .doc, .rtf and .odt)
+          enum: [doc, rtf, odt]
+
+    # ── Requests ─────────────────────────────────────────────────────────────────────────────────────────
+    WordUpload:
+      type: object
+      required: [file]
+      properties:
+        file:
+          type: string
+          contentMediaType: application/octet-stream
+          description: The Language variant's Word file — .docx by content, at most 10 MB (AC-12); never stored
+
+    # ── Responses ────────────────────────────────────────────────────────────────────────────────────────
+    PreviewCreated:
+      type: object
+      required: [preview]
+      additionalProperties: false
+      properties:
+        preview: { $ref: "#/components/schemas/PreviewSummary" }
+    PreviewSummary:
+      type: object
+      required: [variant_id, version, article_count, replaces]
+      additionalProperties: false
+      properties:
+        variant_id:
+          type: string
+          format: uuid
+          description: variant_preview.variant_id = issue_variant.id — at most one preview per variant (AC-10)
+        version:
+          type: string
+          format: uuid
+          description: |
+            variant_preview.version — a fresh id on every write; the preview pages send it back with each
+            correction, and a correction on an older version is refused as stale (sad.md flow 6, ADR-0002)
+        article_count:
+          type: integer
+          minimum: 1
+          description: How many articles the split proposes (derived from the preview document; ≥ 1 or the file is refused as no_titles)
+        replaces:
+          type: [integer, "null"]
+          minimum: 1
+          description: |
+            The number of the variant's published articles that publishing will replace (AC-15, the count of
+            `article` rows of the variant — issues' ArticleCounts); null when the variant has no published articles
