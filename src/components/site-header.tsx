@@ -11,6 +11,9 @@ export function SiteHeader() {
           ЗСЖ
         </Link>
         <nav className="flex gap-4 text-sm">
+          <Link href="/search" className="hover:underline">
+            {t('search')}
+          </Link>
           <Link href="/advertising" className="hover:underline">
             {t('advertising')}
           </Link>

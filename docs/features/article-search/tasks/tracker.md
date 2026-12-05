@@ -24,7 +24,7 @@
 | T14 | Apply preview corrections and suggest tags through ingest use cases | app | Pavlo | S | T9, T13 | done | COMMIT |
 | T15 | Publish a variant all-or-nothing under the variant lock, with the publish check | app | Pavlo | M | T9, T12, T13 | done | COMMIT |
 | T16 | Receive the Word file in the guarded upload route handler | ports | Pavlo | S | T13 | done | COMMIT |
-| T17 | Add the search link to the header, the configurable Subscribe call, the phone-order offer and search on «page not found» | ui | Pavlo | S | T4 | todo | — |
+| T17 | Add the search link to the header, the configurable Subscribe call, the phone-order offer and search on «page not found» | ui | Pavlo | S | T4 | done | COMMIT |
 | T18 | Build the search page (SCR-01) with ArticleCard | ui | Pavlo | M | T10, T12, T17 | todo | — |
 | T19 | Build the article page (SCR-02) with ArticleLinkList and its search-engine metadata | ui | Pavlo | M | T10, T17 | todo | — |
 | T20 | Build the upload page (SCR-08) and link it from the list of Issues | ui | Pavlo | M | T9, T16 | todo | — |

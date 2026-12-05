@@ -17,9 +17,19 @@ describe('«page not found» page (SCR-03, AC-03, AC-06)', () => {
     expect(html).toMatch(/<a[^>]+href="\/ru\/archive"[^>]*>[^<]*В архив/);
   });
 
-  it('offers exactly one link and echoes nothing from the address', () => {
+  it('offers search first and the archive second (AC-07), in both languages', () => {
+    const uk = renderWithIntl('uk', createElement(NotFound));
+    expect([...uk.matchAll(/<a [^>]*href="([^"]+)"[^>]*>([^<]*)<\/a>/g)].map((m) => [m[1], m[2]])).toEqual([
+      ['/search', 'Пошук'],
+      ['/archive', 'До архіву'],
+    ]);
+    const ru = renderWithIntl('ru', createElement(NotFound));
+    expect([...ru.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1])).toEqual(['/ru/search', '/ru/archive']);
+  });
+
+  it('offers exactly two links and echoes nothing from the address', () => {
     const html = renderWithIntl('ru', createElement(NotFound));
-    expect(html.match(/<a /g)).toHaveLength(1);
+    expect(html.match(/<a /g)).toHaveLength(2);
     expect(html).not.toMatch(/\d{4}/);
   });
 });

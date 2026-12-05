@@ -13,9 +13,14 @@ export default function NotFound() {
     <section className="space-y-4">
       <h1 className="text-2xl font-bold">{t('title')}</h1>
       <p className="text-muted-foreground">{t('body')}</p>
-      <Button asChild>
-        <Link href="/archive">{t('toArchive')}</Link>
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        <Button asChild>
+          <Link href="/search">{t('toSearch')}</Link>
+        </Button>
+        <Button asChild variant="outline">
+          <Link href="/archive">{t('toArchive')}</Link>
+        </Button>
+      </div>
     </section>
   );
 }
