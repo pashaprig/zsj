@@ -102,4 +102,4 @@ The path is a single lane: every step builds on the one before. Step 7's info pa
 | 1 · Project skeleton | 2026-11-25 | commit `71c6ad6` (scaffold: materialize skeleton) |
 | 2 · Admin sign-in | 2026-11-29 | [changelog](features/admin-login/_ship/changelog.md) · [PR #1](https://github.com/pashaprig/zsj/pull/1) (with issue-create) |
 | 3 · Issue create | 2026-11-29 | [changelog](features/issue-create/_ship/changelog.md) · [PR #1](https://github.com/pashaprig/zsj/pull/1) (with admin-login) |
-| 5 · Article search | 2026-12-05 | [changelog](features/article-search/_ship/changelog.md) |
+| 5 · Article search | 2026-12-05 | [changelog](features/article-search/_ship/changelog.md) · [PR #2](https://github.com/pashaprig/zsj/pull/2) |
