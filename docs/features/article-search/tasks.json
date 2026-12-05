@@ -43,7 +43,7 @@
         "src/modules/issues/index.ts"
       ],
       "file": "docs/features/article-search/tasks/article-rules-domain.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T3",

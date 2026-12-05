@@ -31,3 +31,9 @@ export type { VariantState } from './domain/variant-state';
 export type { CoverReason } from './domain/cover-rules';
 export type { FieldError } from './domain/issue-draft';
 export { COVER_MAX_BYTES, COVER_MAX_SIDE, COVER_MIN_SIDE } from './domain/cover-rules';
+
+// ── Articles (article-search) — pure rules ───────────────────────────────────────────────────────────
+export { slugify, withFreeSuffix } from './domain/slug';
+export { tagKey } from './domain/tag-key';
+export { bodyLength, parseBody, type Block } from './domain/article-body';
+export { moreFromIssue, rankSimilar, type SimilarCandidate } from './domain/reading-order';
