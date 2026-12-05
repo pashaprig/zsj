@@ -8,7 +8,7 @@
 
 | # | Task | Layer | Owner | Estimate | Blocked by | Status | Step |
 |---|---|---|---|---|---|---|---|
-| T1 | Promote the three staged migrations and declare the seven tables in the issues, search and ingest schemas | migration | Pavlo | M | — | todo | — |
+| T1 | Promote the three staged migrations and declare the seven tables in the issues, search and ingest schemas | migration | Pavlo | M | — | done | COMMIT |
 | T2 | Add slug, tag key, article body and reading-order rules to issues/domain | domain | Pavlo | M | — | todo | — |
 | T3 | Add the question rule, passage cutting, result shaping and the Kyiv month to search/domain | domain | Pavlo | M | — | todo | — |
 | T4 | Add the OpenAI Embedder adapter and the feature's configuration values to env | infra | Pavlo | S | — | todo | — |

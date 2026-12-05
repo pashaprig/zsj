@@ -107,6 +107,8 @@ describe('create_issue migration', () => {
   });
 
   it('reverts with its down pair, then re-applies empty', async () => {
+    // the three article-search migrations sit on top of create_issue; revert them first
+    for (let i = 0; i < 3; i++) await rollbackLast(t.client);
     expect(await rollbackLast(t.client)).toMatch(/^\d{4}_create_issue$/);
     expect(await relations()).toEqual([]);
     await t.migrate();
