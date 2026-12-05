@@ -118,7 +118,7 @@
         "tests/fixtures/docx/"
       ],
       "file": "docs/features/article-search/tasks/split-proposal.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T7",
