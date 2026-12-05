@@ -9,8 +9,8 @@ files_hint: ["playwright.config.ts", "e2e/archive.spec.ts", "package.json"]
 owner: "Pavlo"
 estimate: "M"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "blocked"
+step: "dropped — owner: no e2e, checks the 360 px layout by hand"
 ---
 
 <!-- To the executing agent: work from what is inlined here. If a slice is insufficient, ambiguous,
