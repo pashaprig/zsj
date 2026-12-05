@@ -556,6 +556,49 @@
       ],
       "file": "docs/features/article-search/tasks/publish-confirmation-page.md",
       "status": "done"
+    },
+    {
+      "id": "T24",
+      "title": "Recompute the re-upload match marks and the removed list after every preview correction",
+      "layer": "domain",
+      "deps": [
+        "T8",
+        "T14"
+      ],
+      "acs": [
+        "AC-15"
+      ],
+      "dod": "After exclude, join_previous, split, edit_title and edit_text on a re-upload, the preview drops the match of excluded articles, rebuilds removed and recomputes addressChanged / textChanged against the published article; correctPreview passes the published articles for every correction; an integration test excludes a matched article and sees it in removed and checkPublish().removed grow by 1. Review F1.",
+      "files_hint": [
+        "src/modules/ingest/domain/corrections.ts",
+        "src/modules/ingest/domain/matching.ts",
+        "src/modules/ingest/application/correct-preview.ts",
+        "tests/ingest-correct-preview.int.test.ts"
+      ],
+      "file": "docs/features/article-search/tasks/review-fix-reupload-marks.md",
+      "status": "todo"
+    },
+    {
+      "id": "T25",
+      "title": "Evict stale addresses from the minute window and read empty search limits as not set",
+      "layer": "infra",
+      "deps": [
+        "T4",
+        "T11"
+      ],
+      "acs": [
+        "AC-03b",
+        "AC-04"
+      ],
+      "dod": "The minute window deletes addresses whose newest search is older than a minute (sweep at most once a minute) — unit test evicts a stale address; SEARCH_MIN_SIMILARITY= and SEARCH_MONTHLY_LIMIT= parse to their defaults — env unit test. Review F2 + F3.",
+      "files_hint": [
+        "src/modules/search/infra/minute-window.ts",
+        "src/modules/search/infra/minute-window.test.ts",
+        "src/shared/env/index.ts",
+        "src/shared/env/index.test.ts"
+      ],
+      "file": "docs/features/article-search/tasks/review-fix-window-and-env.md",
+      "status": "todo"
     }
   ]
 }
