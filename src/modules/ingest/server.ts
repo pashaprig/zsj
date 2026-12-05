@@ -1,11 +1,27 @@
 // Server-only public API of the `ingest` module: use cases wired to the database and the issues reads.
 // Import from route handlers and server components — never from a client component (ADR-0004).
+import type { PublishCheck } from './application/check-publish';
 import type { CorrectInput, CorrectResult } from './application/correct-preview';
 import type { PreviewArticleView, PreviewView } from './application/get-preview';
+import type { PublishInput, PublishResult } from './application/publish-variant';
 import type { UploadResult } from './application/upload-variant-file';
-import { correctPreview as correct, readPreview, readPreviewArticle, suggestTags as suggest, upload } from './infra/compose';
+import {
+  checkPublish as check,
+  correctPreview as correct,
+  publishVariant as publish,
+  readPreview,
+  readPreviewArticle,
+  suggestTags as suggest,
+  upload,
+} from './infra/compose';
 
-export type { CorrectInput, CorrectResult, PreviewArticleView, PreviewView, UploadResult };
+export type { CorrectInput, CorrectResult, PreviewArticleView, PreviewView, PublishCheck, PublishInput, PublishResult, UploadResult };
+
+/** What publishing this session's preview would do, or what blocks it (AC-13, AC-15, AC-20). */
+export const checkPublish = (variantId: string, sessionId: string): Promise<PublishCheck> => check(variantId, sessionId);
+
+/** Publish this session's preview as the variant's whole article set, all or nothing (flow 2, AC-14, AC-15, AC-15b). */
+export const publishVariant = (input: PublishInput): Promise<PublishResult> => publish(input);
 
 /** Apply one correction to this session's preview, guarded by the page's version (flow 6, AC-11, AC-13b, AC-15, AC-19, AC-20). */
 export const correctPreview = (input: CorrectInput): Promise<CorrectResult> => correct(input);

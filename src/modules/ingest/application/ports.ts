@@ -15,6 +15,8 @@ export interface PreviewStore {
   /** Writes the document only if `version` is still current; returns the new version, or 'stale'. */
   update(variantId: string, sessionId: string, version: string, document: PreviewDocument): Promise<string | 'stale'>;
   delete(variantId: string, sessionId: string): Promise<void>;
+  /** The same reads and delete inside the caller's open transaction (the publish transaction, ADR-0001). */
+  within(tx: unknown): Pick<PreviewStore, 'get' | 'delete'>;
 }
 
 export type DocxReader = (bytes: Uint8Array) => Promise<Paragraph[]>;

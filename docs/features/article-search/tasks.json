@@ -355,7 +355,7 @@
         "tests/article-search-visibility.int.test.ts"
       ],
       "file": "docs/features/article-search/tasks/publish-use-case.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T16",

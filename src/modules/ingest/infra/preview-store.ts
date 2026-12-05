@@ -14,7 +14,7 @@ export function createPreviewStore(db: PreviewDb): PreviewStore {
   const mine = (variantId: string, sessionId: string) =>
     and(eq(variantPreview.variantId, variantId), eq(variantPreview.sessionId, sessionId));
 
-  return {
+  const store: PreviewStore = {
     async get(variantId, sessionId) {
       const [row] = await db.select().from(variantPreview).where(mine(variantId, sessionId));
       return row ? { version: row.version, document: row.document as PreviewDocument } : null;
@@ -42,5 +42,11 @@ export function createPreviewStore(db: PreviewDb): PreviewStore {
     async delete(variantId, sessionId) {
       await db.delete(variantPreview).where(mine(variantId, sessionId));
     },
+
+    within(tx) {
+      const { get, delete: remove } = createPreviewStore(tx as PreviewDb);
+      return { get, delete: remove };
+    },
   };
+  return store;
 }
