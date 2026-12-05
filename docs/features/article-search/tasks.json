@@ -327,7 +327,7 @@
         "src/modules/ingest/infra/compose.ts"
       ],
       "file": "docs/features/article-search/tasks/correction-use-cases.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T15",
