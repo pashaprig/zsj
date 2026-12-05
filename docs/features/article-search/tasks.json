@@ -62,7 +62,7 @@
         "src/modules/search/index.ts"
       ],
       "file": "docs/features/article-search/tasks/search-rules-domain.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T4",

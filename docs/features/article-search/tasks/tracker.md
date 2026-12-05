@@ -10,7 +10,7 @@
 |---|---|---|---|---|---|---|---|
 | T1 | Promote the three staged migrations and declare the seven tables in the issues, search and ingest schemas | migration | Pavlo | M | — | done | COMMIT |
 | T2 | Add slug, tag key, article body and reading-order rules to issues/domain | domain | Pavlo | M | — | done | COMMIT |
-| T3 | Add the question rule, passage cutting, result shaping and the Kyiv month to search/domain | domain | Pavlo | M | — | todo | — |
+| T3 | Add the question rule, passage cutting, result shaping and the Kyiv month to search/domain | domain | Pavlo | M | — | done | COMMIT |
 | T4 | Add the OpenAI Embedder adapter and the feature's configuration values to env | infra | Pavlo | S | — | todo | — |
 | T5 | Read a .docx into a paragraph list with a capped unzip and an entity-free streaming XML parse | infra | Pavlo | M | — | todo | — |
 | T6 | Propose the split of a variant into articles from paragraph styles and formatting | domain | Pavlo | M | T5 | todo | — |
