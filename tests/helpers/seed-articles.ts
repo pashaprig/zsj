@@ -1,5 +1,5 @@
 import { and, eq } from 'drizzle-orm';
-import { article, articleAddress, articleTag, tag } from '@/shared/db/schema';
+import { article, articleAddress, articleTag, passage, tag } from '@/shared/db/schema';
 import { newId } from '@/shared/ids';
 import { slugify, tagKey, type Block, type Language } from '@/modules/issues';
 import type { SeedDb } from './seed-issues';
@@ -45,4 +45,26 @@ export async function seedArticles(db: SeedDb, input: SeedArticlesInput): Promis
     out.slugs.push(slug);
   }
   return out;
+}
+
+export type SeedPassage = { articleId: string; language: Language; content: string; embedding: number[] };
+
+/** Insert passages with explicit embeddings (model «fake-embedder»); build vectors with `vectorAt`. */
+export async function seedPassages(db: SeedDb, rows: SeedPassage[]): Promise<void> {
+  if (rows.length === 0) return;
+  await db.insert(passage).values(rows.map((r) => ({ id: newId(), model: 'fake-embedder', ...r })));
+}
+
+/**
+ * A unit vector whose cosine similarity to the unit vector `q` is exactly `similarity` (±1e-6):
+ * s·q + sqrt(1−s²)·o, where o is a unit vector orthogonal to q. `variant` picks different
+ * orthogonal directions so several passages can share one similarity yet differ.
+ */
+export function vectorAt(q: number[], similarity: number, variant = 0): number[] {
+  const seed: number[] = q.map((_, i) => (i === variant % q.length ? 1 : 0));
+  const dot = seed.reduce((s, v, i) => s + v * q[i]!, 0);
+  const ortho = seed.map((v, i) => v - dot * q[i]!);
+  const norm = Math.hypot(...ortho) || 1;
+  const k = Math.sqrt(Math.max(0, 1 - similarity * similarity));
+  return q.map((v, i) => similarity * v + (k * ortho[i]!) / norm);
 }

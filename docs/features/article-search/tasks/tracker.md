@@ -19,7 +19,7 @@
 | T9 | Write a variant's article set in the publish transaction and read published articles, tags and counts | infra | Pavlo | M | T1, T2 | done | COMMIT |
 | T10 | Resolve article addresses and read the article page, its end lists and search cards | infra | Pavlo | M | T1, T2 | done | COMMIT |
 | T11 | Store passages, count monthly searches and keep the per-address minute window | infra | Pavlo | M | T1, T3 | done | COMMIT |
-| T12 | Search by meaning and build passages through the search module, recording the question nowhere | app | Pavlo | M | T3, T4, T10, T11 | todo | — |
+| T12 | Search by meaning and build passages through the search module, recording the question nowhere | app | Pavlo | M | T3, T4, T10, T11 | done | COMMIT |
 | T13 | Upload a Word file into this session's preview and read the preview views | app | Pavlo | M | T1, T5, T6, T7, T8, T9 | todo | — |
 | T14 | Apply preview corrections and suggest tags through ingest use cases | app | Pavlo | S | T9, T13 | todo | — |
 | T15 | Publish a variant all-or-nothing under the variant lock, with the publish check | app | Pavlo | M | T9, T12, T13 | todo | — |

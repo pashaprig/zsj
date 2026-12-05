@@ -269,7 +269,7 @@
         "tests/search-privacy.int.test.ts"
       ],
       "file": "docs/features/article-search/tasks/search-use-cases.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T13",
