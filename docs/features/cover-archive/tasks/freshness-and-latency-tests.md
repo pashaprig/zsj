@@ -9,8 +9,8 @@ files_hint: ["tests/archive.int.test.ts", "tests/helpers/seed-issues.ts"]
 owner: "Pavlo"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 <!-- To the executing agent: work from what is inlined here. If a slice is insufficient, ambiguous,

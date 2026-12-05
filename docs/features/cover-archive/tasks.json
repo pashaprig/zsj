@@ -142,7 +142,7 @@
       "dod": "Integration tests pass: a variant published between two reads appears on the second read, a replaced article set shows only the new titles, and p95 of year-page and Issue-page reads with 600 seeded Issues is ≤ 500 ms.",
       "files_hint": ["tests/archive.int.test.ts", "tests/helpers/seed-issues.ts"],
       "file": "docs/features/cover-archive/tasks/freshness-and-latency-tests.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T14",
