@@ -98,7 +98,7 @@
         "package-lock.json"
       ],
       "file": "docs/features/article-search/tasks/docx-reader.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T6",

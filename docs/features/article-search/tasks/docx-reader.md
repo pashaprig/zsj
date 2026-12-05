@@ -9,8 +9,8 @@ files_hint: ["src/modules/ingest/infra/docx-reader.ts", "src/modules/ingest/doma
 owner: "Pavlo"
 estimate: "M"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 <!-- To the executing agent: work from what is inlined here. If a slice is insufficient, ambiguous,
