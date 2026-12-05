@@ -109,7 +109,7 @@
       "dod": "Tests for AC-01, AC-02, AC-03 (404), AC-04 (empty), the AC-09 307 redirect branches and the AC-11 counterpart hint pass, and next build marks both archive routes dynamic.",
       "files_hint": ["src/app/[locale]/archive/page.tsx", "src/app/[locale]/archive/[key]/page.tsx", "src/components/archive-year-view.tsx", "messages/uk.json", "messages/ru.json"],
       "file": "docs/features/cover-archive/tasks/archive-year-pages.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T11",

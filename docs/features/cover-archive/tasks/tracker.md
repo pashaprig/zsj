@@ -17,7 +17,7 @@
 | T7 | Wire the four archive use cases into the issues public API and add SITE_URL to env | wiring | Pavlo | S | T5, T6 | done | COMMIT |
 | T8 | Build the IssueTile, YearSwitcher and SubscribeCall components | ui | Pavlo | S | T1 | done | COMMIT |
 | T9 | Build the minimal localized «page not found» page with the archive link | ui | Pavlo | S | — | done | COMMIT |
-| T10 | Build the archive root and archive year pages (SCR-01) with the year-hint redirect and alternates | ui | Pavlo | M | T7, T8, T9 | todo | — |
+| T10 | Build the archive root and archive year pages (SCR-01) with the year-hint redirect and alternates | ui | Pavlo | M | T7, T8, T9 | done | COMMIT |
 | T11 | Build the Issue page (SCR-02) with previous/next, Subscribe call and preview metadata | ui | Pavlo | M | T10 | todo | — |
 | T12 | Serve public Covers through /covers/[lang]/[key]/[size] with a 60 s cache and ETag | ports | Pavlo | S | T7 | todo | — |
 | T13 | Add the render-publish-render freshness test and the 600-issue latency test | tests | Pavlo | S | T11, T12 | todo | — |
