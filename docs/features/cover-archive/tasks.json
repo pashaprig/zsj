@@ -131,7 +131,7 @@
       "dod": "Integration test passes: Published → 200 with max-age=60 and ETag, unpublished and missing → identical 404, overwrite → new ETag, matching If-None-Match → 304; /covers is excluded from locale routing.",
       "files_hint": ["src/app/covers/[lang]/[key]/[size]/route.ts", "src/app/covers/[lang]/[key]/[size]/route.int.test.ts", "src/proxy.ts"],
       "file": "docs/features/cover-archive/tasks/cover-route.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T13",

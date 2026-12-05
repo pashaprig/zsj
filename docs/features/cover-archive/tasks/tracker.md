@@ -19,7 +19,7 @@
 | T9 | Build the minimal localized «page not found» page with the archive link | ui | Pavlo | S | — | done | COMMIT |
 | T10 | Build the archive root and archive year pages (SCR-01) with the year-hint redirect and alternates | ui | Pavlo | M | T7, T8, T9 | done | COMMIT |
 | T11 | Build the Issue page (SCR-02) with previous/next, Subscribe call and preview metadata | ui | Pavlo | M | T10 | done | COMMIT |
-| T12 | Serve public Covers through /covers/[lang]/[key]/[size] with a 60 s cache and ETag | ports | Pavlo | S | T7 | todo | — |
+| T12 | Serve public Covers through /covers/[lang]/[key]/[size] with a 60 s cache and ETag | ports | Pavlo | S | T7 | done | COMMIT |
 | T13 | Add the render-publish-render freshness test and the 600-issue latency test | tests | Pavlo | S | T11, T12 | todo | — |
 | T14 | Add Playwright and the 360 px e2e check for the archive year page and the Issue page | tests | Pavlo | M | T11 | todo | — |
 
