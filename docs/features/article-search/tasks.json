@@ -187,7 +187,7 @@
         "src/modules/issues/server.ts"
       ],
       "file": "docs/features/article-search/tasks/article-set-writer.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T10",

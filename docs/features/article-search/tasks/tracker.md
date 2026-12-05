@@ -16,7 +16,7 @@
 | T6 | Propose the split of a variant into articles from paragraph styles and formatting | domain | Pavlo | M | T5 | done | COMMIT |
 | T7 | Model the preview document with its corrections, search-engine prefill and publish rules | domain | Pavlo | M | T2, T6 | done | COMMIT |
 | T8 | Match a re-upload's articles to the published ones and count what publishing will replace | domain | Pavlo | S | T7 | done | COMMIT |
-| T9 | Write a variant's article set in the publish transaction and read published articles, tags and counts | infra | Pavlo | M | T1, T2 | todo | — |
+| T9 | Write a variant's article set in the publish transaction and read published articles, tags and counts | infra | Pavlo | M | T1, T2 | done | COMMIT |
 | T10 | Resolve article addresses and read the article page, its end lists and search cards | infra | Pavlo | M | T1, T2 | todo | — |
 | T11 | Store passages, count monthly searches and keep the per-address minute window | infra | Pavlo | M | T1, T3 | todo | — |
 | T12 | Search by meaning and build passages through the search module, recording the question nowhere | app | Pavlo | M | T3, T4, T10, T11 | todo | — |

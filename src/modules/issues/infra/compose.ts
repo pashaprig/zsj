@@ -17,10 +17,11 @@ import type {
 } from '../application/admin-ports';
 import { createIssue, type CreateIssueInput } from '../application/create-issue';
 import { deleteVariant } from '../application/delete-variant';
-import { listIssues, zeroArticleCounts } from '../application/list-issues';
+import { listIssues } from '../application/list-issues';
 import { replaceCover, type ReplaceCoverInput } from '../application/replace-cover';
 import { formatIssueKey } from '../domain/issue-key';
 import { parseCoverSize } from '../domain/language';
+import { createArticleAdminReads } from './article-admin-reads';
 import { createDiskCoverStore } from './disk-cover-store';
 import { createIssueListReader } from './issue-list-reader';
 import { createIssueStore, type IssueDb, type IssueTx } from './issue-store';
@@ -73,7 +74,8 @@ export function createIssuesAdmin(opts: IssuesAdminOptions) {
   const coverStore = createDiskCoverStore(opts.coversDir);
   const processor = loggedProcessor(opts.processor ?? createSharpCoverProcessor(), log);
   const clock = opts.clock ?? systemClock;
-  const articleCounts = opts.articleCounts ?? zeroArticleCounts;
+  const articleReads = createArticleAdminReads(opts.db);
+  const articleCounts = opts.articleCounts ?? articleReads;
 
   async function logged<T>(run: () => Promise<T>): Promise<T> {
     try {
@@ -129,6 +131,9 @@ export function createIssuesAdmin(opts: IssuesAdminOptions) {
     /** The publish lock for article-search (ADR-0006): no variant with this id → NotFoundError (AC-10b). */
     withLockedVariant: <T>(variantId: string, fn: (variant: StoredVariant, tx: IssueTx) => Promise<T>) =>
       store.withLockedVariant(variantId, fn),
+
+    /** Reads about the published article set (re-upload matching, tag names and suggestions). */
+    articleReads,
 
     /** Startup sweep: removes every Cover file the database does not refer to (ADR-0002) — skipped when none is live. */
     async sweepCovers(): Promise<number> {

@@ -4,6 +4,7 @@
 import type { StoredIssue, StoredVariant } from './application/admin-ports';
 import type { AddVariantInput } from './application/add-variant';
 import type { CreateIssueInput } from './application/create-issue';
+import type { Language } from './domain/language';
 import type { IssueList } from './application/list-issues';
 import type { ReplaceCoverInput } from './application/replace-cover';
 import { getIssuesAdmin } from './infra/compose';
@@ -35,6 +36,26 @@ export const readAdminCover = (variantId: string, size: string) => getIssuesAdmi
 /** The publish lock for article-search (ADR-0006): runs `fn` with the variant row locked; NotFoundError when gone. */
 export const withLockedVariant = <T>(variantId: string, fn: (variant: StoredVariant, tx: IssueTx) => Promise<T>) =>
   getIssuesAdmin().withLockedVariant(variantId, fn);
+
+/** Replaces a variant's article set inside the caller's publish transaction (AC-14, AC-15, AC-15b). */
+export { replaceArticleSet } from './infra/article-set-writer';
+export type {
+  ArticleWriteInput,
+  PublishedArticle,
+  ReplaceArticleSetInput,
+  ReplaceArticleSetResult,
+} from './application/article-ports';
+
+/** The variant's published articles in paper order, for re-upload matching. */
+export const publishedArticlesOf = (variantId: string) => getIssuesAdmin().articleReads.publishedArticlesOf(variantId);
+
+/** tag key -> first-saved name within one language. */
+export const existingTagNames = (language: Language, keys: readonly string[]) =>
+  getIssuesAdmin().articleReads.existingTagNames(language, keys);
+
+/** At most 10 used tag names of one language that start like the typed text. */
+export const tagSuggestions = (language: Language, text: string) =>
+  getIssuesAdmin().articleReads.tagSuggestions(language, text);
 
 /** Startup sweep of Cover files the database does not refer to (ADR-0002). */
 export const sweepCovers = (): Promise<number> => getIssuesAdmin().sweepCovers();
