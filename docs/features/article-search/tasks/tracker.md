@@ -26,7 +26,7 @@
 | T16 | Receive the Word file in the guarded upload route handler | ports | Pavlo | S | T13 | done | COMMIT |
 | T17 | Add the search link to the header, the configurable Subscribe call, the phone-order offer and search on «page not found» | ui | Pavlo | S | T4 | done | COMMIT |
 | T18 | Build the search page (SCR-01) with ArticleCard | ui | Pavlo | M | T10, T12, T17 | done | COMMIT |
-| T19 | Build the article page (SCR-02) with ArticleLinkList and its search-engine metadata | ui | Pavlo | M | T10, T17 | todo | — |
+| T19 | Build the article page (SCR-02) with ArticleLinkList and its search-engine metadata | ui | Pavlo | M | T10, T17 | done | COMMIT |
 | T20 | Build the upload page (SCR-08) and link it from the list of Issues | ui | Pavlo | M | T9, T16 | todo | — |
 | T21 | Build the preview page (SCR-09) with PreviewRow and its join / exclude actions | ui | Pavlo | M | T14, T20 | todo | — |
 | T22 | Build the preview article page (SCR-10) with TagInput and the match select | ui | Pavlo | M | T21 | todo | — |
