@@ -14,7 +14,7 @@
 | T4 | Add getIssuePage and getPublicCover use cases over IssuePageReader and CoverFiles ports | app | Pavlo | M | T1 | done | COMMIT |
 | T5 | Implement publishedIn(language) and the Drizzle archive read repository with seed helpers | infra | Pavlo | M | T3, T4 | done | COMMIT |
 | T6 | Implement the CoverFiles adapter: resolve (language, issue key) to the variant id and cover_version, read through the disk Cover store | infra | Pavlo | S | T4 | done | COMMIT |
-| T7 | Wire the four archive use cases into the issues public API and add SITE_URL to env | wiring | Pavlo | S | T5, T6 | todo | — |
+| T7 | Wire the four archive use cases into the issues public API and add SITE_URL to env | wiring | Pavlo | S | T5, T6 | done | COMMIT |
 | T8 | Build the IssueTile, YearSwitcher and SubscribeCall components | ui | Pavlo | S | T1 | done | COMMIT |
 | T9 | Build the minimal localized «page not found» page with the archive link | ui | Pavlo | S | — | done | COMMIT |
 | T10 | Build the archive root and archive year pages (SCR-01) with the year-hint redirect and alternates | ui | Pavlo | M | T7, T8, T9 | todo | — |

@@ -5,6 +5,7 @@ const base = {
   DATABASE_URL: 'postgres://u:p@localhost/db',
   EMBEDDINGS_API_KEY: 'k',
   COVERS_DIR: './covers',
+  SITE_URL: 'https://zsj.example',
 };
 
 describe('parseEnv — article-search configuration', () => {
@@ -68,5 +69,16 @@ describe('parseEnv — auth configuration is optional at boot (admin-login AC-03
     const env = parseEnv({ ...base, ADMIN_PASSWORD_HASH: 'scrypt:abc', SESSION_SECRET: 'short' });
     expect(env.ADMIN_PASSWORD_HASH).toBe('scrypt:abc');
     expect(env.SESSION_SECRET).toBe('short');
+  });
+});
+
+describe('parseEnv — cover-archive SITE_URL', () => {
+  it('reads SITE_URL', () => {
+    expect(parseEnv(base).SITE_URL).toBe('https://zsj.example');
+  });
+
+  it('rejects a missing or non-URL SITE_URL, naming it', () => {
+    expect(() => parseEnv({ ...base, SITE_URL: undefined })).toThrow(/SITE_URL/);
+    expect(() => parseEnv({ ...base, SITE_URL: 'not a url' })).toThrow(/SITE_URL/);
   });
 });

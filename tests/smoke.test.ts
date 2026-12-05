@@ -22,9 +22,11 @@ describe('skeleton smoke', () => {
       ADMIN_PASSWORD_HASH: 'test-hash',
       SESSION_SECRET: 'x'.repeat(32),
       COVERS_DIR: './covers',
+      SITE_URL: 'http://localhost:3000',
     };
     expect(parseEnv(env).NODE_ENV).toBe('development');
     expect(() => parseEnv({ ...env, DATABASE_URL: undefined })).toThrow(/DATABASE_URL/);
+    expect(() => parseEnv({ ...env, SITE_URL: undefined })).toThrow(/SITE_URL/);
   });
 
   it('domain errors map to the JSON error envelope', () => {

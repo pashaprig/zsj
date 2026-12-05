@@ -76,7 +76,7 @@
       "dod": "Smoke test passes with SITE_URL in the env schema and .env.example, a missing SITE_URL is rejected, and importing @/modules/issues reads no env or DB.",
       "files_hint": ["src/modules/issues/index.ts", "src/shared/env/index.ts", ".env.example", "tests/smoke.test.ts"],
       "file": "docs/features/cover-archive/tasks/wire-issues-public-api.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T8",

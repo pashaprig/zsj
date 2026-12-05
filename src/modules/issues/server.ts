@@ -8,7 +8,10 @@ import type { Language } from './domain/language';
 import type { IssueList } from './application/list-issues';
 import type { ReplaceCoverInput } from './application/replace-cover';
 import type { ArticleCard, ArticlePageInput, ArticlePageResult } from './application/article-page';
-import { getArticlePublic, getIssuesAdmin } from './infra/compose';
+import type { ArchiveYearView, ResolvedArchive } from './application/archive-year';
+import type { IssuePageView } from './application/issue-page';
+import type { PublicCover } from './application/public-cover';
+import { getArchivePublic, getArticlePublic, getIssuesAdmin } from './infra/compose';
 import type { IssueTx } from './infra/issue-store';
 
 export type { IssueTx };
@@ -70,3 +73,25 @@ export const getArticlePage = (input: ArticlePageInput): Promise<ArticlePageResu
 
 /** Search cards for article ids, in the given order; removed or unpublished articles are left out. */
 export const cardsFor = (articleIds: readonly string[]): Promise<ArticleCard[]> => getArticlePublic().cardsFor(articleIds);
+
+// ── Public archive (cover-archive) ─────────────────────────────────────────────────────────────────────
+
+export type { ArchiveYearView, IssuePageView, PublicCover, ResolvedArchive };
+export type { IssueLinkView } from './application/issue-page';
+export type { IssueTileView } from './application/archive-year';
+
+/** An archive year page (SCR-01): NotFoundError for a non-year or a year with nothing Published (AC-02–AC-04). */
+export const listArchiveYear = (lang: Language, segment: string, now?: Date): Promise<ArchiveYearView> =>
+  getArchivePublic().listArchiveYear(lang, segment, now);
+
+/** The archive root: the hinted year when Published, else the newest, else empty (AC-01, AC-04, AC-09). */
+export const resolveArchiveYear = (lang: Language, hint?: string, now?: Date): Promise<ResolvedArchive> =>
+  getArchivePublic().resolveArchiveYear(lang, hint, now);
+
+/** An Issue page (SCR-02): NotFoundError for a malformed key or a non-Published variant (AC-05–AC-07). */
+export const getIssuePage = (lang: Language, segment: string): Promise<IssuePageView> =>
+  getArchivePublic().getIssuePage(lang, segment);
+
+/** A public Cover picture; NotFoundError when not Published or missing, not-modified on a matching ETag. */
+export const getPublicCover = (lang: string, key: string, size: string, ifNoneMatch?: string): Promise<PublicCover> =>
+  getArchivePublic().getPublicCover(lang, key, size, ifNoneMatch);

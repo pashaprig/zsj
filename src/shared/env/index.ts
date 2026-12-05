@@ -14,6 +14,8 @@ export const envSchema = z.object({
   ADMIN_PASSWORD_HASH: z.string().optional(),
   SESSION_SECRET: z.string().optional(),
   COVERS_DIR: z.string().min(1),
+  // The site's public origin (cover-archive sad.md §7): absolute link-preview and alternate-language addresses.
+  SITE_URL: z.string().url(),
   // Article search (sad.md §7). Strings from the environment are coerced; an empty string means «not set».
   SEARCH_MONTHLY_LIMIT: z.preprocess(emptyToUndefined, z.coerce.number().int().positive().default(50000)),
   SEARCH_MIN_SIMILARITY: z.preprocess(emptyToUndefined, z.coerce.number().min(0).max(1).default(0.35)),
