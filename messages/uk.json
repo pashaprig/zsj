@@ -44,6 +44,12 @@
     "years": "Роки",
     "subscribe": "Оформити передплату"
   },
+  "Issue": {
+    "back": "← Архів {year}",
+    "articles": "{count, plural, one {# стаття} few {# статті} many {# статей} other {# статті}}",
+    "previous": "← {label}",
+    "next": "{label} →"
+  },
   "Search": {
     "metaTitle": "Пошук — ЗСЖ",
     "title": "Пошук статей",

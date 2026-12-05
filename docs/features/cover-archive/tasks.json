@@ -120,7 +120,7 @@
       "dod": "Tests for AC-05, AC-06, AC-07 (unpublished 404 identical to never-created), AC-08 and the AC-11 metadata (absolute OG Cover, no alternates) pass, and the route builds as dynamic.",
       "files_hint": ["src/app/[locale]/archive/[key]/page.tsx", "src/components/issue-page-view.tsx", "messages/uk.json", "messages/ru.json"],
       "file": "docs/features/cover-archive/tasks/issue-page.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T12",

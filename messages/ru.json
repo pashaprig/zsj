@@ -44,6 +44,12 @@
     "years": "Годы",
     "subscribe": "Оформить подписку"
   },
+  "Issue": {
+    "back": "← Архив {year}",
+    "articles": "{count, plural, one {# статья} few {# статьи} many {# статей} other {# статьи}}",
+    "previous": "← {label}",
+    "next": "{label} →"
+  },
   "Search": {
     "metaTitle": "Поиск — ЗОЖ",
     "title": "Поиск статей",
