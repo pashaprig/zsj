@@ -576,7 +576,7 @@
         "tests/ingest-correct-preview.int.test.ts"
       ],
       "file": "docs/features/article-search/tasks/review-fix-reupload-marks.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T25",

@@ -31,7 +31,7 @@ export async function correctPreview(input: CorrectInput, deps: CorrectDeps): Pr
   if (!stored || stored.version !== version) return PREVIEW_CHANGED;
 
   const tagNames = correction.op === 'set_tags' ? await deps.tags.existingTagNames(variant.language, correction.tags.map(tagKey)) : new Map<string, string>();
-  const published = correction.op === 'set_match' ? await deps.published.publishedArticlesOf(variantId) : undefined;
+  const published = await deps.published.publishedArticlesOf(variantId);
   const result = applyCorrection(stored.document as PreviewDocument, correction, {
     existingTagNames: [...tagNames.values()],
     published,

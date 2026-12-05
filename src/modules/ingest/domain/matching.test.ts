@@ -215,3 +215,72 @@ describe('replacementCounts: 78 published, 79 new (AC-15)', () => {
     expect(replacementCounts(matchToPublished(excluded, published))).toEqual({ replaces: 78, removed: 0, addressesChanged: 0 });
   });
 });
+
+describe('corrections on a re-upload keep the match marks and the removal list true (AC-15, review F1)', () => {
+  const published = [pub('p1', 1, 'Title Alpha'), pub('p2', 2, 'Title Beta'), pub('p3', 3, 'Title Gamma')];
+  const ctx = { existingTagNames: [] as string[], published };
+  const matched = () =>
+    matchToPublished(docOf(art('a1', 'Title Alpha'), art('a2', 'Title Beta'), art('a3', 'Title Gamma')), published);
+
+  it('excluding a matched article drops its match and puts its earlier article on the removal list', () => {
+    const { doc } = applyCorrection(matched(), { op: 'exclude', ref: 'a2', excluded: true }, ctx);
+    expect(doc.articles[1]!.match).toBeNull();
+    expect(doc.removed).toEqual([{ articleId: 'p2', title: 'Title Beta' }]);
+    expect(replacementCounts(doc)).toEqual({ replaces: 3, removed: 1, addressesChanged: 0 });
+  });
+
+  it('frees the earlier article of an excluded one for another new article', () => {
+    const { doc: excluded } = applyCorrection(matched(), { op: 'exclude', ref: 'a2', excluded: true }, ctx);
+    const out = applyCorrection(excluded, { op: 'set_match', ref: 'a3', articleId: 'p2' }, ctx);
+    expect(out.conflict).toBeUndefined();
+    expect(out.doc.articles[2]!.match?.articleId).toBe('p2');
+    expect(out.doc.removed).toEqual([{ articleId: 'p3', title: 'Title Gamma' }]);
+  });
+
+  it('joining a matched article into the previous one removes its earlier article and marks the changed text', () => {
+    const { doc } = applyCorrection(matched(), { op: 'join_previous', ref: 'a2' }, ctx);
+    expect(doc.articles.map((a) => a.match?.articleId)).toEqual(['p1', 'p3']);
+    expect(doc.articles[0]!.match!.textChanged).toBe(true);
+    expect(doc.removed).toEqual([{ articleId: 'p2', title: 'Title Beta' }]);
+    expect(replacementCounts(doc).removed).toBe(1);
+  });
+
+  it('splitting a matched article keeps the match on the first part with the text marked changed', () => {
+    const long = docOf(
+      art('a1', 'Title Alpha', '', {
+        body: [
+          { kind: 'paragraph', text: 'Title Alpha text.' },
+          { kind: 'paragraph', text: 'New title' },
+          { kind: 'paragraph', text: 'New body.' },
+        ],
+      }),
+    );
+    const doc0 = matchToPublished(long, [published[0]!]);
+    expect(doc0.articles[0]!.match!.textChanged).toBe(true);
+    const { doc } = applyCorrection(doc0, { op: 'split', ref: 'a1', atBlock: 1 }, { ...ctx, published: [published[0]!] });
+    expect(doc.articles[0]!.match).toMatchObject({ articleId: 'p1', textChanged: false });
+    expect(doc.articles[1]!.match).toBeNull();
+  });
+
+  it('editing the title recomputes the changed address; editing it back clears it', () => {
+    const renamed = applyCorrection(matched(), { op: 'edit_title', ref: 'a1', title: 'Another title' }, ctx).doc;
+    expect(renamed.articles[0]!.match).toMatchObject({ articleId: 'p1', addressChanged: true });
+    expect(replacementCounts(renamed).addressesChanged).toBe(1);
+    const back = applyCorrection(renamed, { op: 'edit_title', ref: 'a1', title: 'Title Alpha' }, ctx).doc;
+    expect(back.articles[0]!.match!.addressChanged).toBe(false);
+  });
+
+  it('editing the text recomputes the text mark', () => {
+    const edited = applyCorrection(matched(), { op: 'edit_text', ref: 'a1', body: text('Other words.') }, ctx).doc;
+    expect(edited.articles[0]!.match!.textChanged).toBe(true);
+    const back = applyCorrection(edited, { op: 'edit_text', ref: 'a1', body: text('Title Alpha text.') }, ctx).doc;
+    expect(back.articles[0]!.match!.textChanged).toBe(false);
+  });
+
+  it('keeps the tags and search-engine fields the Admin set on a matched article', () => {
+    const tagged = applyCorrection(matched(), { op: 'set_tags', ref: 'a1', tags: ['Mine'] }, ctx).doc;
+    const out = applyCorrection(tagged, { op: 'edit_text', ref: 'a1', body: text('Other words.') }, ctx).doc;
+    expect(out.articles[0]!.tags).toEqual(['Mine']);
+    expect(out.articles[0]!.seoTitle).toBe('old seo Title Alpha');
+  });
+});

@@ -1,6 +1,7 @@
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 /* eslint-disable no-restricted-imports -- the test composes the ingest use cases with real infra itself */
+import { checkPublish } from '@/modules/ingest/application/check-publish';
 import { getPreview, getPreviewArticle } from '@/modules/ingest/application/get-preview';
 import { correctPreview } from '@/modules/ingest/application/correct-preview';
 import { suggestTags } from '@/modules/ingest/application/suggest-tags';
@@ -311,7 +312,7 @@ describe('correct this session\'s preview and suggest tags (T14)', () => {
   // --- AC-15: set_match -----------------------------------------------------------------------------------
 
   describe('AC-15: set_match', () => {
-    async function republishedSetup() {
+    async function republishedSetup(opts: { tagged?: boolean } = {}) {
       const published = await newVariant({ published: true });
       const { articleIds } = await seedArticles(t.db, {
         variantId: published,
@@ -319,7 +320,8 @@ describe('correct this session\'s preview and suggest tags (T14)', () => {
         articles: [{ title: 'Seeded title one' }, { title: 'Earlier two' }, { title: 'Earlier three' }],
       });
       const sessionId = await newSession();
-      const [a1, a2] = SEEDED_PREVIEW_DOCUMENT.articles;
+      const tags = opts.tagged ? ['Кашель'] : [];
+      const [a1, a2] = SEEDED_PREVIEW_DOCUMENT.articles.map((a) => ({ ...a, tags }));
       const document = {
         ...SEEDED_PREVIEW_DOCUMENT,
         articles: [
@@ -377,6 +379,23 @@ describe('correct this session\'s preview and suggest tags (T14)', () => {
 
       expect(result).toEqual({ ok: true, version: expect.any(String) });
       expect((await getPreview(variantId, sessionId, deps))!.articles[0]!.match).toBeNull();
+    });
+
+    it('excluding a matched article puts its earlier article on the removed list and the publish check counts it (review F1)', async () => {
+      const { variantId, sessionId, version, articleIds } = await republishedSetup({ tagged: true });
+      const before = await checkPublish({ variantId, sessionId }, deps);
+      expect(before).toMatchObject({ kind: 'ready', replaces: 3, removed: 2 });
+
+      const result = await correctPreview(
+        { variantId, sessionId, version, correction: { op: 'exclude', ref: 'a1', excluded: true } },
+        deps,
+      );
+
+      expect(result).toEqual({ ok: true, version: expect.any(String) });
+      const view = (await getPreview(variantId, sessionId, deps))!;
+      expect(view.articles[0]!.match).toBeNull();
+      expect(view.removed.map((r) => r.articleId)).toEqual(articleIds);
+      expect(await checkPublish({ variantId, sessionId }, deps)).toMatchObject({ kind: 'ready', replaces: 3, removed: 3 });
     });
   });
 

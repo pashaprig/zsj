@@ -19,14 +19,19 @@ export type MatchConflict = { conflict: 'match_taken'; heldBy: { ref: string; ti
 
 const sameBody = (a: Block[], b: Block[]) => JSON.stringify(a) === JSON.stringify(b);
 
-/** Gives `article` the match to `earlier`: tags and search-engine fields come from the earlier article, the marks are recomputed. */
-function withMatch(article: PreviewArticle, earlier: PublishedArticle, language: Language): PreviewArticle {
-  const match: PreviewMatch = {
+/** The match of `article` to `earlier`, with the marks computed from the article's current title and text. */
+function matchOf(article: PreviewArticle, earlier: PublishedArticle, language: Language): PreviewMatch {
+  return {
     articleId: earlier.id,
     title: earlier.title,
     textChanged: !sameBody(article.body, earlier.body),
     addressChanged: slugify(article.title, language) !== slugify(earlier.title, language),
   };
+}
+
+/** Gives `article` the match to `earlier`: tags and search-engine fields come from the earlier article, the marks are recomputed. */
+function withMatch(article: PreviewArticle, earlier: PublishedArticle, language: Language): PreviewArticle {
+  const match = matchOf(article, earlier, language);
   return { ...article, match, tags: [...earlier.tags], seoTitle: earlier.seoTitle, seoDescription: earlier.seoDescription };
 }
 
@@ -94,6 +99,21 @@ export function setMatch(
     next = withMatch(article, earlier, doc.language);
   }
   const articles = doc.articles.map((a, i) => (i === index ? next : a));
+  return { ...doc, articles, removed: removedOf(articles, published) };
+}
+
+/**
+ * Brings the derived re-upload state up to date after any correction: an excluded article holds no earlier article, the marks
+ * follow the current title and text, and earlier articles nobody holds are on the removal list. Tags and fields are left alone.
+ */
+export function reconcileMatches(doc: PreviewDocument, published: readonly PublishedArticle[]): PreviewDocument {
+  const byId = new Map(published.map((p) => [p.id, p]));
+  const articles = doc.articles.map((article) => {
+    if (!article.match) return article;
+    const earlier = byId.get(article.match.articleId);
+    if (article.excluded || !earlier) return { ...article, match: null };
+    return { ...article, match: matchOf(article, earlier, doc.language) };
+  });
   return { ...doc, articles, removed: removedOf(articles, published) };
 }
 

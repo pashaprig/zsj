@@ -9,8 +9,8 @@ files_hint: ["src/modules/ingest/domain/corrections.ts", "src/modules/ingest/dom
 owner: "Pavlo"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T24 — Recompute the re-upload match marks and the removed list after every preview correction

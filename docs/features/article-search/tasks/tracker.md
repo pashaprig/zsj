@@ -31,7 +31,7 @@
 | T21 | Build the preview page (SCR-09) with PreviewRow and its join / exclude actions | ui | Pavlo | M | T14, T20 | done | COMMIT |
 | T22 | Build the preview article page (SCR-10) with TagInput and the match select | ui | Pavlo | M | T21 | done | COMMIT |
 | T23 | Build the publish confirmation (SCR-11) and the publish notices on the list of Issues | ui | Pavlo | M | T15, T21 | done | COMMIT |
-| T24 | Recompute the re-upload match marks and the removed list after every preview correction | domain | Pavlo | S | T8, T14 | todo | — |
+| T24 | Recompute the re-upload match marks and the removed list after every preview correction | domain | Pavlo | S | T8, T14 | done | COMMIT |
 | T25 | Evict stale addresses from the minute window and read empty search limits as not set | infra | Pavlo | S | T4, T11 | todo | — |
 
 **Total:** 25 tasks, ~21.5 person-days (T24, T25 — review-2026-12-05 follow-ups) (S ≈ 0.5 d, M ≈ 1 d). 5 can start now (T1, T2, T3, T4, T5).

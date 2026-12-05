@@ -1,6 +1,6 @@
 import { tagKey, type Block } from '@/modules/issues';
 import { NotFoundError, ValidationError } from '@/shared/errors';
-import { setMatch, type PublishedArticle } from './matching';
+import { reconcileMatches, setMatch, type PublishedArticle } from './matching';
 import type { PreviewArticle, PreviewDocument } from './preview-document';
 import { seoErrorsOf } from './publish-rules';
 import { prefillSeoDescription, prefillSeoTitle } from './seo-prefill';
@@ -23,7 +23,7 @@ export type CorrectionError =
 export type CorrectionContext = {
   /** Tag names already used on articles of this language; their first saved spelling wins. */
   existingTagNames: readonly string[];
-  /** The variant's published articles; present on a re-upload, needed by `set_match`. */
+  /** The variant's published articles; given for every correction, it keeps the re-upload's match marks and removal list true. */
   published?: readonly PublishedArticle[];
 };
 
@@ -65,6 +65,12 @@ function normalizeTags(
 
 /** Applies one Admin correction without touching `doc`; seo and issue-number problems are reported, the rest is saved. */
 export function applyCorrection(doc: PreviewDocument, correction: Correction, context: CorrectionContext): CorrectionResult {
+  const result = correct(doc, correction, context);
+  if (result.conflict || !context.published) return result;
+  return { ...result, doc: reconcileMatches(result.doc, context.published) };
+}
+
+function correct(doc: PreviewDocument, correction: Correction, context: CorrectionContext): CorrectionResult {
   const index = doc.articles.findIndex((a) => a.ref === correction.ref);
   const article = doc.articles[index];
   if (!article) throw new NotFoundError(`No article ${correction.ref} in the preview`);
