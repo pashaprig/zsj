@@ -3,6 +3,7 @@
 import { redirect } from 'next/navigation';
 import {
   correctPreview as correct,
+  publishVariant as publish,
   suggestTags as suggest,
   type CorrectInput,
   type CorrectResult,
@@ -84,4 +85,31 @@ export async function correctPreview(
 /** Tags already used in the variant's language that match the typed text, in their first spelling (AC-13b). */
 export async function suggestTags(variantId: string, typed: string): Promise<string[] | SessionEnded> {
   return adminAction(async () => suggest(variantId, typed));
+}
+
+/**
+ * Publish the confirmed preview (SCR-11; AC-13–AC-16): the Admin session first, then the whole variant at once with
+ * exactly the version the page carried. Every answer leaves the page: success and a variant gone to the list of
+ * Issues (SCR-07), the others back to the preview (SCR-09) with a notice.
+ */
+export async function publishVariant(_previous: unknown, formData: FormData): Promise<SessionEnded> {
+  return adminAction(async (session) => {
+    const issueKey = text(formData, 'issueKey');
+    const lang = text(formData, 'lang');
+    const base = `/admin/issues/${issueKey}/${lang}/articles`;
+    const result = await publish({ variantId: text(formData, 'variantId'), sessionId: session.id, version: text(formData, 'version') });
+    if (result.ok) {
+      redirect(listAddress({ done: 'published', at: issueKey, lang: lang === 'uk' ? 'uk' : 'ru', count: result.published }));
+    }
+    switch (result.code) {
+      case 'validation_error':
+        return redirect(`${base}?notice=blocked`);
+      case 'conflict':
+        return redirect(`${base}?notice=stale`);
+      case 'internal_error':
+        return redirect(`${base}?notice=failed`);
+      case 'not_found':
+        return redirect(listAddress({ at: issueKey, error: 'publish_gone' }));
+    }
+  });
 }

@@ -75,10 +75,10 @@ export function FailureAlert({ text }: { text: string | null }) {
   return text ? <Alert variant="destructive">{text}</Alert> : null;
 }
 
-export function BackToList({ href = '/admin/issues' }: { href?: string }) {
+export function BackToList({ href = '/admin/issues', label }: { href?: string; label?: string }) {
   return (
     <Button asChild variant="link" className="self-start px-0">
-      <Link href={href}>{ADMIN_STRINGS.form.back}</Link>
+      <Link href={href}>{label ?? ADMIN_STRINGS.form.back}</Link>
     </Button>
   );
 }

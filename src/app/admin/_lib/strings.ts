@@ -49,12 +49,15 @@ export const ADMIN_STRINGS = {
       replaced: 'Обкладинку замінено',
       deletedIssue: (label: string) => `Видалено ${label}`,
       deletedVariant: (variant: string, label: string) => `Видалено ${variant} ${label}`,
+      published: (count: number, label: string, language: 'uk' | 'ru') =>
+        `Опубліковано ${count} ${articlesWord(count)} — ${label}, ${language === 'uk' ? 'українська' : 'російська'} версія`,
     },
     error: {
       variant_published:
         'Цю версію не можна видалити: її статті опубліковані, і посилання читачів мають працювати',
       variant_gone: 'Цієї версії вже немає',
       issue_gone: 'Цього номера вже немає',
+      publish_gone: 'Цієї версії вже немає — жодна стаття не стала публічною',
     },
   },
   notFound: {
@@ -175,6 +178,21 @@ export const ADMIN_STRINGS = {
       stale: 'Перегляд змінився в іншій вкладці або новим файлом. Показано поточний — перевірте й повторіть дію.',
       failed:
         'Не вдалося опублікувати. Жодна стаття не стала публічною (опубліковані раніше лишилися як були). Перегляд з усіма виправленнями й тегами збережено — спробуйте ще раз.',
+    },
+    publish: {
+      title: 'Публікація — Адмінка ЗСЖ',
+      back: '← До перегляду',
+      heading: (label: string, language: 'uk' | 'ru') =>
+        `Опублікувати статті ${label} — ${language === 'uk' ? 'українська' : 'російська'} версія?`,
+      first: (count: number) =>
+        `${count} ${articlesWord(count)} ${articlesWord(count) === 'стаття' ? 'стане публічною' : 'стануть публічними'}: з'являться в пошуку, в архіві та за своїми адресами. Скасувати публікацію неможливо.`,
+      replaced: (old: number, count: number) => `${old} опублікованих статей буде замінено ${count} новими.`,
+      removed: (count: number) => `${count} буде видалено — їхні адреси стануть «сторінку не знайдено».`,
+      addressesChanged: (count: number) =>
+        `У ${count} ${articlesWord(count)} зміниться адреса — старі адреси вестимуть на нові.`,
+      irreversible: 'Скасувати неможливо.',
+      confirm: 'Так, опублікувати',
+      publishing: 'Публікую… (до 2 хвилин)',
     },
     article: {
       back: '← Усі статті',

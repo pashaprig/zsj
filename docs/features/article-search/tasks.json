@@ -555,7 +555,7 @@
         "src/app/admin/_lib/strings.ts"
       ],
       "file": "docs/features/article-search/tasks/publish-confirmation-page.md",
-      "status": "todo"
+      "status": "done"
     }
   ]
 }

@@ -30,6 +30,6 @@
 | T20 | Build the upload page (SCR-08) and link it from the list of Issues | ui | Pavlo | M | T9, T16 | done | COMMIT |
 | T21 | Build the preview page (SCR-09) with PreviewRow and its join / exclude actions | ui | Pavlo | M | T14, T20 | done | COMMIT |
 | T22 | Build the preview article page (SCR-10) with TagInput and the match select | ui | Pavlo | M | T21 | done | COMMIT |
-| T23 | Build the publish confirmation (SCR-11) and the publish notices on the list of Issues | ui | Pavlo | M | T15, T21 | todo | — |
+| T23 | Build the publish confirmation (SCR-11) and the publish notices on the list of Issues | ui | Pavlo | M | T15, T21 | done | COMMIT |
 
 **Total:** 23 tasks, ~20.5 person-days (S ≈ 0.5 d, M ≈ 1 d). 5 can start now (T1, T2, T3, T4, T5).
