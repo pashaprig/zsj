@@ -162,7 +162,7 @@
         "src/modules/ingest/domain/preview-document.ts"
       ],
       "file": "docs/features/article-search/tasks/reupload-matching-domain.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T9",

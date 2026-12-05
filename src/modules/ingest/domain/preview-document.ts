@@ -3,8 +3,16 @@ import type { Paragraph } from './paragraph';
 import { prefillSeoDescription, prefillSeoTitle } from './seo-prefill';
 import type { SplitProposal } from './split-proposal';
 
-/** Re-upload match to a published article — filled and read by the matching step. */
-export type PreviewMatch = { articleId: string | null };
+/** Re-upload match to the earlier, published article this one replaces (it keeps that article's tags and search-engine fields). */
+export type PreviewMatch = {
+  articleId: string;
+  /** The earlier article's title. */
+  title: string;
+  /** The text differs from the published one: the Admin re-checks it (AC-15, AC-11). */
+  textChanged: boolean;
+  /** The title, and so the address, changes; the old address will redirect. */
+  addressChanged: boolean;
+};
 
 export type PreviewArticle = {
   /** Stable handle for corrections; survives edits, joins and splits of its neighbours. */
@@ -24,6 +32,8 @@ export type PreviewDocument = {
   language: Language;
   paragraphs: Block[];
   articles: PreviewArticle[];
+  /** Earlier published articles no new article matches; publishing removes them (AC-15). */
+  removed: Array<{ articleId: string; title: string }>;
 };
 
 export const refOfIndex = (n: number) => `a${n}`;
@@ -45,5 +55,5 @@ export function fromProposal(proposal: SplitProposal, paragraphs: Paragraph[], l
       match: null,
     };
   });
-  return { language, paragraphs: blocks, articles };
+  return { language, paragraphs: blocks, articles, removed: [] };
 }

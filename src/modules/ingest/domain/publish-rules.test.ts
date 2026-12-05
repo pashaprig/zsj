@@ -16,7 +16,7 @@ function article(ref: string, over: Partial<PreviewArticle> = {}): PreviewArticl
     ...over,
   };
 }
-const doc = (articles: PreviewArticle[]): PreviewDocument => ({ language: 'ru', paragraphs: [], articles });
+const doc = (articles: PreviewArticle[]): PreviewDocument => ({ language: 'ru', paragraphs: [], articles, removed: [] });
 
 describe('problemsOf (AC-13, AC-20)', () => {
   it('is empty for a tagged article with fields in limits, at the boundaries too', () => {

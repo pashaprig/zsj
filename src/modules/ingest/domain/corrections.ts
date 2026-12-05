@@ -1,5 +1,6 @@
 import { tagKey, type Block } from '@/modules/issues';
 import { NotFoundError, ValidationError } from '@/shared/errors';
+import { setMatch, type PublishedArticle } from './matching';
 import type { PreviewArticle, PreviewDocument } from './preview-document';
 import { seoErrorsOf } from './publish-rules';
 import { prefillSeoDescription, prefillSeoTitle } from './seo-prefill';
@@ -22,9 +23,16 @@ export type CorrectionError =
 export type CorrectionContext = {
   /** Tag names already used on articles of this language; their first saved spelling wins. */
   existingTagNames: readonly string[];
+  /** The variant's published articles; present on a re-upload, needed by `set_match`. */
+  published?: readonly PublishedArticle[];
 };
 
-export type CorrectionResult = { doc: PreviewDocument; errors: CorrectionError[] };
+export type CorrectionResult = {
+  doc: PreviewDocument;
+  errors: CorrectionError[];
+  /** `set_match` refused: another new article already holds that earlier article; `doc` is unchanged. */
+  conflict?: { reason: 'match_taken'; heldBy: { ref: string; title: string } };
+};
 
 /** «№11», «11», «№7–8»: the issue number is never a tag. */
 const ISSUE_NUMBER = /^(№\s*)?\d+(\s*[-–—]\s*\d+)?$/;
@@ -114,8 +122,10 @@ export function applyCorrection(doc: PreviewDocument, correction: Correction, co
       const saved = { ...article, seoTitle: correction.seoTitle, seoDescription: correction.seoDescription };
       return { doc: replace(saved), errors: seoErrorsOf(saved) };
     }
-    case 'set_match':
-      // Implemented with the re-upload matching step; until then the document is returned unchanged.
-      return { doc, errors: [] };
+    case 'set_match': {
+      const result = setMatch(doc, correction.ref, correction.articleId, context.published ?? []);
+      if ('conflict' in result) return { doc, errors: [], conflict: { reason: result.conflict, heldBy: result.heldBy } };
+      return { doc: result, errors: [] };
+    }
   }
 }
