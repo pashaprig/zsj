@@ -68,7 +68,7 @@ export function PreviewRow({ row, number, first, variantId, version, issueKey, l
   const offeredAsNew = replace && !row.excluded && !row.match;
 
   return (
-    <li className={`flex flex-col gap-2 rounded-lg border p-3 ${row.excluded ? 'bg-muted text-muted-foreground' : ''}`}>
+    <li id={row.ref} className={`flex flex-col gap-2 rounded-lg border p-3 ${row.excluded ? 'bg-muted text-muted-foreground' : ''}`}>
       <div className="flex gap-2">
         <span className="font-medium">{number}.</span>
         <Link
