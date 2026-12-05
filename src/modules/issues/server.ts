@@ -7,7 +7,8 @@ import type { CreateIssueInput } from './application/create-issue';
 import type { Language } from './domain/language';
 import type { IssueList } from './application/list-issues';
 import type { ReplaceCoverInput } from './application/replace-cover';
-import { getIssuesAdmin } from './infra/compose';
+import type { ArticleCard, ArticlePageInput, ArticlePageResult } from './application/article-page';
+import { getArticlePublic, getIssuesAdmin } from './infra/compose';
 import type { IssueTx } from './infra/issue-store';
 
 export type { IssueTx };
@@ -59,3 +60,10 @@ export const tagSuggestions = (language: Language, text: string) =>
 
 /** Startup sweep of Cover files the database does not refer to (ADR-0002). */
 export const sweepCovers = (): Promise<number> => getIssuesAdmin().sweepCovers();
+
+/** The article page: resolve an address, read the article with its «more» and «similar» lists (AC-06–AC-09, AC-18). */
+export const getArticlePage = (input: ArticlePageInput): Promise<ArticlePageResult> =>
+  getArticlePublic().getArticlePage(input);
+
+/** Search cards for article ids, in the given order; removed or unpublished articles are left out. */
+export const cardsFor = (articleIds: readonly string[]): Promise<ArticleCard[]> => getArticlePublic().cardsFor(articleIds);

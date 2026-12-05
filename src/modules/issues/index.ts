@@ -37,3 +37,11 @@ export { slugify, withFreeSuffix } from './domain/slug';
 export { tagKey } from './domain/tag-key';
 export { bodyLength, parseBody, type Block } from './domain/article-body';
 export { moreFromIssue, rankSimilar, type SimilarCandidate } from './domain/reading-order';
+export type {
+  ArticleCard,
+  ArticleLink,
+  ArticlePageInput,
+  ArticlePageResult,
+  ArticleView,
+  IssueRef,
+} from './application/article-page';

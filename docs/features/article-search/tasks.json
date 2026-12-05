@@ -215,7 +215,7 @@
         "tests/helpers/seed-articles.ts"
       ],
       "file": "docs/features/article-search/tasks/article-page-reads.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T11",
