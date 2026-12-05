@@ -144,7 +144,7 @@
         "src/modules/ingest/index.ts"
       ],
       "file": "docs/features/article-search/tasks/preview-document-domain.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T8",

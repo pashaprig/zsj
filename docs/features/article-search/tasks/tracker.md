@@ -14,7 +14,7 @@
 | T4 | Add the OpenAI Embedder adapter and the feature's configuration values to env | infra | Pavlo | S | — | done | COMMIT |
 | T5 | Read a .docx into a paragraph list with a capped unzip and an entity-free streaming XML parse | infra | Pavlo | M | — | done | COMMIT |
 | T6 | Propose the split of a variant into articles from paragraph styles and formatting | domain | Pavlo | M | T5 | done | COMMIT |
-| T7 | Model the preview document with its corrections, search-engine prefill and publish rules | domain | Pavlo | M | T2, T6 | todo | — |
+| T7 | Model the preview document with its corrections, search-engine prefill and publish rules | domain | Pavlo | M | T2, T6 | done | COMMIT |
 | T8 | Match a re-upload's articles to the published ones and count what publishing will replace | domain | Pavlo | S | T7 | todo | — |
 | T9 | Write a variant's article set in the publish transaction and read published articles, tags and counts | infra | Pavlo | M | T1, T2 | todo | — |
 | T10 | Resolve article addresses and read the article page, its end lists and search cards | infra | Pavlo | M | T1, T2 | todo | — |
