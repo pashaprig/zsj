@@ -154,6 +154,17 @@
       "files_hint": ["playwright.config.ts", "e2e/archive.spec.ts", "package.json"],
       "file": "docs/features/cover-archive/tasks/phone-width-e2e.md",
       "status": "blocked"
+    },
+    {
+      "id": "T15",
+      "title": "Stop next-intl's other-language Link header, move the archive titles into messages and set metadataBase from SITE_URL",
+      "layer": "ui",
+      "deps": ["T10", "T11"],
+      "acs": ["AC-08", "AC-11"],
+      "dod": "routing.alternateLinks is false (no next-intl Link header); archive titles come from messages in both languages; the locale layout sets metadataBase from SITE_URL; lint + typecheck + test + build green.",
+      "files_hint": ["src/i18n/routing.ts", "src/i18n/routing.test.ts", "src/app/[locale]/archive/page.tsx", "src/app/[locale]/archive/[key]/page.tsx", "src/app/[locale]/archive/archive-pages.test.tsx", "src/app/[locale]/layout.tsx", "src/app/[locale]/layout.test.ts", "messages/uk.json", "messages/ru.json"],
+      "file": "docs/features/cover-archive/tasks/review-fix-alternates-titles-metadata-base.md",
+      "status": "todo"
     }
   ]
 }
