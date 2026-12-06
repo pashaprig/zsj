@@ -39,8 +39,18 @@
     "offer": "Замовте весь номер за телефоном:"
   },
   "Archive": {
+    "title": "Архів номерів",
+    "metaTitle": "Архів номерів — ЗСЖ",
+    "metaYearTitle": "Архів номерів · {year} — ЗСЖ",
+    "empty": "Номери з’являться тут незабаром.",
     "years": "Роки",
     "subscribe": "Оформити передплату"
+  },
+  "Issue": {
+    "back": "← Архів {year}",
+    "articles": "{count, plural, one {# стаття} few {# статті} many {# статей} other {# статті}}",
+    "previous": "← {label}",
+    "next": "{label} →"
   },
   "Search": {
     "metaTitle": "Пошук — ЗСЖ",

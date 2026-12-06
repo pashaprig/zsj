@@ -10,6 +10,9 @@ export const routing = defineRouting({
   defaultLocale: 'uk',
   localePrefix: 'as-needed',
   localeDetection: false,
+  // No `Link: rel="alternate"` header on every page: only archive year pages name their counterpart,
+  // and only when it exists (cover-archive AC-08, AC-11, ADR-0003).
+  alternateLinks: false,
 });
 
 export type Locale = (typeof routing.locales)[number];

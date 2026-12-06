@@ -39,8 +39,18 @@
     "offer": "Закажите весь номер по телефону:"
   },
   "Archive": {
+    "title": "Архив номеров",
+    "metaTitle": "Архив номеров — ЗОЖ",
+    "metaYearTitle": "Архив номеров · {year} — ЗОЖ",
+    "empty": "Номера скоро появятся здесь.",
     "years": "Годы",
     "subscribe": "Оформить подписку"
+  },
+  "Issue": {
+    "back": "← Архив {year}",
+    "articles": "{count, plural, one {# статья} few {# статьи} many {# статей} other {# статьи}}",
+    "previous": "← {label}",
+    "next": "{label} →"
   },
   "Search": {
     "metaTitle": "Поиск — ЗОЖ",

@@ -78,7 +78,7 @@ beforeEach(() => {
   state.getArticlePage.mockReset().mockImplementation(async () => state.result);
   state.notFound.mockReset();
   state.permanentRedirect.mockReset();
-  state.env = {};
+  state.env = { SITE_URL: 'https://zsj.example' };
   state.result = page();
 });
 
@@ -289,6 +289,11 @@ describe('generateMetadata (AC-19, AC-18)', () => {
     expect(images).toHaveLength(1);
     expect(images[0]).toMatch(/(^|\/\/[^/]+)\/covers\/uk\/2026-11\/full(\?.*)?$/);
     expect(images[0]).not.toContain('thumb');
+  });
+
+  it('resolves the relative og:image and canonical against SITE_URL through metadataBase', async () => {
+    const m = await meta('uk');
+    expect(String(m.metadataBase)).toBe('https://zsj.example/');
   });
 
   it('uses the Russian Cover for a Russian-variant article', async () => {

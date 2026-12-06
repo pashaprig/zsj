@@ -30,6 +30,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (result.kind !== 'page') return {};
   const { article } = result;
   return {
+    // The relative og:image and canonical below resolve against the public site address, not the request host.
+    metadataBase: new URL(getEnv().SITE_URL),
     title: article.seoTitle,
     description: article.seoDescription,
     openGraph: {

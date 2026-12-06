@@ -9,8 +9,8 @@ files_hint: ["src/app/covers/[lang]/[key]/[size]/route.ts", "src/app/covers/[lan
 owner: "Pavlo"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 <!-- To the executing agent: work from what is inlined here. If a slice is insufficient, ambiguous,

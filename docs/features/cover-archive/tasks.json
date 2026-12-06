@@ -54,7 +54,7 @@
       "dod": "QG-1 integration test on createTestDb() passes: tiles, years and previous/next show only Published variants of the language; published_at is referenced only in published-in.ts.",
       "files_hint": ["src/modules/issues/infra/published-in.ts", "src/modules/issues/infra/archive-repository.ts", "src/modules/issues/infra/archive-repository.int.test.ts", "tests/helpers/seed-issues.ts"],
       "file": "docs/features/cover-archive/tasks/archive-read-repository.md",
-      "status": "blocked"
+      "status": "done"
     },
     {
       "id": "T6",
@@ -76,7 +76,7 @@
       "dod": "Smoke test passes with SITE_URL in the env schema and .env.example, a missing SITE_URL is rejected, and importing @/modules/issues reads no env or DB.",
       "files_hint": ["src/modules/issues/index.ts", "src/shared/env/index.ts", ".env.example", "tests/smoke.test.ts"],
       "file": "docs/features/cover-archive/tasks/wire-issues-public-api.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T8",
@@ -109,7 +109,7 @@
       "dod": "Tests for AC-01, AC-02, AC-03 (404), AC-04 (empty), the AC-09 307 redirect branches and the AC-11 counterpart hint pass, and next build marks both archive routes dynamic.",
       "files_hint": ["src/app/[locale]/archive/page.tsx", "src/app/[locale]/archive/[key]/page.tsx", "src/components/archive-year-view.tsx", "messages/uk.json", "messages/ru.json"],
       "file": "docs/features/cover-archive/tasks/archive-year-pages.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T11",
@@ -120,7 +120,7 @@
       "dod": "Tests for AC-05, AC-06, AC-07 (unpublished 404 identical to never-created), AC-08 and the AC-11 metadata (absolute OG Cover, no alternates) pass, and the route builds as dynamic.",
       "files_hint": ["src/app/[locale]/archive/[key]/page.tsx", "src/components/issue-page-view.tsx", "messages/uk.json", "messages/ru.json"],
       "file": "docs/features/cover-archive/tasks/issue-page.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T12",
@@ -131,7 +131,7 @@
       "dod": "Integration test passes: Published → 200 with max-age=60 and ETag, unpublished and missing → identical 404, overwrite → new ETag, matching If-None-Match → 304; /covers is excluded from locale routing.",
       "files_hint": ["src/app/covers/[lang]/[key]/[size]/route.ts", "src/app/covers/[lang]/[key]/[size]/route.int.test.ts", "src/proxy.ts"],
       "file": "docs/features/cover-archive/tasks/cover-route.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T13",
@@ -142,7 +142,7 @@
       "dod": "Integration tests pass: a variant published between two reads appears on the second read, a replaced article set shows only the new titles, and p95 of year-page and Issue-page reads with 600 seeded Issues is ≤ 500 ms.",
       "files_hint": ["tests/archive.int.test.ts", "tests/helpers/seed-issues.ts"],
       "file": "docs/features/cover-archive/tasks/freshness-and-latency-tests.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T14",
@@ -153,7 +153,18 @@
       "dod": "npm run e2e passes at a 360 px viewport: no sideways scroll, at least 2 tiles per row, tile order and the Issue page content as in AC-01 and AC-05; npm test still excludes e2e/.",
       "files_hint": ["playwright.config.ts", "e2e/archive.spec.ts", "package.json"],
       "file": "docs/features/cover-archive/tasks/phone-width-e2e.md",
-      "status": "todo"
+      "status": "blocked"
+    },
+    {
+      "id": "T15",
+      "title": "Stop next-intl's other-language Link header, move the archive titles into messages and set metadataBase from SITE_URL",
+      "layer": "ui",
+      "deps": ["T10", "T11"],
+      "acs": ["AC-08", "AC-11"],
+      "dod": "routing.alternateLinks is false (no next-intl Link header); archive titles come from messages in both languages; the article page sets metadataBase from SITE_URL; lint + typecheck + test + build green.",
+      "files_hint": ["src/i18n/routing.ts", "src/i18n/routing.test.ts", "src/app/[locale]/archive/page.tsx", "src/app/[locale]/archive/[key]/page.tsx", "src/app/[locale]/archive/archive-pages.test.tsx", "src/app/[locale]/archive/[key]/[slug]/page.tsx", "src/app/[locale]/archive/[key]/[slug]/page.test.tsx", "messages/uk.json", "messages/ru.json"],
+      "file": "docs/features/cover-archive/tasks/review-fix-alternates-titles-metadata-base.md",
+      "status": "done"
     }
   ]
 }

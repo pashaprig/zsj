@@ -9,8 +9,8 @@ files_hint: ["src/modules/issues/index.ts", "src/shared/env/index.ts", ".env.exa
 owner: "Pavlo"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 <!-- To the executing agent: work from what is inlined here. If a slice is insufficient, ambiguous,

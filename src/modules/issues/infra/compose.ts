@@ -16,6 +16,12 @@ import type {
   StoredVariant,
 } from '../application/admin-ports';
 import { getArticlePage, type ArticlePageInput } from '../application/article-page';
+import { listArchiveYear, resolveArchiveYear } from '../application/archive-year';
+import { getIssuePage } from '../application/issue-page';
+import { getPublicCover } from '../application/public-cover';
+import type { Language } from '../domain/language';
+import { createArchiveRepository } from './archive-repository';
+import { createCoverFiles } from './cover-files';
 import { createIssue, type CreateIssueInput } from '../application/create-issue';
 import { deleteVariant } from '../application/delete-variant';
 import { listIssues } from '../application/list-issues';
@@ -163,6 +169,19 @@ export function createArticlePublic(db: IssueDb) {
   };
 }
 
+/** The public archive reads (cover-archive sad.md §5): year pages, the archive root, Issue pages and Covers. */
+export function createArchivePublic(db: IssueDb, coversDir: string) {
+  const repo = createArchiveRepository(db);
+  const files = createCoverFiles(db, createDiskCoverStore(coversDir));
+  return {
+    listArchiveYear: (lang: Language, segment: string, now?: Date) => listArchiveYear(repo, lang, segment, now),
+    resolveArchiveYear: (lang: Language, hint?: string, now?: Date) => resolveArchiveYear(repo, lang, hint, now),
+    getIssuePage: (lang: Language, segment: string) => getIssuePage(repo, lang, segment),
+    getPublicCover: (lang: string, key: string, size: string, ifNoneMatch?: string) =>
+      getPublicCover(repo, files, lang, key, size, ifNoneMatch),
+  };
+}
+
 export type IssuesAdmin = ReturnType<typeof createIssuesAdmin>;
 
 const GLOBAL_KEY = Symbol.for('zsj.issues.admin');
@@ -181,4 +200,13 @@ type WithPublic = typeof globalThis & { [PUBLIC_KEY]?: ReturnType<typeof createA
 export function getArticlePublic() {
   const g = globalThis as WithPublic;
   return (g[PUBLIC_KEY] ??= createArticlePublic(getDb()));
+}
+
+const ARCHIVE_KEY = Symbol.for('zsj.issues.archive');
+type WithArchive = typeof globalThis & { [ARCHIVE_KEY]?: ReturnType<typeof createArchivePublic> };
+
+/** The process-wide public archive reads, built lazily on first use. */
+export function getArchivePublic() {
+  const g = globalThis as WithArchive;
+  return (g[ARCHIVE_KEY] ??= createArchivePublic(getDb(), getEnv().COVERS_DIR));
 }
