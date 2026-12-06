@@ -17,7 +17,7 @@ type Props = {
 export async function generateMetadata({ params }: Pick<Props, 'params'>): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'Archive' });
-  return { title: `${t('title')} — ЗСЖ` };
+  return { title: t('metaTitle') };
 }
 
 /**

@@ -49,7 +49,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const t = await getTranslations({ locale: lang, namespace: 'Archive' });
   const other = otherLanguage(lang);
   return {
-    title: `${t('title')} · ${view.year} — ЗСЖ`,
+    title: t('metaYearTitle', { year: view.year }),
     // The counterpart year page, only when the other language has a Published variant in this year (AC-11).
     ...(view.counterpartYear && {
       alternates: { languages: { [other]: origin + getPathname({ href: `/archive/${view.year}`, locale: other }) } },

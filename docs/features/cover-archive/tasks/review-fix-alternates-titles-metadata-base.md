@@ -5,12 +5,12 @@ layer: "ui"
 deps: ["T10", "T11"]
 blocks: []
 acs: ["AC-08", "AC-11"]
-files_hint: ["src/i18n/routing.ts", "src/i18n/routing.test.ts", "src/app/[locale]/archive/page.tsx", "src/app/[locale]/archive/[key]/page.tsx", "src/app/[locale]/archive/archive-pages.test.tsx", "src/app/[locale]/layout.tsx", "src/app/[locale]/layout.test.ts", "messages/uk.json", "messages/ru.json"]
+files_hint: ["src/i18n/routing.ts", "src/i18n/routing.test.ts", "src/app/[locale]/archive/page.tsx", "src/app/[locale]/archive/[key]/page.tsx", "src/app/[locale]/archive/archive-pages.test.tsx", "src/app/[locale]/archive/[key]/[slug]/page.tsx", "src/app/[locale]/archive/[key]/[slug]/page.test.tsx", "messages/uk.json", "messages/ru.json"]
 owner: "Pavlo"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T15 — Stop next-intl's other-language Link header, move the archive titles into messages and set metadataBase from SITE_URL
@@ -44,10 +44,10 @@ Follow-up from [review-2026-12-06.md](../_review/review-2026-12-06.md) **F1** (s
 | Any public page response | no `Link` header from next-intl (`routing.alternateLinks === false`) |
 | Year page whose year exists in the other language | still declares the counterpart through `generateMetadata` `alternates` |
 | Russian archive root / year page | title ends in «— ЗОЖ», from `messages/ru.json` |
-| Relative `og:image` / `canonical` on an article page | resolved against `SITE_URL` through `metadataBase` |
+| Relative `og:image` / `canonical` on an article page | resolved against `SITE_URL` through the article page's own `metadataBase` (not the locale layout: static pages prerender at build without env) |
 
 ## Definition of Done
 
-- [ ] `routing.test.ts` asserts `alternateLinks === false`; `layout.test.ts` asserts `metadataBase` equals `SITE_URL`;
+- [x] `routing.test.ts` asserts `alternateLinks === false`; the article page test asserts `metadataBase` equals `SITE_URL`;
   `archive-pages.test.tsx` asserts the Ukrainian and Russian titles from messages
-- [ ] lint + typecheck + test + build green
+- [x] lint + typecheck + test + build green

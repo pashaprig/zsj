@@ -142,7 +142,7 @@ describe('archive year page /archive/{year} (AC-02, AC-03, AC-11)', () => {
 
   it('names the counterpart year page absolutely only when the other language has the year (AC-11)', async () => {
     const meta = await keyModule.generateMetadata(keyProps('ru', '2026'));
-    expect(meta.title).toBe('Архив номеров · 2026 — ЗСЖ');
+    expect(meta.title).toBe('Архив номеров · 2026 — ЗОЖ');
     expect(meta.alternates?.languages).toEqual({ uk: 'https://zsj.example/archive/2026' });
 
     state.listArchiveYear.mockResolvedValue({ ...VIEW_2026, counterpartYear: false });
@@ -153,6 +153,12 @@ describe('archive year page /archive/{year} (AC-02, AC-03, AC-11)', () => {
   it('a Ukrainian year page points to the Russian counterpart under /ru', async () => {
     const meta = await keyModule.generateMetadata(keyProps('uk', '2026'));
     expect(meta.alternates?.languages).toEqual({ ru: 'https://zsj.example/ru/archive/2026' });
+  });
+
+  it('takes the archive titles from messages, with the paper’s name in the page language', async () => {
+    expect((await rootModule.generateMetadata({ params: Promise.resolve({ locale: 'ru' }) })).title).toBe('Архив номеров — ЗОЖ');
+    expect((await rootModule.generateMetadata({ params: Promise.resolve({ locale: 'uk' }) })).title).toBe('Архів номерів — ЗСЖ');
+    expect((await keyModule.generateMetadata(keyProps('uk', '2026'))).title).toBe('Архів номерів · 2026 — ЗСЖ');
   });
 
   it('metadata of a missing year is empty, not an error', async () => {

@@ -22,6 +22,6 @@
 | T12 | Serve public Covers through /covers/[lang]/[key]/[size] with a 60 s cache and ETag | ports | Pavlo | S | T7 | done | COMMIT |
 | T13 | Add the render-publish-render freshness test and the 600-issue latency test | tests | Pavlo | S | T11, T12 | done | COMMIT |
 | T14 | Add Playwright and the 360 px e2e check for the archive year page and the Issue page | tests | Pavlo | M | T11 | blocked | dropped — owner: no e2e, checks the 360 px layout by hand |
-| T15 | Stop next-intl's other-language Link header, move the archive titles into messages and set metadataBase from SITE_URL | ui | Pavlo | S | T10, T11 | todo | — |
+| T15 | Stop next-intl's other-language Link header, move the archive titles into messages and set metadataBase from SITE_URL | ui | Pavlo | S | T10, T11 | done | COMMIT |
 
-**Total:** 14 tasks, ~9.5 person-days (S ≈ 0.5 d, M ≈ 1 d). 6 can start now (T1–T4, T8, T9); T5/T6 wait on issue-create and article-search.
+**Total:** 15 tasks, ~9.5 person-days (S ≈ 0.5 d, M ≈ 1 d). 6 can start now (T1–T4, T8, T9); T5/T6 wait on issue-create and article-search.
